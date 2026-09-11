@@ -1,0 +1,100 @@
+export type ReservationDetail = {
+  reservationNumber: string;
+  customerName: string;
+  phone: string;
+  headcount: number;
+  boardingPoint: string;
+  note: string;
+  totalPrice: number;
+  status: string;
+  paymentStatus: string;
+  createdAt: string;
+  holdExpiresAt: string | null;
+  tour: {
+    id: string;
+    title: string;
+    theme: string;
+    region: string;
+    departDate: string;
+    meetingPlace: string;
+    coverImage: string;
+    price: number;
+  } | null;
+};
+
+export type ReservationRow = {
+  reservation_number: string;
+  customer_name: string;
+  phone: string;
+  headcount: number;
+  boarding_point: string;
+  note: string;
+  total_price: number;
+  status: string;
+  payment_status: string;
+  created_at: string;
+  hold_expires_at?: string | null;
+  payment_key?: string | null;
+  tour_id: string;
+};
+
+export type TourRow = {
+  id: string;
+  title: string;
+  theme: string;
+  region: string;
+  depart_date: string;
+  meeting_place: string;
+  cover_image: string;
+  price: number;
+};
+
+export const RESERVATION_COLUMNS =
+  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, tour_id";
+
+export const TOUR_COLUMNS = "id, title, theme, region, depart_date, meeting_place, cover_image, price";
+
+export function toDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
+  return {
+    reservationNumber: row.reservation_number,
+    customerName: row.customer_name,
+    phone: row.phone,
+    headcount: row.headcount,
+    boardingPoint: row.boarding_point,
+    note: row.note,
+    totalPrice: row.total_price,
+    status: row.status,
+    paymentStatus: row.payment_status,
+    createdAt: row.created_at,
+    holdExpiresAt: row.hold_expires_at ?? null,
+    tour: tour
+      ? {
+          id: tour.id,
+          title: tour.title,
+          theme: tour.theme,
+          region: tour.region,
+          departDate: tour.depart_date,
+          meetingPlace: tour.meeting_place,
+          coverImage: tour.cover_image,
+          price: tour.price,
+        }
+      : null,
+  };
+}
+
+export const RESERVATION_ERRORS: Record<string, string> = {
+  NOT_ENOUGH_SEATS: "잔여 좌석이 부족해요. 인원을 줄이거나 다른 투어를 확인해 주세요.",
+  TOUR_NOT_OPEN: "이 투어는 예약이 마감되었어요.",
+  TOUR_NOT_FOUND: "투어 정보를 찾을 수 없어요.",
+  RESERVATION_NOT_FOUND: "예약번호와 연락처가 일치하는 예약이 없어요.",
+  RESERVATION_CANCELLED: "이 예약은 이미 취소되어 결제를 완료할 수 없어요.",
+  AMOUNT_MISMATCH: "결제 금액이 예약 금액과 달라요. 고객센터로 문의해 주세요.",
+  INVALID_HEADCOUNT: "인원 수를 다시 확인해 주세요.",
+};
+
+export function friendlyReservationError(message: string) {
+  for (const key of Object.keys(RESERVATION_ERRORS)) {
+    if (message.includes(key)) return RESERVATION_ERRORS[key] as string;
+  }
+  return "요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
+}
