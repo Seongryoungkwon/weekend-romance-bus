@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      payments: {
+        Row: {
+          amount: number
+          approved_at: string | null
+          cancelled_at: string | null
+          created_at: string
+          id: string
+          method: string
+          order_id: string
+          payment_key: string
+          reservation_id: string
+          reservation_number: string
+          status: string
+        }
+        Insert: {
+          amount: number
+          approved_at?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          id?: string
+          method?: string
+          order_id: string
+          payment_key: string
+          reservation_id: string
+          reservation_number: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          approved_at?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          id?: string
+          method?: string
+          order_id?: string
+          payment_key?: string
+          reservation_id?: string
+          reservation_number?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           boarding_point: string
@@ -21,8 +71,11 @@ export type Database = {
           created_at: string
           customer_name: string
           headcount: number
+          hold_expires_at: string | null
           id: string
           note: string
+          paid_at: string | null
+          payment_key: string | null
           payment_status: string
           phone: string
           reservation_number: string
@@ -36,8 +89,11 @@ export type Database = {
           created_at?: string
           customer_name: string
           headcount: number
+          hold_expires_at?: string | null
           id?: string
           note?: string
+          paid_at?: string | null
+          payment_key?: string | null
           payment_status?: string
           phone: string
           reservation_number: string
@@ -51,8 +107,11 @@ export type Database = {
           created_at?: string
           customer_name?: string
           headcount?: number
+          hold_expires_at?: string | null
           id?: string
           note?: string
+          paid_at?: string | null
+          payment_key?: string | null
           payment_status?: string
           phone?: string
           reservation_number?: string
@@ -149,8 +208,11 @@ export type Database = {
           created_at: string
           customer_name: string
           headcount: number
+          hold_expires_at: string | null
           id: string
           note: string
+          paid_at: string | null
+          payment_key: string | null
           payment_status: string
           phone: string
           reservation_number: string
@@ -180,8 +242,73 @@ export type Database = {
           created_at: string
           customer_name: string
           headcount: number
+          hold_expires_at: string | null
           id: string
           note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          reservation_number: string
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      expire_unpaid_reservations: { Args: never; Returns: number }
+      mark_reservation_paid: {
+        Args: {
+          p_amount: number
+          p_approved_at: string
+          p_method: string
+          p_order_id: string
+          p_payment_key: string
+          p_reservation_number: string
+        }
+        Returns: {
+          boarding_point: string
+          cancelled_at: string | null
+          created_at: string
+          customer_name: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          reservation_number: string
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      mark_reservation_refunded: {
+        Args: { p_reservation_number: string }
+        Returns: {
+          boarding_point: string
+          cancelled_at: string | null
+          created_at: string
+          customer_name: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          note: string
+          paid_at: string | null
+          payment_key: string | null
           payment_status: string
           phone: string
           reservation_number: string
