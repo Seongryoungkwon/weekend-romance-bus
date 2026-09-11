@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as CompleteReservationNumberRouteImport } from './routes/complete.$reservationNumber'
+import { Route as PaymentReservationNumberRouteImport } from './routes/payment.$reservationNumber'
 import { Route as ToursIndexRouteImport } from './routes/tours.index'
 import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
 
@@ -31,6 +32,12 @@ const CompleteReservationNumberRoute =
     path: '/complete/$reservationNumber',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PaymentReservationNumberRoute =
+  PaymentReservationNumberRouteImport.update({
+    id: '/payment/$reservationNumber',
+    path: '/payment/$reservationNumber',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToursIndexRoute = ToursIndexRouteImport.update({
   id: '/tours/',
   path: '/tours/',
@@ -46,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/lookup': typeof LookupRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
+  '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
 }
@@ -53,6 +61,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lookup': typeof LookupRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
+  '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours': typeof ToursIndexRoute
 }
@@ -61,6 +70,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/lookup': typeof LookupRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
+  '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
 }
@@ -70,6 +80,7 @@ export interface FileRouteTypes {
     | '/'
     | '/lookup'
     | '/complete/$reservationNumber'
+    | '/payment/$reservationNumber'
     | '/tours/$tourId'
     | '/tours/'
   fileRoutesByTo: FileRoutesByTo
@@ -77,6 +88,7 @@ export interface FileRouteTypes {
     | '/'
     | '/lookup'
     | '/complete/$reservationNumber'
+    | '/payment/$reservationNumber'
     | '/tours/$tourId'
     | '/tours'
   id:
@@ -84,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/lookup'
     | '/complete/$reservationNumber'
+    | '/payment/$reservationNumber'
     | '/tours/$tourId'
     | '/tours/'
   fileRoutesById: FileRoutesById
@@ -92,6 +105,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LookupRoute: typeof LookupRoute
   CompleteReservationNumberRoute: typeof CompleteReservationNumberRoute
+  PaymentReservationNumberRoute: typeof PaymentReservationNumberRoute
   ToursTourIdRoute: typeof ToursTourIdRoute
   ToursIndexRoute: typeof ToursIndexRoute
 }
@@ -119,6 +133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompleteReservationNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment/$reservationNumber': {
+      id: '/payment/$reservationNumber'
+      path: '/payment/$reservationNumber'
+      fullPath: '/payment/$reservationNumber'
+      preLoaderRoute: typeof PaymentReservationNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tours/': {
       id: '/tours/'
       path: '/tours'
@@ -140,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LookupRoute: LookupRoute,
   CompleteReservationNumberRoute: CompleteReservationNumberRoute,
+  PaymentReservationNumberRoute: PaymentReservationNumberRoute,
   ToursTourIdRoute: ToursTourIdRoute,
   ToursIndexRoute: ToursIndexRoute,
 }
