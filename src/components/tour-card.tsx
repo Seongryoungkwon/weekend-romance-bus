@@ -1,0 +1,63 @@
+import { Link } from "@tanstack/react-router";
+import { CalendarDays, MapPin, Users } from "lucide-react";
+import type { Tour } from "@/lib/tours";
+import { formatDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
+
+export function TourCard({ tour }: { tour: Tour }) {
+  const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
+  const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
+
+  return (
+    <Link
+      to="/tours/$tourId"
+      params={{ tourId: tour.id }}
+      className="group block overflow-hidden rounded-2xl bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <img
+          src={tour.cover_image}
+          alt={`${tour.title} 대표 사진`}
+          loading="lazy"
+          width={1200}
+          height={800}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium">
+          {tour.theme}
+        </span>
+        {almostFull && (
+          <span className="absolute right-3 top-3 rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
+            마감임박
+          </span>
+        )}
+        {soldOut && (
+          <span className="absolute inset-0 flex items-center justify-center bg-foreground/55 text-lg font-semibold text-background">
+            예약 마감
+          </span>
+        )}
+      </div>
+      <div className="space-y-3 p-5">
+        <h3 className="text-lg font-semibold leading-snug">{tour.title}</h3>
+        <p className="line-clamp-2 text-sm text-muted-foreground">{tour.summary}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            {formatDate(tour.depart_date)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            {tour.region}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            {seatLabel(tour.remaining_seats, tour.status)}
+          </span>
+        </div>
+        <p className="pt-1 text-lg font-bold text-primary">
+          {formatPrice(tour.price)}
+          <span className="ml-1 text-xs font-normal text-muted-foreground">/ 1인</span>
+        </p>
+      </div>
+    </Link>
+  );
+}

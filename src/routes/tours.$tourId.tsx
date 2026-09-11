@@ -1,0 +1,308 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, Check, Clock, MapPin, Minus, Plus, Users, X } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { tourQuery } from "@/lib/tours";
+import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
+import { createReservation } from "@/lib/reservations.functions";
+
+export const Route = createFileRoute("/tours/$tourId")({
+  head: () => ({
+    meta: [
+      { title: "투어 상세 — 낭만버스" },
+      { name: "description", content: "코스 시간표, 포함 사항, 잔여 좌석을 확인하고 바로 예약하세요." },
+      { property: "og:title", content: "투어 상세 — 낭만버스" },
+      { property: "og:description", content: "코스 시간표와 잔여 좌석을 확인하고 바로 예약하는 주말 당일버스투어." },
+    ],
+  }),
+  component: TourDetail,
+});
+
+function TourDetail() {
+  const { tourId } = Route.useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const submitReservation = useServerFn(createReservation);
+  const { data: tour, isLoading } = useQuery(tourQuery(tourId));
+
+  const [headcount, setHeadcount] = useState(1);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [boardingPoint, setBoardingPoint] = useState("");
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [activePhoto, setActivePhoto] = useState(0);
+
+  const points = useMemo(() => tour?.meeting_points ?? [], [tour]);
+  useEffect(() => {
+    if (!boardingPoint && points.length > 0) setBoardingPoint(points[0] as string);
+  }, [points, boardingPoint]);
+
+  if (isLoading) {
+    return <p className="py-24 text-center text-sm text-muted-foreground">투어 정보를 불러오는 중이에요...</p>;
+  }
+
+  if (!tour) {
+    return (
+      <div className="py-24 text-center">
+        <p className="font-medium">투어를 찾을 수 없어요.</p>
+        <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }} className="mt-3 inline-block text-sm text-primary">
+          투어 목록으로 가기
+        </Link>
+      </div>
+    );
+  }
+
+  const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
+  const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
+  const gallery = tour.gallery.length > 0 ? tour.gallery : [tour.cover_image];
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!tour) return;
+    if (!name.trim()) {
+      toast.error("예약자명을 입력해 주세요.");
+      return;
+    }
+    if (!/^[0-9-]{9,20}$/.test(phone.trim())) {
+      toast.error("연락처를 숫자로 정확히 입력해 주세요.");
+      return;
+    }
+    if (!boardingPoint) {
+      toast.error("탑승 위치를 선택해 주세요.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const reservation = await submitReservation({
+        data: {
+          tourId: tour.id,
+          name: name.trim(),
+          phone: phone.trim(),
+          headcount,
+          boardingPoint,
+          note: note.trim(),
+        },
+      });
+      queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
+      await queryClient.invalidateQueries({ queryKey: ["tour", tour.id] });
+      await queryClient.invalidateQueries({ queryKey: ["tours"] });
+      navigate({ to: "/complete/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "예약에 실패했어요.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <div className="overflow-hidden rounded-3xl bg-card shadow-soft">
+        <img
+          src={gallery[activePhoto]}
+          alt={`${tour.title} 사진 ${activePhoto + 1}`}
+          width={1200}
+          height={800}
+          className="h-72 w-full object-cover sm:h-[26rem]"
+        />
+        <div className="flex gap-2 p-3">
+          {gallery.map((photo, i) => (
+            <button
+              key={photo + i}
+              type="button"
+              onClick={() => setActivePhoto(i)}
+              className={
+                i === activePhoto
+                  ? "h-16 w-24 overflow-hidden rounded-xl ring-2 ring-primary"
+                  : "h-16 w-24 overflow-hidden rounded-xl opacity-70 transition-opacity hover:opacity-100"
+              }
+            >
+              <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-8">
+          <header>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+                {tour.theme}
+              </span>
+              {isAlmostFull(tour.remaining_seats, tour.status) && (
+                <span className="rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
+                  마감임박
+                </span>
+              )}
+            </div>
+            <h1 className="mt-3 text-3xl font-bold">{tour.title}</h1>
+            <p className="mt-2 text-muted-foreground">{tour.summary}</p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                {formatFullDate(tour.depart_date)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                {tour.region} · 집합 {tour.meeting_place}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                {seatLabel(tour.remaining_seats, tour.status)} / 총 {tour.total_seats}석
+              </span>
+            </div>
+          </header>
+
+          <section className="rounded-2xl bg-card p-6 shadow-soft">
+            <h2 className="text-xl font-bold">코스 소개</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground">{tour.course_description}</p>
+          </section>
+
+          <section className="rounded-2xl bg-card p-6 shadow-soft">
+            <h2 className="text-xl font-bold">하루 시간표</h2>
+            <ol className="mt-4 space-y-4">
+              {tour.itinerary.map((stop, i) => (
+                <li key={`${stop.time}-${i}`} className="flex gap-4">
+                  <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-semibold text-secondary-foreground">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {stop.time}
+                  </span>
+                  <span className="pt-1 text-sm">{stop.title}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl bg-card p-6 shadow-soft">
+              <h2 className="text-lg font-bold">포함 사항</h2>
+              <ul className="mt-3 space-y-2 text-sm">
+                {tour.included.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-card p-6 shadow-soft">
+              <h2 className="text-lg font-bold">불포함 사항</h2>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {tour.excluded.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <aside className="lg:sticky lg:top-24 lg:h-fit">
+          <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
+            <div className="flex items-baseline justify-between">
+              <p className="text-2xl font-bold text-primary">{formatPrice(tour.price)}</p>
+              <span className="text-xs text-muted-foreground">1인 기준</span>
+            </div>
+
+            <div>
+              <Label>인원 선택</Label>
+              <div className="mt-2 flex items-center justify-between rounded-xl bg-secondary px-3 py-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={headcount <= 1}
+                  onClick={() => setHeadcount((n) => Math.max(1, n - 1))}
+                  aria-label="인원 줄이기"
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="text-lg font-semibold">{headcount}명</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={headcount >= maxSeats}
+                  onClick={() => setHeadcount((n) => Math.min(maxSeats, n + 1))}
+                  aria-label="인원 늘리기"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                현재 예약 가능한 좌석은 {tour.remaining_seats}석이에요.
+              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="name">예약자명</Label>
+              <Input id="name" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="홍길동" />
+            </div>
+
+            <div>
+              <Label htmlFor="phone">연락처</Label>
+              <Input
+                id="phone"
+                value={phone}
+                maxLength={20}
+                inputMode="tel"
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="010-1234-5678"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="boarding">탑승 위치</Label>
+              <select
+                id="boarding"
+                value={boardingPoint}
+                onChange={(e) => setBoardingPoint(e.target.value)}
+                className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {points.map((point) => (
+                  <option key={point} value={point}>
+                    {point}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label htmlFor="note">요청사항 (선택)</Label>
+              <Textarea
+                id="note"
+                value={note}
+                maxLength={300}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="유아 동반, 좌석 요청 등 편하게 적어주세요."
+                rows={3}
+              />
+            </div>
+
+            <div className="flex items-center justify-between border-t border-border pt-4">
+              <span className="text-sm text-muted-foreground">총 결제 예정 금액</span>
+              <span className="text-xl font-bold">{formatPrice(tour.price * headcount)}</span>
+            </div>
+
+            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting}>
+              {soldOut ? "예약 마감된 투어예요" : submitting ? "예약 접수 중..." : "예약하기"}
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              지금은 예약 접수까지만 진행되며, 결제는 출발 전 안내드려요.
+            </p>
+          </form>
+        </aside>
+      </div>
+    </div>
+  );
+}
