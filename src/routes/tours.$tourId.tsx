@@ -94,7 +94,7 @@ function TourDetail() {
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
       await queryClient.invalidateQueries({ queryKey: ["tour", tour.id] });
       await queryClient.invalidateQueries({ queryKey: ["tours"] });
-      navigate({ to: "/complete/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
+      navigate({ to: "/payment/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "예약에 실패했어요.");
     } finally {

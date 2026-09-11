@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as CompleteReservationNumberRouteImport } from './routes/complete.$reservationNumber'
 import { Route as PaymentReservationNumberRouteImport } from './routes/payment.$reservationNumber'
+import { Route as PaymentFailRouteImport } from './routes/payment.fail'
 import { Route as PaymentSuccessRouteImport } from './routes/payment.success'
 import { Route as ToursIndexRouteImport } from './routes/tours.index'
 import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
@@ -39,6 +40,11 @@ const PaymentReservationNumberRoute =
     path: '/payment/$reservationNumber',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PaymentFailRoute = PaymentFailRouteImport.update({
+  id: '/payment/fail',
+  path: '/payment/fail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
   id: '/payment/success',
   path: '/payment/success',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/lookup': typeof LookupRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
+  '/payment/fail': typeof PaymentFailRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/lookup': typeof LookupRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
+  '/payment/fail': typeof PaymentFailRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours': typeof ToursIndexRoute
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/lookup': typeof LookupRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
+  '/payment/fail': typeof PaymentFailRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/lookup'
     | '/complete/$reservationNumber'
     | '/payment/$reservationNumber'
+    | '/payment/fail'
     | '/payment/success'
     | '/tours/$tourId'
     | '/tours/'
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/lookup'
     | '/complete/$reservationNumber'
     | '/payment/$reservationNumber'
+    | '/payment/fail'
     | '/payment/success'
     | '/tours/$tourId'
     | '/tours'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/lookup'
     | '/complete/$reservationNumber'
     | '/payment/$reservationNumber'
+    | '/payment/fail'
     | '/payment/success'
     | '/tours/$tourId'
     | '/tours/'
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   LookupRoute: typeof LookupRoute
   CompleteReservationNumberRoute: typeof CompleteReservationNumberRoute
   PaymentReservationNumberRoute: typeof PaymentReservationNumberRoute
+  PaymentFailRoute: typeof PaymentFailRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   ToursTourIdRoute: typeof ToursTourIdRoute
   ToursIndexRoute: typeof ToursIndexRoute
@@ -153,6 +166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentReservationNumberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment/fail': {
+      id: '/payment/fail'
+      path: '/payment/fail'
+      fullPath: '/payment/fail'
+      preLoaderRoute: typeof PaymentFailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payment/success': {
       id: '/payment/success'
       path: '/payment/success'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   LookupRoute: LookupRoute,
   CompleteReservationNumberRoute: CompleteReservationNumberRoute,
   PaymentReservationNumberRoute: PaymentReservationNumberRoute,
+  PaymentFailRoute: PaymentFailRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
   ToursTourIdRoute: ToursTourIdRoute,
   ToursIndexRoute: ToursIndexRoute,
