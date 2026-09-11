@@ -295,10 +295,10 @@ function TourDetail() {
             </div>
 
             <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting}>
-              {soldOut ? "예약 마감된 투어예요" : submitting ? "예약 접수 중..." : "예약하기"}
+              {soldOut ? "예약 마감된 투어예요" : submitting ? "좌석 확보 중..." : "결제하기"}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              지금은 예약 접수까지만 진행되며, 결제는 출발 전 안내드려요.
+              좌석은 30분 동안 확보되며, 그 안에 결제하지 않으면 자동 취소돼요.
             </p>
           </form>
         </aside>
