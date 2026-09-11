@@ -39,7 +39,7 @@ export function SiteFooter() {
         <p className="font-display text-base font-semibold text-foreground">낭만버스</p>
         <p className="mt-2">주말 하루, 버스 타고 떠나는 근교 당일치기 투어</p>
         <p className="mt-4 text-xs">
-          예약 문의 1544-0000 · 평일 09:00-18:00 · 현재는 예약 접수만 가능하며 결제는 준비 중입니다.
+          예약 문의 1544-0000 · 평일 09:00-18:00 · 결제는 토스페이먼츠를 통해 안전하게 처리됩니다.
         </p>
       </div>
     </footer>
