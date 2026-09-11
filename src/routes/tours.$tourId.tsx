@@ -66,9 +66,18 @@ function TourDetail() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!tour) return;
-    if (!name.trim()) return toast.error("예약자명을 입력해 주세요.");
-    if (!/^[0-9-]{9,20}$/.test(phone.trim())) return toast.error("연락처를 숫자로 정확히 입력해 주세요.");
-    if (!boardingPoint) return toast.error("탑승 위치를 선택해 주세요.");
+    if (!name.trim()) {
+      toast.error("예약자명을 입력해 주세요.");
+      return;
+    }
+    if (!/^[0-9-]{9,20}$/.test(phone.trim())) {
+      toast.error("연락처를 숫자로 정확히 입력해 주세요.");
+      return;
+    }
+    if (!boardingPoint) {
+      toast.error("탑승 위치를 선택해 주세요.");
+      return;
+    }
 
     setSubmitting(true);
     try {

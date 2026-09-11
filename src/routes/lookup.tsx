@@ -51,8 +51,14 @@ function LookupPage() {
 
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
-    if (!reservationNumber.trim()) return toast.error("예약번호를 입력해 주세요.");
-    if (!/^[0-9-]{9,20}$/.test(phone.trim())) return toast.error("연락처를 숫자로 정확히 입력해 주세요.");
+    if (!reservationNumber.trim()) {
+      toast.error("예약번호를 입력해 주세요.");
+      return;
+    }
+    if (!/^[0-9-]{9,20}$/.test(phone.trim())) {
+      toast.error("연락처를 숫자로 정확히 입력해 주세요.");
+      return;
+    }
     setLoading(true);
     try {
       const data = await lookup({

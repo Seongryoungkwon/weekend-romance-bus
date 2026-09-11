@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/tours/")({
 
 function TourList() {
   const { q, date, theme, price } = Route.useSearch();
-  const navigate = useNavigate({ from: "/tours" });
+  const navigate = Route.useNavigate();
   const { data: tours = [], isLoading } = useQuery(toursQuery);
 
   const range = PRICE_RANGES.find((r) => r.key === price) ?? PRICE_RANGES[0];

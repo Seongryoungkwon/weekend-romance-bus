@@ -10,42 +10,89 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LookupRouteImport } from './routes/lookup'
+import { Route as CompleteReservationNumberRouteImport } from './routes/complete.$reservationNumber'
 import { Route as ToursIndexRouteImport } from './routes/tours.index'
+import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LookupRoute = LookupRouteImport.update({
+  id: '/lookup',
+  path: '/lookup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompleteReservationNumberRoute =
+  CompleteReservationNumberRouteImport.update({
+    id: '/complete/$reservationNumber',
+    path: '/complete/$reservationNumber',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ToursIndexRoute = ToursIndexRouteImport.update({
   id: '/tours/',
   path: '/tours/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToursTourIdRoute = ToursTourIdRouteImport.update({
+  id: '/tours/$tourId',
+  path: '/tours/$tourId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/lookup': typeof LookupRoute
+  '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
+  '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/lookup': typeof LookupRoute
+  '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
+  '/tours/$tourId': typeof ToursTourIdRoute
   '/tours': typeof ToursIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/lookup': typeof LookupRoute
+  '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
+  '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/tours/'
+  fullPaths:
+    | '/'
+    | '/lookup'
+    | '/complete/$reservationNumber'
+    | '/tours/$tourId'
+    | '/tours/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/tours'
-  id: '__root__' | '/' | '/tours/'
+  to:
+    | '/'
+    | '/lookup'
+    | '/complete/$reservationNumber'
+    | '/tours/$tourId'
+    | '/tours'
+  id:
+    | '__root__'
+    | '/'
+    | '/lookup'
+    | '/complete/$reservationNumber'
+    | '/tours/$tourId'
+    | '/tours/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LookupRoute: typeof LookupRoute
+  CompleteReservationNumberRoute: typeof CompleteReservationNumberRoute
+  ToursTourIdRoute: typeof ToursTourIdRoute
   ToursIndexRoute: typeof ToursIndexRoute
 }
 
@@ -58,6 +105,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lookup': {
+      id: '/lookup'
+      path: '/lookup'
+      fullPath: '/lookup'
+      preLoaderRoute: typeof LookupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/complete/$reservationNumber': {
+      id: '/complete/$reservationNumber'
+      path: '/complete/$reservationNumber'
+      fullPath: '/complete/$reservationNumber'
+      preLoaderRoute: typeof CompleteReservationNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tours/': {
       id: '/tours/'
       path: '/tours'
@@ -65,11 +126,21 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToursIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tours/$tourId': {
+      id: '/tours/$tourId'
+      path: '/tours/$tourId'
+      fullPath: '/tours/$tourId'
+      preLoaderRoute: typeof ToursTourIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LookupRoute: LookupRoute,
+  CompleteReservationNumberRoute: CompleteReservationNumberRoute,
+  ToursTourIdRoute: ToursTourIdRoute,
   ToursIndexRoute: ToursIndexRoute,
 }
 export const routeTree = rootRouteImport
