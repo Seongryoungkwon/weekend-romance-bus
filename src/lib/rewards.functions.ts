@@ -69,9 +69,8 @@ export function toRewardCode(row: RewardRow): RewardCode {
 }
 
 /** 종료된 투어 참여자에게 아직 발급되지 않은 리워드 코드를 발급합니다. */
-export async function issueRewardCodes(
-  supabaseAdmin: { rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown> },
-) {
+export async function issueRewardCodes() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   await supabaseAdmin.rpc("issue_reward_codes", {
     p_percent: REWARD_CONFIG.discountPercent,
     p_valid_days: REWARD_CONFIG.validDays,
