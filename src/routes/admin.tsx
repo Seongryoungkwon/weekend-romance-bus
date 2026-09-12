@@ -59,30 +59,70 @@ function AdminPage() {
   const [chatTours, setChatTours] = useState<AdminTourChat[] | null>(null);
   const [chatDraft, setChatDraft] = useState<Record<string, string>>({});
   const [rewards, setRewards] = useState<RewardCode[] | null>(null);
+  const listSpecials = useServerFn(listToursForSpecial);
+  const saveSpecial = useServerFn(updateTourSpecial);
+  const listReferrals = useServerFn(listReferralsForAdmin);
+  const [specials, setSpecials] = useState<AdminTourSpecial[] | null>(null);
+  const [specialDraft, setSpecialDraft] = useState<Record<string, SpecialDraft>>({});
+  const [referrals, setReferrals] = useState<AdminReferral[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
     setLoading(true);
     try {
       const trimmed = code.trim();
-      const [under, chats, rewardList] = await Promise.all([
+      const [under, chats, rewardList, specialList, referralList] = await Promise.all([
         listTours({ data: { code: trimmed } }),
         listChatTours({ data: { code: trimmed } }),
         listRewards({ data: { code: trimmed } }),
+        listSpecials({ data: { code: trimmed } }),
+        listReferrals({ data: { code: trimmed } }),
       ]);
       setTours(under);
       setChatTours(chats);
       setChatDraft(Object.fromEntries(chats.map((t) => [t.id, t.openChatUrl])));
       setRewards(rewardList as RewardCode[]);
+      setSpecials(specialList);
+      setSpecialDraft(Object.fromEntries(specialList.map((t) => [t.id, toDraft(t)])));
+      setReferrals(referralList);
     } catch (error) {
       setTours(null);
       setChatTours(null);
       setRewards(null);
+      setSpecials(null);
+      setReferrals(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
     }
   }
+
+  function patchSpecial(tourId: string, patch: Partial<SpecialDraft>) {
+    setSpecialDraft((prev) => ({
+      ...prev,
+      [tourId]: { ...(prev[tourId] ?? emptyDraft()), ...patch },
+    }));
+  }
+
+  async function handleSaveSpecial(tourId: string) {
+    const draft = specialDraft[tourId] ?? emptyDraft();
+    try {
+      await saveSpecial({
+        data: {
+          code: code.trim(),
+          tourId,
+          isSpecial: draft.isSpecial,
+          listPrice: Number(draft.listPrice) || 0,
+          limitCount: draft.limitCount.trim() === "" ? null : Number(draft.limitCount),
+          endsAt: draft.endsAt,
+        },
+      });
+      toast.success("오픈특가 설정을 저장했어요.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "설정을 저장하지 못했어요.");
+    }
+  }
+
 
   async function handleCancelTour(tourId: string) {
     try {
