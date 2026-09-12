@@ -61,6 +61,8 @@ function Home() {
     tours: openTours.filter((tour) => tour.theme === theme),
   })).filter((row) => row.tours.length > 0);
 
+  const hasFeatured = !isLoading && featuredTours.length > 0;
+
   return (
     <div>
       <section className="relative">
@@ -69,23 +71,37 @@ function Home() {
           alt="주말 근교로 떠나는 낭만버스 승차 모습"
           width={1600}
           height={912}
-          className="h-[26rem] w-full object-cover sm:h-[32rem]"
+          className="h-80 w-full object-cover sm:h-96"
         />
         <div className="photo-overlay absolute inset-0" />
-        <div className="absolute inset-0 mx-auto flex w-full max-w-6xl flex-col justify-end px-4 pb-28 sm:pb-32">
-          <p className="text-sm font-medium text-background/90">주말 하루, 버스 타고 떠나는 당일치기</p>
-          <h1 className="mt-2 max-w-xl text-4xl font-bold text-background sm:text-5xl">
+        <div className="absolute inset-0 mx-auto flex w-full max-w-6xl flex-col justify-end px-4 pb-14 sm:pb-20">
+          <p className="text-xs font-medium text-background/90 sm:text-sm">주말 하루, 버스 타고 떠나는 당일치기</p>
+          <h1 className="mt-1.5 max-w-xl text-3xl font-bold text-background sm:mt-2 sm:text-4xl">
             운전은 우리가, 낭만은 그대가
           </h1>
-          <p className="mt-3 max-w-lg text-background/90">
+          <p className="mt-2 max-w-lg text-sm text-background/90 sm:text-base">
             자차 없이도 괜찮아요. 집합 장소만 오시면 근교 나들이가 시작됩니다.
           </p>
 
+          {!hasFeatured && (
+            <div className="mt-4 flex items-center gap-2 sm:mt-6">
+              <span className="inline-flex items-center rounded-full bg-background/20 px-3 py-1.5 text-sm text-background/95 backdrop-blur-sm">
+                새로운 투어를 준비 중이에요
+              </span>
+              <Link
+                to="/tours"
+                search={{ q: "", date: "", theme: "", price: "all" }}
+                className="text-sm font-medium text-background underline underline-offset-4"
+              >
+                전체 일정 보기
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
-      {!isLoading && featuredTours.length > 0 && (
-        <div className="relative z-10 mx-auto -mt-24 w-full max-w-6xl sm:-mt-28">
+      {hasFeatured && (
+        <div className="relative z-10 mx-auto -mt-16 w-full max-w-6xl sm:-mt-20">
           <WeekendCarousel tours={featuredTours} />
         </div>
       )}
