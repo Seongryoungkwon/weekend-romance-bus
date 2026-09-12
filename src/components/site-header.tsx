@@ -39,7 +39,13 @@ export function SiteHeader() {
               compact ? "h-8 w-8" : "h-10 w-10",
             )}
           >
-            <Bus className={cn("transition-[width,height] duration-200 motion-reduce:transition-none", compact ? "h-4 w-4" : "h-5 w-5")} aria-hidden="true" />
+            <Bus
+              className={cn(
+                "transition-[width,height] duration-200 motion-reduce:transition-none md:h-5 md:w-5",
+                compact ? "h-4 w-4" : "h-5 w-5",
+              )}
+              aria-hidden="true"
+            />
           </span>
           <span
             className={cn(
