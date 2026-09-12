@@ -26,7 +26,7 @@ export const getRecentConfirmedReservations = createServerFn({ method: "GET" })
 
     const { data: reservations, error } = await supabaseAdmin
       .from("reservations")
-      .select("id, customer_name, created_at, approved_at")
+      .select("id, customer_name, created_at, paid_at")
       .eq("tour_id", data.tourId)
       .eq("status", "confirmed")
       .eq("payment_status", "paid")
@@ -43,6 +43,6 @@ export const getRecentConfirmedReservations = createServerFn({ method: "GET" })
     return (reservations ?? []).map((reservation) => ({
       token: createHash("sha256").update(reservation.id).digest("hex").slice(0, 24),
       maskedName: maskName(reservation.customer_name),
-      occurredAt: reservation.approved_at ?? reservation.created_at,
+      occurredAt: reservation.paid_at ?? reservation.created_at,
     }));
   });
