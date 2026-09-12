@@ -40,6 +40,9 @@ export type Tour = {
   list_price: number;
   special_limit_count: number | null;
   special_ends_at: string | null;
+  is_social: boolean;
+  open_chat_url: string;
+
 };
 
 

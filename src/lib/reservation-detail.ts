@@ -28,6 +28,8 @@ export type ReservationDetail = {
     coverImage: string;
     price: number;
     openChatUrl: string;
+    isSocial: boolean;
+
   } | null;
 };
 
@@ -65,13 +67,15 @@ export type TourRow = {
   cover_image: string;
   price: number;
   open_chat_url?: string | null;
+  is_social?: boolean | null;
 };
 
 export const RESERVATION_COLUMNS =
   "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, tour_id";
 
 export const TOUR_COLUMNS =
-  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, open_chat_url";
+  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, open_chat_url, is_social";
+
 
 export function toDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
   return {
@@ -105,6 +109,8 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
           coverImage: tour.cover_image,
           price: tour.price,
           openChatUrl: tour.open_chat_url ?? "",
+          isSocial: Boolean(tour.is_social),
+
         }
       : null,
   };

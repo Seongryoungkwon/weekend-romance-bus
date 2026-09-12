@@ -16,6 +16,10 @@ import { createReservation } from "@/lib/reservations.functions";
 import { saveRecentReservation } from "@/lib/recent-reservations";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { getStoredReferral } from "@/lib/referral-link";
+import { OpenChatCard } from "@/components/open-chat-card";
+import { SocialCompositionCard } from "@/components/social-composition-card";
+import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
+
 
 
 export const Route = createFileRoute("/tours/$tourId")({
@@ -44,6 +48,9 @@ function TourDetail() {
   const [phone, setPhone] = useState("");
   const [boardingPoint, setBoardingPoint] = useState("");
   const [note, setNote] = useState("");
+  const [ageGroup, setAgeGroup] = useState("");
+  const [gender, setGender] = useState("");
+
   const [submitting, setSubmitting] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
@@ -121,6 +128,9 @@ function TourDetail() {
           note: note.trim(),
           policyAgreed: true,
           referralCode: getStoredReferral(),
+          ageGroup: (tour.is_social ? ageGroup : "") as "" | "10s" | "20s" | "30s" | "40s" | "50s" | "60s+",
+          gender: (tour.is_social ? gender : "") as "" | "male" | "female" | "na",
+
 
         },
       });
@@ -181,6 +191,13 @@ function TourDetail() {
                   마감임박
                 </span>
               )}
+              {tour.is_social && (
+                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                  소셜 · 혼행 전용
+                </span>
+              )}
+
+
 
             </div>
             <h1 className="mt-3 text-3xl font-bold">{tour.title}</h1>
@@ -218,6 +235,25 @@ function TourDetail() {
               </p>
             </div>
           </header>
+
+          {tour.is_social && (
+            <>
+              <SocialCompositionCard tourId={tour.id} />
+              <div className="rounded-2xl bg-accent p-6 text-accent-foreground shadow-soft">
+                <p className="text-lg font-bold">출발 전 오픈채팅방에서 서로 인사해보세요</p>
+                <p className="mt-1 text-sm">
+                  혼자 오시는 분이 많은 회차예요. 미리 인사만 나눠도 당일이 훨씬 편해져요.
+                </p>
+                {tour.open_chat_url && (
+                  <div className="mt-4">
+                    <OpenChatCard url={tour.open_chat_url} tourTitle={tour.title} />
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+
 
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
@@ -381,6 +417,44 @@ function TourDetail() {
                 rows={3}
               />
             </div>
+
+            {tour.is_social && (
+              <div className="space-y-3 rounded-2xl bg-secondary p-4">
+                <p className="text-xs leading-relaxed text-muted-foreground">{SOCIAL_NOTICE}</p>
+                <div>
+                  <Label htmlFor="age-group">나이대 (선택)</Label>
+                  <select
+                    id="age-group"
+                    value={ageGroup}
+                    onChange={(e) => setAgeGroup(e.target.value)}
+                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {AGE_GROUPS.map((item) => (
+                      <option key={item.value || "none"} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="gender">성별 (선택)</Label>
+                  <select
+                    id="gender"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {GENDERS.map((item) => (
+                      <option key={item.value || "none"} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+
 
             <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
 
