@@ -172,7 +172,7 @@ function TourDetail() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <div className="overflow-hidden rounded-3xl bg-card shadow-soft">
+      <div className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
         <img
           src={gallery[activePhoto]}
           alt={`${tour.title} 사진 ${activePhoto + 1}`}
@@ -180,6 +180,10 @@ function TourDetail() {
           height={800}
           className="h-72 w-full object-cover sm:h-[26rem]"
         />
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+          <ShareButton title={`${tour.title} — 낭만버스`} text={tour.summary} iconOnly />
+          <WishlistButton tourId={tour.id} tourTitle={tour.title} iconOnly />
+        </div>
         <div className="flex gap-2 p-3">
           {gallery.map((photo, i) => (
             <button
@@ -220,13 +224,7 @@ function TourDetail() {
 
 
             </div>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-              <h1 className="order-2 min-w-0 text-2xl font-bold sm:order-1 sm:text-3xl">{tour.title}</h1>
-              <div className="order-1 flex shrink-0 items-center justify-self-end gap-2 sm:order-2">
-                <ShareButton title={`${tour.title} — 낭만버스`} text={tour.summary} />
-                <WishlistButton tourId={tour.id} tourTitle={tour.title} variant="inline" />
-              </div>
-            </div>
+            <h1 className="mt-3 min-w-0 text-2xl font-bold sm:text-3xl">{tour.title}</h1>
             <p className="mt-2 text-muted-foreground">{tour.summary}</p>
 
             <div className="mt-5 rounded-2xl bg-card p-6 shadow-soft">

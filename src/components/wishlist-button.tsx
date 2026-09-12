@@ -8,10 +8,12 @@ export function WishlistButton({
   tourId,
   tourTitle = "",
   variant = "overlay",
+  iconOnly = false,
 }: {
   tourId: string;
   tourTitle?: string;
   variant?: "overlay" | "inline";
+  iconOnly?: boolean;
 }) {
   const [liked, setLiked] = useState(false);
 
@@ -21,8 +23,9 @@ export function WishlistButton({
     return subscribeWishlist(sync);
   }, [tourId]);
 
-  const base =
-    variant === "overlay"
+  const base = iconOnly
+    ? "inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/80 shadow-soft backdrop-blur-sm transition-transform active:scale-90"
+    : variant === "overlay"
       ? "absolute bottom-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/90 shadow-soft transition-transform active:scale-90"
       : "inline-flex h-10 w-10 items-center justify-center rounded-full bg-secondary transition-transform active:scale-90";
 

@@ -4,7 +4,15 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 /** 투어 공유 버튼 — Web Share API 우선, 미지원 시 링크 복사 폴백 */
-export function ShareButton({ title, text = "" }: { title: string; text?: string }) {
+export function ShareButton({
+  title,
+  text = "",
+  iconOnly = false,
+}: {
+  title: string;
+  text?: string;
+  iconOnly?: boolean;
+}) {
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
@@ -31,6 +39,25 @@ export function ShareButton({ title, text = "" }: { title: string; text?: string
       }
     }
     await copyLink();
+  }
+
+  const icon = canShare ? (
+    <Share2 className="h-5 w-5" aria-hidden="true" />
+  ) : (
+    <Copy className="h-5 w-5" aria-hidden="true" />
+  );
+
+  if (iconOnly) {
+    return (
+      <button
+        type="button"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/80 text-foreground shadow-soft backdrop-blur-sm transition-transform active:scale-90"
+        aria-label={canShare ? "투어 공유하기" : "링크 복사하기"}
+        onClick={handleClick}
+      >
+        {icon}
+      </button>
+    );
   }
 
   return (
