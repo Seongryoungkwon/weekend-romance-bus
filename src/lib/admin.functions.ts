@@ -283,3 +283,89 @@ export const listReferralsForAdmin = createServerFn({ method: "POST" })
       rewardedAt: r.rewarded_at ?? null,
     }));
   });
+
+export type AdminSocialTour = {
+  id: string;
+  title: string;
+  departDate: string;
+  status: string;
+  isSocial: boolean;
+};
+
+/** 소셜/혼행 전용 회차 설정용 투어 목록 */
+export const listToursForSocial = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminSocialTour[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: tours, error } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, depart_date, status, is_social")
+      .order("depart_date", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (tours ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      departDate: t.depart_date,
+      status: t.status,
+      isSocial: Boolean(t.is_social),
+    }));
+  });
+
+/** 투어별 소셜투어 켜기 · 끄기 */
+export const updateTourSocial = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    codeSchema.extend({ tourId: z.string().uuid(), isSocial: z.boolean() }).parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("tours").update({ is_social: data.isSocial }).eq("id", data.tourId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export type AdminSocialReservation = {
+  tourTitle: string;
+  reservationNumber: string;
+  customerName: string;
+  headcount: number;
+  ageGroup: string;
+  gender: string;
+  status: string;
+  paymentStatus: string;
+};
+
+/** 운영용 — 소셜투어 예약자의 나이대 · 성별 (관리자 화면 전용, 공개 페이지에는 노출되지 않음) */
+export const listSocialReservations = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminSocialReservation[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: socialTours, error: tourError } = await supabaseAdmin
+      .from("tours")
+      .select("id, title")
+      .eq("is_social", true);
+    if (tourError) throw new Error(tourError.message);
+    const ids = (socialTours ?? []).map((t) => t.id);
+    if (ids.length === 0) return [];
+    const titleById = new Map((socialTours ?? []).map((t) => [t.id, t.title]));
+
+    const { data: rows, error } = await supabaseAdmin
+      .from("reservations")
+      .select("tour_id, reservation_number, customer_name, headcount, age_group, gender, status, payment_status")
+      .in("tour_id", ids)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    return (rows ?? []).map((r) => ({
+      tourTitle: titleById.get(r.tour_id) ?? "",
+      reservationNumber: r.reservation_number,
+      customerName: r.customer_name,
+      headcount: r.headcount,
+      ageGroup: r.age_group ?? "",
+      gender: r.gender ?? "",
+      status: r.status,
+      paymentStatus: r.payment_status,
+    }));
+  });
