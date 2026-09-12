@@ -54,10 +54,16 @@ function TourDetail() {
   const [submitting, setSubmitting] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
-  const points = useMemo(() => tour?.meeting_points ?? [], [tour]);
+  const { data: boardingPoints } = useQuery(boardingPointsQuery(tourId));
+  const options = useMemo(() => {
+    const fromTable = (boardingPoints ?? []).map((p) => boardingLabel(p));
+    if (fromTable.length > 0) return fromTable;
+    const legacy = tour?.meeting_points ?? [];
+    return legacy.length > 0 ? (legacy as string[]) : tour?.meeting_place ? [tour.meeting_place] : [];
+  }, [boardingPoints, tour]);
   useEffect(() => {
-    if (!boardingPoint && points.length > 0) setBoardingPoint(points[0] as string);
-  }, [points, boardingPoint]);
+    if (!boardingPoint && options.length > 0) setBoardingPoint(options[0] as string);
+  }, [options, boardingPoint]);
 
   if (isLoading) {
     return <p className="py-24 text-center text-sm text-muted-foreground">투어 정보를 불러오는 중이에요...</p>;
