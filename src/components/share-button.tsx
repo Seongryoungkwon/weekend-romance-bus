@@ -1,10 +1,15 @@
+import { useEffect, useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 /** 투어 공유 버튼 — Web Share API 우선, 미지원 시 링크 복사 폴백 */
 export function ShareButton({ title, text = "" }: { title: string; text?: string }) {
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
 
   async function copyLink() {
     try {
