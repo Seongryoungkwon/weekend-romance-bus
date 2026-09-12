@@ -188,10 +188,6 @@ function TourDetail() {
           height={800}
           className="h-72 w-full object-cover sm:h-[26rem]"
         />
-        <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
-          <ShareButton title={`${tour.title} — 낭만버스`} text={tour.summary} iconOnly />
-          <WishlistButton tourId={tour.id} tourTitle={tour.title} iconOnly />
-        </div>
         <div className="flex gap-2 p-3">
           {gallery.map((photo, i) => (
             <button
