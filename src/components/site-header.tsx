@@ -22,7 +22,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "glass-surface border-x-0 border-t-0 md:sticky md:top-0 md:z-40 md:flex",
+        "glass-surface border border-x-0 border-t-0 md:sticky md:top-0 md:z-40 md:flex",
         isHome ? "sticky top-0 z-40 flex" : "hidden md:flex",
       )}
     >
@@ -44,7 +44,7 @@ export function SiteHeader() {
           <span
             className={cn(
               "origin-left font-display font-bold transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-xl",
-              compact ? "scale-[0.96] text-base" : "scale-100 text-2xl",
+              compact ? "scale-[0.96] text-base md:scale-100" : "scale-100 text-2xl",
             )}
           >
             낭만버스
