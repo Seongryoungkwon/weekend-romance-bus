@@ -1,9 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { useState } from "react";
 import { z } from "zod";
+import { SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { TourDatePicker } from "@/components/tour-date-picker";
 import { TourCard } from "@/components/tour-card";
 import { PRICE_RANGES, THEMES, toursQuery } from "@/lib/tours";
@@ -35,6 +43,7 @@ function TourList() {
   const { q, date, theme, price } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: tours = [], isLoading } = useQuery(toursQuery);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const range = PRICE_RANGES.find((r) => r.key === price) ?? PRICE_RANGES[0];
   const keyword = q.trim().slice(0, 30).toLowerCase();
@@ -50,42 +59,104 @@ function TourList() {
   const update = (patch: Partial<{ q: string; date: string; theme: string; price: string }>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }) });
 
+  const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0);
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-bold">투어 둘러보기</h1>
       <p className="mt-2 text-sm text-muted-foreground">주말마다 새로운 코스가 열려요.</p>
 
-      <div className="mt-6 space-y-4 rounded-2xl bg-card p-5 shadow-soft">
-        <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="mt-6 space-y-3 rounded-2xl bg-card p-4 shadow-soft sm:p-5">
+        <div className="flex gap-2">
           <Input
             value={q}
             onChange={(e) => update({ q: e.target.value })}
             placeholder="지역이나 투어명을 검색해 보세요"
             maxLength={30}
-            className="sm:flex-1"
+            className="min-w-0 flex-1"
           />
-          <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
+          <Button
+            type="button"
+            variant="outline"
+            className="relative shrink-0 gap-1.5"
+            onClick={() => setFilterOpen(true)}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            필터
+            {activeCount > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
+                {activeCount}
+              </span>
+            )}
+          </Button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <FilterChip active={theme === ""} onClick={() => update({ theme: "" })}>
-            전체 테마
-          </FilterChip>
-          {THEMES.map((t) => (
-            <FilterChip key={t} active={theme === t} onClick={() => update({ theme: t })}>
-              {t}
-            </FilterChip>
-          ))}
-        </div>
+        <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
 
-        <div className="flex flex-wrap gap-2">
-          {PRICE_RANGES.map((r) => (
-            <FilterChip key={r.key} active={price === r.key} onClick={() => update({ price: r.key })}>
-              {r.label}
-            </FilterChip>
-          ))}
-        </div>
+        {activeCount > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {theme && (
+              <ActiveFilterChip label={theme} onRemove={() => update({ theme: "" })} />
+            )}
+            {price !== "all" && (
+              <ActiveFilterChip label={range.label} onRemove={() => update({ price: "all" })} />
+            )}
+          </ul>
+        )}
       </div>
+
+      <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+        <SheetContent
+          side="bottom"
+          className="mx-auto max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-3xl"
+        >
+          <SheetHeader>
+            <SheetTitle>필터</SheetTitle>
+          </SheetHeader>
+
+          <div className="mt-4 space-y-5">
+            <section>
+              <h2 className="text-sm font-semibold">테마</h2>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <FilterChip active={theme === ""} onClick={() => update({ theme: "" })}>
+                  전체 테마
+                </FilterChip>
+                {THEMES.map((t) => (
+                  <FilterChip key={t} active={theme === t} onClick={() => update({ theme: t })}>
+                    {t}
+                  </FilterChip>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="text-sm font-semibold">가격대</h2>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PRICE_RANGES.map((r) => (
+                  <FilterChip key={r.key} active={price === r.key} onClick={() => update({ price: r.key })}>
+                    {r.label}
+                  </FilterChip>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <div className="mt-6 flex gap-2 pb-[env(safe-area-inset-bottom)]">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => update({ theme: "", price: "all" })}
+              disabled={activeCount === 0}
+            >
+              초기화
+            </Button>
+            <Button type="button" className="flex-1" onClick={() => setFilterOpen(false)}>
+              적용
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {isLoading ? (
         <p className="py-20 text-center text-sm text-muted-foreground">투어를 불러오는 중이에요...</p>
@@ -133,5 +204,21 @@ function FilterChip({
     >
       {children}
     </button>
+  );
+}
+
+function ActiveFilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+      >
+        {label}
+        <X className="h-3 w-3" aria-hidden="true" />
+        <span className="sr-only">{label} 필터 해제</span>
+      </button>
+    </li>
   );
 }
