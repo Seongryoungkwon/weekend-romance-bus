@@ -28,6 +28,8 @@ export type ReservationDetail = {
     coverImage: string;
     price: number;
     openChatUrl: string;
+    isSocial: boolean;
+
   } | null;
 };
 
