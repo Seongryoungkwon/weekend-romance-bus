@@ -330,6 +330,8 @@ export type AdminSocialReservation = {
   tourTitle: string;
   reservationNumber: string;
   customerName: string;
+  travelerName: string;
+  travelerPhone: string;
   headcount: number;
   ageGroup: string;
   gender: string;
