@@ -201,3 +201,9 @@
     display: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsing-title-motion {
+    transition: none !important;
+  }
+}

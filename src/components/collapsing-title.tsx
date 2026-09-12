@@ -28,13 +28,13 @@ export function CollapsingTitle({
       ref={titleBarRef}
       className={cn(
         "glass-surface sticky top-0 z-40 -mx-4 border border-x-0 border-t-0 px-4 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none",
-        "transition-[padding] duration-200 motion-reduce:transition-none",
+        "collapsing-title-motion transition-[padding] duration-200",
         collapsed ? "py-3" : "py-5",
       )}
     >
       <h1
         className={cn(
-          "origin-left font-bold transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-3xl",
+          "collapsing-title-motion origin-left font-bold transition-[font-size,transform] duration-200 md:text-3xl",
           collapsed ? "scale-[0.98] text-lg md:scale-100" : "scale-100 text-3xl",
           className,
         )}
