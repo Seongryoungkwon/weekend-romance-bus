@@ -13,6 +13,7 @@ import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/form
 import { MEETING_NOTICE } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
+import { saveRecentReservation } from "@/lib/recent-reservations";
 
 export const Route = createFileRoute("/tours/$tourId")({
   head: () => ({
@@ -119,6 +120,11 @@ function TourDetail() {
         },
       });
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
+      saveRecentReservation({
+        reservationNumber: reservation.reservationNumber,
+        tourTitle: tour.title,
+        departDate: tour.depart_date,
+      });
       await queryClient.invalidateQueries({ queryKey: ["tour", tour.id] });
       await queryClient.invalidateQueries({ queryKey: ["tours"] });
       navigate({ to: "/payment/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
