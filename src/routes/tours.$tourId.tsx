@@ -234,7 +234,11 @@ function TourDetail() {
 
             </div>
             <h1 className="mt-3 min-w-0 text-2xl font-bold sm:text-3xl">{tour.title}</h1>
-            <p className="mt-2 text-muted-foreground">{tour.summary}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <ShareButton title={`${tour.title} — 낭만버스`} text={tour.summary} />
+              <WishlistButton tourId={tour.id} tourTitle={tour.title} variant="labeled" />
+            </div>
+            <p className="mt-3 text-muted-foreground">{tour.summary}</p>
 
             <div className="mt-5 rounded-2xl bg-card p-6 shadow-soft">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
