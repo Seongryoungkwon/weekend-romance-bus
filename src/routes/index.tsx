@@ -1,12 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { CalendarDays, MapPin, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useMemo, useState } from "react";
 import { ThemeChips } from "@/components/theme-chips";
 import { WeekendCarousel } from "@/components/weekend-carousel";
-import { toursQuery } from "@/lib/tours";
+import { toursQuery, type Tour } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,13 +24,40 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-function Home() {
-  const navigate = useNavigate();
-  const { data: tours = [], isLoading } = useQuery(toursQuery);
-  const [region, setRegion] = useState("");
-  const [date, setDate] = useState("");
+type WeekendKey = "this" | "next";
 
-  const highlights = tours.filter((t) => t.status === "open").slice(0, 4);
+const WEEKEND_TABS: { key: WeekendKey; label: string }[] = [
+  { key: "this", label: "이번 주말" },
+  { key: "next", label: "다음 주말" },
+];
+
+function fmtDate(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** offsetWeeks=0 → 다가오는 토~일, 1 → 그 다음 주 토~일 */
+function weekendRange(offsetWeeks: number): [string, string] {
+  const now = new Date();
+  const toSat = (6 - now.getDay() + 7) % 7; // 토요일이면 오늘
+  const start = new Date(now);
+  start.setDate(now.getDate() + toSat + offsetWeeks * 7);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 1);
+  return [fmtDate(start), fmtDate(end)];
+}
+
+function Home() {
+  const { data: tours = [], isLoading } = useQuery(toursQuery);
+  const [weekend, setWeekend] = useState<WeekendKey>("this");
+
+  const highlights = useMemo(() => {
+    const [start, end] = weekendRange(weekend === "this" ? 0 : 1);
+    return tours.filter(
+      (t: Tour) => t.status === "open" && t.depart_date >= start && t.depart_date <= end,
+    );
+  }, [tours, weekend]);
+
+  const activeLabel = weekend === "this" ? "이번 주말" : "다음 주말";
 
   return (
     <div>
@@ -55,39 +79,28 @@ function Home() {
             자차 없이도 괜찮아요. 집합 장소만 오시면 근교 나들이가 시작됩니다.
           </p>
 
-          <form
-            className="mt-6 flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-background/95 p-3 shadow-lift sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              navigate({ to: "/tours", search: { q: region.trim(), date, theme: "", price: "all" } });
-            }}
+          <div
+            role="tablist"
+            aria-label="주말 선택"
+            className="mt-6 inline-flex w-fit gap-1 rounded-full bg-background/95 p-1 shadow-lift"
           >
-            <label className="flex flex-1 items-center gap-2 rounded-xl bg-secondary px-3">
-              <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="sr-only">지역 검색</span>
-              <Input
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                placeholder="어디로 갈까요? (예: 가평)"
-                maxLength={30}
-                className="border-0 bg-transparent shadow-none focus-visible:ring-0"
-              />
-            </label>
-            <label className="flex items-center gap-2 rounded-xl bg-secondary px-3">
-              <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="sr-only">출발일</span>
-              <Input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="border-0 bg-transparent shadow-none focus-visible:ring-0"
-              />
-            </label>
-            <Button type="submit" size="lg" className="gap-2">
-              <Search className="h-4 w-4" aria-hidden="true" />
-              투어 찾기
-            </Button>
-          </form>
+            {WEEKEND_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={weekend === tab.key}
+                onClick={() => setWeekend(tab.key)}
+                className={
+                  weekend === tab.key
+                    ? "rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors"
+                    : "rounded-full px-5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                }
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -101,7 +114,7 @@ function Home() {
       <section className="mx-auto w-full max-w-6xl px-4 pb-4">
         <div className="flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-bold">이번 주말 출발</h2>
+            <h2 className="text-2xl font-bold">{activeLabel} 출발</h2>
             <p className="mt-1 text-sm text-muted-foreground">좌석이 남아있는 투어만 모았어요</p>
           </div>
           <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }} className="text-sm font-medium text-primary">
@@ -111,8 +124,21 @@ function Home() {
 
         {isLoading ? (
           <p className="py-16 text-center text-sm text-muted-foreground">투어를 불러오는 중이에요...</p>
+        ) : highlights.length === 0 ? (
+          <div className="rounded-2xl border border-dashed py-16 text-center">
+            <p className="text-sm text-muted-foreground">
+              {activeLabel}에 출발하는 모집 중 투어가 아직 없어요.
+            </p>
+            <Link
+              to="/tours"
+              search={{ q: "", date: "", theme: "", price: "all" }}
+              className="mt-2 inline-block text-sm font-medium text-primary"
+            >
+              다른 날짜 투어 전체 보기
+            </Link>
+          </div>
         ) : (
-          <WeekendCarousel tours={highlights} />
+          <WeekendCarousel key={weekend} tours={highlights} />
         )}
       </section>
     </div>
