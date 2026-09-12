@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getSocialTourStats } from "@/lib/social.functions";
 
 /** 소셜/혼행 전용 회차에서 익명 집계 용도로만 받는 항목 */
 export const AGE_GROUPS = [
@@ -46,9 +46,8 @@ export const socialStatsQuery = (tourId: string) =>
   queryOptions({
     queryKey: ["social-stats", tourId],
     queryFn: async (): Promise<SocialStats> => {
-      const { data, error } = await supabase.rpc("social_tour_stats", { p_tour_id: tourId });
-      if (error) throw new Error(error.message);
-      return (data ?? { social: false, ready: false, people: 0 }) as unknown as SocialStats;
+      const data = await getSocialTourStats({ data: { tourId } });
+      return data as unknown as SocialStats;
     },
   });
 
