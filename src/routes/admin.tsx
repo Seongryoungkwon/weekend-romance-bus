@@ -22,17 +22,24 @@ import {
   cancelTourByAdmin,
   listReferralsForAdmin,
   listRewardCodesForAdmin,
+  listSocialReservations,
   listToursForChat,
+  listToursForSocial,
   listToursForSpecial,
   listUnderMinimumTours,
   updateTourOpenChat,
+  updateTourSocial,
   updateTourSpecial,
   type AdminReferral,
+  type AdminSocialReservation,
+  type AdminSocialTour,
   type AdminTourChat,
   type AdminTourSpecial,
   type UnderMinimumTour,
 } from "@/lib/admin.functions";
 import { rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
+import { ageGroupLabel, genderLabel } from "@/lib/social";
+
 
 
 export const Route = createFileRoute("/admin")({
