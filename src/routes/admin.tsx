@@ -600,6 +600,166 @@ function AdminPage() {
           )}
         </section>
       )}
+
+      {boardingTours && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Bus className="h-5 w-5 text-primary" aria-hidden="true" />
+            투어별 승차지점
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            지점이 1곳이면 단일 출발지 투어, 여러 곳이면 노선을 돌며 태우는 투어로 보여요. 순서는 위아래 버튼으로
+            바꿀 수 있어요.
+          </p>
+          {boardingTours.map((tour) => {
+            const list = boardingDraft[tour.id] ?? [];
+            return (
+              <article key={tour.id} className="space-y-3 rounded-2xl bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">{tour.title}</h3>
+                  <span className="text-xs text-muted-foreground">{formatFullDate(tour.departDate)}</span>
+                </div>
+                {list.length === 0 && (
+                  <p className="text-sm text-muted-foreground">등록된 승차지점이 없어요. 아래에서 추가해 주세요.</p>
+                )}
+                {list.map((point, index) => (
+                  <div key={index} className="space-y-2 rounded-xl bg-secondary p-3">
+                    <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr_6rem]">
+                      <Input
+                        value={point.place}
+                        maxLength={100}
+                        placeholder="장소명 (예: 잠실역 6번 출구)"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, place: e.target.value } : p)),
+                          )
+                        }
+                      />
+                      <Input
+                        value={point.address}
+                        maxLength={200}
+                        placeholder="주소 (지도 검색용)"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, address: e.target.value } : p)),
+                          )
+                        }
+                      />
+                      <Input
+                        value={point.departTime}
+                        maxLength={10}
+                        placeholder="07:30"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, departTime: e.target.value } : p)),
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="순서 올리기"
+                        disabled={index === 0}
+                        onClick={() => movePoint(tour.id, index, -1)}
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="순서 내리기"
+                        disabled={index === list.length - 1}
+                        onClick={() => movePoint(tour.id, index, 1)}
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="승차지점 삭제"
+                        onClick={() => patchPoints(tour.id, list.filter((_, i) => i !== index))}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => patchPoints(tour.id, [...list, { place: "", address: "", departTime: "" }])}
+                  >
+                    승차지점 추가
+                  </Button>
+                  <Button type="button" onClick={() => handleSavePoints(tour.id)}>
+                    저장
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {tomorrow && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+            내일(D-1) 출발 투어 {tomorrow.length}건
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            출발 1일 전 저녁 7시경 이용안내 문자를 보내야 하는 투어예요. 취소 건은 제외하고, 결제완료 · 미결제 예약을
+            모두 보여드려요.
+          </p>
+          {tomorrow.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
+              내일 출발하는 투어가 없어요.
+            </p>
+          ) : (
+            tomorrow.map((tour) => (
+              <article key={tour.id} className="space-y-3 rounded-2xl bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">{tour.title}</h3>
+                  <span className="text-xs text-muted-foreground">
+                    {formatFullDate(tour.departDate)} · {tour.meetingTime} {tour.meetingPlace}
+                  </span>
+                </div>
+                {tour.reservations.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">예약자가 없어요.</p>
+                ) : (
+                  <>
+                    <ul className="space-y-1 text-sm">
+                      {tour.reservations.map((r) => (
+                        <li key={r.reservationNumber} className="flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            {r.customerName}님 · {r.headcount}명 · {r.phone}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {r.boardingPoint} · {r.paymentStatus === "paid" ? "결제완료" : "미결제"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button type="button" variant="outline" onClick={() => copyPhones(tour)}>
+                      <Copy className="mr-1.5 h-4 w-4" />
+                      연락처 한 번에 복사
+                    </Button>
+                  </>
+                )}
+              </article>
+            ))
+          )}
+        </section>
+      )}
     </div>
 
 
