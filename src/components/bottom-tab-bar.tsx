@@ -1,13 +1,20 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, Home, Search, Ticket, User } from "lucide-react";
-import { toursQuery } from "@/lib/tours";
+import { useEffect, useState } from "react";
+import { CalendarCheck, Heart, Home, Search, User } from "lucide-react";
+import { loadWishlist, subscribeWishlist } from "@/lib/wishlist";
+import { WishlistSheet } from "@/components/wishlist-sheet";
 
 /** 모바일 전용 하단 고정 탭바. 데스크톱에서는 상단 네비를 사용합니다. */
 export function BottomTabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { data: tours = [] } = useQuery(toursQuery);
-  const soonest = tours.find((t) => t.status === "open" && t.remaining_seats > 0);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setWishlistCount(loadWishlist().length);
+    sync();
+    return subscribeWishlist(sync);
+  }, []);
 
   const isHome = pathname === "/";
   const isTours = pathname.startsWith("/tours");
@@ -15,46 +22,47 @@ export function BottomTabBar() {
   const isMypage = pathname.startsWith("/mypage");
 
   return (
-    <nav
-      aria-label="주요 메뉴"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-    >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
-        <TabItem to="/" active={isHome} icon={Home} label="홈" />
-        <TabItem
-          to="/tours"
-          search={{ q: "", date: "", theme: "", price: "all" }}
-          active={isTours && !pathname.includes("/tours/")}
-          icon={Search}
-          label="투어찾기"
-        />
+    <>
+      <nav
+        aria-label="주요 메뉴"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      >
+        <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
+          <TabItem to="/" active={isHome} icon={Home} label="홈" />
+          <TabItem
+            to="/tours"
+            search={{ q: "", date: "", theme: "", price: "all" }}
+            active={isTours && !pathname.includes("/tours/")}
+            icon={Search}
+            label="투어찾기"
+          />
 
-        <li className="relative flex justify-center">
-          {soonest ? (
-            <Link
-              to="/tours/$tourId"
-              params={{ tourId: soonest.id }}
+          <li className="relative flex justify-center">
+            <button
+              type="button"
+              onClick={() => setWishlistOpen(true)}
+              aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
               className="warm-gradient absolute -top-9 flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-primary-foreground shadow-lift"
             >
-              <Ticket className="h-5 w-5" aria-hidden="true" />
-              <span className="text-[0.65rem] font-bold">예약하기</span>
-            </Link>
-          ) : (
-            <Link
-              to="/tours"
-              search={{ q: "", date: "", theme: "", price: "all" }}
-              className="warm-gradient absolute -top-9 flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-primary-foreground shadow-lift"
-            >
-              <Ticket className="h-5 w-5" aria-hidden="true" />
-              <span className="text-[0.65rem] font-bold">예약하기</span>
-            </Link>
-          )}
-        </li>
+              <Heart className="h-5 w-5" aria-hidden="true" />
+              <span className="text-[0.65rem] font-bold">찜</span>
+              {wishlistCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[0.65rem] font-bold text-destructive-foreground shadow-soft"
+                >
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
+            </button>
+          </li>
 
-        <TabItem to="/lookup" active={isLookup} icon={CalendarCheck} label="예약조회" />
-        <TabItem to="/mypage" active={isMypage} icon={User} label="마이페이지" />
-      </ul>
-    </nav>
+          <TabItem to="/lookup" active={isLookup} icon={CalendarCheck} label="예약조회" />
+          <TabItem to="/mypage" active={isMypage} icon={User} label="마이페이지" />
+        </ul>
+      </nav>
+      <WishlistSheet open={wishlistOpen} onOpenChange={setWishlistOpen} />
+    </>
   );
 }
 
@@ -79,7 +87,7 @@ function TabItem({
     <li>
       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       <Link to={to as any} search={search as any} className={className} aria-current={active ? "page" : undefined}>
-        <Icon className={active ? "h-5 w-5" : "h-5 w-5"} aria-hidden="true" />
+        <Icon className="h-5 w-5" aria-hidden="true" />
         <span className="text-[0.65rem] font-medium">{label}</span>
       </Link>
     </li>
