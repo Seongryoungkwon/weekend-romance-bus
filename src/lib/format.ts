@@ -20,6 +20,27 @@ export function formatFullDate(isoDate: string) {
   return `${y}년 ${m}월 ${d}일 (${weekday})`;
 }
 
+/** "9/13(토)" 형태의 짧은 날짜 */
+export function formatShortDate(isoDate: string) {
+  const { m, d, weekday } = parts(isoDate);
+  return `${m}/${d}(${weekday})`;
+}
+
+/** "07:00" → "오전 7시" / "오후 7시 30분" */
+export function formatKoreanTime(time: string) {
+  if (!time) return "";
+  const [h = 0, min = 0] = time.split(":").map(Number);
+  const suffix = h < 12 ? "오전" : "오후";
+  const hour12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return min === 0 ? `${suffix} ${hour12}시` : `${suffix} ${hour12}시 ${min}분`;
+}
+
+/** "9월 13일(토) 오전 7시" 형태의 출발일시 */
+export function formatDepartureDateTime(isoDate: string, time: string) {
+  const { m, d, weekday } = parts(isoDate);
+  return `${m}월 ${d}일(${weekday}) ${formatKoreanTime(time)}`;
+}
+
 export function seatLabel(remaining: number, status: string) {
   if (status === "finished") return "종료된 투어";
   if (status === "closed" || remaining === 0) return "마감";
