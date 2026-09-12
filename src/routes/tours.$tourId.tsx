@@ -97,6 +97,8 @@ function TourDetail() {
   const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
   const gallery = tour.gallery.length > 0 ? tour.gallery : [tour.cover_image];
   const joined = reservedCount(tour);
+  const isConfirmed = joined >= tour.min_departure_count;
+  const likelyDeparture = isLikelyDeparture(joined, tour.min_departure_count, tour.status);
   const progress = Math.min(100, Math.round((joined / Math.max(1, tour.min_departure_count)) * 100));
   const timeline: { key: string; time: string; place: string; description: string; tags: string[] }[] =
     (stops ?? []).length > 0
