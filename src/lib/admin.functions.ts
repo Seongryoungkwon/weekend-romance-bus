@@ -356,7 +356,9 @@ export const listSocialReservations = createServerFn({ method: "POST" })
 
     const { data: rows, error } = await supabaseAdmin
       .from("reservations")
-      .select("tour_id, reservation_number, customer_name, headcount, age_group, gender, status, payment_status")
+      .select(
+        "tour_id, reservation_number, customer_name, traveler_name, traveler_phone, headcount, age_group, gender, status, payment_status",
+      )
       .in("tour_id", ids)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
