@@ -8,36 +8,39 @@ export function CollapsingTitle({
   children: string;
   className?: string;
 }) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleBarRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    const title = titleRef.current;
-    if (!title) return;
+    const titleBar = titleBarRef.current;
+    if (!titleBar) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setCollapsed(!entry?.isIntersecting),
-      { threshold: 0 },
-    );
-    observer.observe(title);
-    return () => observer.disconnect();
+    const collapseAt = titleBar.getBoundingClientRect().top + window.scrollY;
+    const sync = () => setCollapsed(window.scrollY > collapseAt);
+
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
   }, []);
 
   return (
-    <>
-      <h1 ref={titleRef} className={cn("text-3xl font-bold", className)}>
-        {children}
-      </h1>
-      <div
-        aria-hidden="true"
+    <div
+      ref={titleBarRef}
+      className={cn(
+        "glass-surface sticky top-0 z-40 -mx-4 border border-x-0 border-t-0 px-4 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none",
+        "transition-[padding] duration-200 motion-reduce:transition-none",
+        collapsed ? "py-3" : "py-5",
+      )}
+    >
+      <h1
         className={cn(
-          "collapsing-title-bar glass-surface pointer-events-none fixed inset-x-0 top-0 z-40 flex h-[calc(3.25rem+env(safe-area-inset-top))] items-end justify-center border border-x-0 border-t-0 px-4 pb-3 md:hidden",
-          "origin-top transition-[opacity,transform] duration-200 motion-reduce:transition-none",
-          collapsed ? "translate-y-0 scale-100 opacity-100" : "-translate-y-2 scale-[0.98] opacity-0",
+          "origin-left font-bold transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-3xl",
+          collapsed ? "scale-[0.98] text-lg md:scale-100" : "scale-100 text-3xl",
+          className,
         )}
       >
-        <span className="font-display text-base font-bold">{children}</span>
-      </div>
-    </>
+        {children}
+      </h1>
+    </div>
   );
 }
