@@ -14,6 +14,9 @@ import { MEETING_NOTICE } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
 import { saveRecentReservation } from "@/lib/recent-reservations";
+import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
+import { getStoredReferral } from "@/lib/referral-link";
+
 
 export const Route = createFileRoute("/tours/$tourId")({
   head: () => ({
@@ -117,6 +120,8 @@ function TourDetail() {
           boardingPoint,
           note: note.trim(),
           policyAgreed: true,
+          referralCode: getStoredReferral(),
+
         },
       });
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
@@ -170,11 +175,13 @@ function TourDetail() {
               <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
                 {tour.theme}
               </span>
+              <SpecialBadges tour={tour} />
               {isAlmostFull(tour.remaining_seats, tour.status) && (
                 <span className="rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
                   마감임박
                 </span>
               )}
+
             </div>
             <h1 className="mt-3 text-3xl font-bold">{tour.title}</h1>
             <p className="mt-2 text-muted-foreground">{tour.summary}</p>
@@ -295,9 +302,10 @@ function TourDetail() {
         <aside className="lg:sticky lg:top-24 lg:h-fit">
           <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
             <div className="flex items-baseline justify-between">
-              <p className="text-2xl font-bold text-primary">{formatPrice(tour.price)}</p>
+              <SpecialPriceLine tour={tour} size="lg" />
               <span className="text-xs text-muted-foreground">1인 기준</span>
             </div>
+
 
             <div>
               <Label>인원 선택</Label>
