@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CalendarCheck, Heart, Home, Search, User } from "lucide-react";
 import { loadWishlist, subscribeWishlist } from "@/lib/wishlist";
 import { WishlistSheet } from "@/components/wishlist-sheet";
+import { Button } from "@/components/ui/button";
 
 /** 모바일 전용 하단 고정 탭바. 데스크톱에서는 상단 네비를 사용합니다. */
 export function BottomTabBar() {
@@ -25,9 +26,9 @@ export function BottomTabBar() {
     <>
       <nav
         aria-label="주요 메뉴"
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="glass-surface fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-50 rounded-3xl border shadow-lift md:hidden"
       >
-        <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
+        <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-1">
           <TabItem to="/" active={isHome} icon={Home} label="홈" />
           <TabItem
             to="/tours"
@@ -38,11 +39,12 @@ export function BottomTabBar() {
           />
 
           <li className="relative flex justify-center">
-            <button
+            <Button
               type="button"
+              size="icon"
               onClick={() => setWishlistOpen(true)}
               aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
-              className="warm-gradient absolute -top-9 flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-primary-foreground shadow-lift"
+              className="warm-gradient absolute -top-7 h-16 w-16 flex-col gap-0.5 rounded-full text-primary-foreground shadow-lift"
             >
               <Heart className="h-5 w-5" aria-hidden="true" />
               <span className="text-[0.65rem] font-bold">찜</span>
@@ -54,7 +56,7 @@ export function BottomTabBar() {
                   {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
               )}
-            </button>
+            </Button>
           </li>
 
           <TabItem to="/lookup" active={isLookup} icon={CalendarCheck} label="예약조회" />

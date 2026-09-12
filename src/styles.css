@@ -165,6 +165,18 @@
   );
 }
 
+@utility glass-surface {
+  background-color: color-mix(in oklab, var(--background) 76%, transparent);
+  border-color: color-mix(in oklab, var(--border) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsing-title-bar {
+    transition: none;
+  }
+}
+
 @utility photo-overlay {
   background-image: linear-gradient(
     to top,

@@ -13,6 +13,7 @@ import { InviteCard } from "@/components/invite-card";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { WishlistSection } from "@/components/wishlist-section";
 import { formatFullDate } from "@/lib/format";
+import { CollapsingTitle } from "@/components/collapsing-title";
 import {
   clearRecentReservations,
   loadRecentReservations,
@@ -65,7 +66,7 @@ function MyPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">마이페이지</h1>
+      <CollapsingTitle>마이페이지</CollapsingTitle>
       <p className="mt-2 text-sm text-muted-foreground">
         비회원 예약이라 이 기기에 남은 예약 기록만 보여드려요.
       </p>

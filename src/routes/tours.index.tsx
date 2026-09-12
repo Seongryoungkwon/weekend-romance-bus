@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { TourDatePicker } from "@/components/tour-date-picker";
 import { TourCard } from "@/components/tour-card";
+import { CollapsingTitle } from "@/components/collapsing-title";
 import { PRICE_RANGES, THEMES, toursQuery } from "@/lib/tours";
 
 const searchSchema = z.object({
@@ -63,7 +64,7 @@ function TourList() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-bold">투어 둘러보기</h1>
+      <CollapsingTitle>투어 둘러보기</CollapsingTitle>
       <p className="mt-2 text-sm text-muted-foreground">주말마다 새로운 코스가 열려요.</p>
 
       <div className="mt-6 space-y-3 rounded-2xl bg-card p-4 shadow-soft sm:p-5">
