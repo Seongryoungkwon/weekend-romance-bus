@@ -600,6 +600,11 @@ function AdminPage() {
                   <p className="mt-1 text-xs text-muted-foreground">
                     {row.tourTitle} · 나이대 {ageGroupLabel(row.ageGroup)} · 성별 {genderLabel(row.gender)}
                   </p>
+                  {row.travelerPhone && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      탑승자: {row.travelerName || "이름 미입력"} / {row.travelerPhone}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
