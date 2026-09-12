@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
+import { WeekendCarousel } from "@/components/weekend-carousel";
 import { THEMES, toursQuery } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
@@ -43,6 +44,18 @@ function Home() {
     [openTours],
   );
   const upcoming = openTours.slice(0, 8);
+  const featuredTours = useMemo(() => {
+    const prioritized = [...almostFull];
+    const included = new Set(prioritized.map((tour) => tour.id));
+    for (const tour of openTours) {
+      if (prioritized.length >= 5) break;
+      if (!included.has(tour.id)) {
+        prioritized.push(tour);
+        included.add(tour.id);
+      }
+    }
+    return prioritized.slice(0, 5);
+  }, [almostFull, openTours]);
   const themeRows = THEMES.map((theme) => ({
     theme,
     tours: openTours.filter((tour) => tour.theme === theme),
@@ -59,7 +72,7 @@ function Home() {
           className="h-[26rem] w-full object-cover sm:h-[32rem]"
         />
         <div className="photo-overlay absolute inset-0" />
-        <div className="absolute inset-0 mx-auto flex w-full max-w-6xl flex-col justify-end px-4 pb-10">
+        <div className="absolute inset-0 mx-auto flex w-full max-w-6xl flex-col justify-end px-4 pb-28 sm:pb-32">
           <p className="text-sm font-medium text-background/90">주말 하루, 버스 타고 떠나는 당일치기</p>
           <h1 className="mt-2 max-w-xl text-4xl font-bold text-background sm:text-5xl">
             운전은 우리가, 낭만은 그대가
@@ -71,7 +84,13 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-12">
+      {!isLoading && featuredTours.length > 0 && (
+        <div className="relative z-10 mx-auto -mt-24 w-full max-w-6xl sm:-mt-28">
+          <WeekendCarousel tours={featuredTours} />
+        </div>
+      )}
+
+      <section className="mx-auto w-full max-w-6xl px-4 pb-12 pt-10">
         <h2 className="text-2xl font-bold">테마별로 골라보기</h2>
         <div className="mt-5">
           <ThemeChips />
