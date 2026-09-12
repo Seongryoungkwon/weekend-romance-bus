@@ -31,7 +31,7 @@ export function CollapsingTitle({
       <div
         aria-hidden="true"
         className={cn(
-          "glass-surface pointer-events-none fixed inset-x-0 top-0 z-40 flex h-[calc(3.25rem+env(safe-area-inset-top))] items-end justify-center border border-x-0 border-t-0 px-4 pb-3 md:hidden",
+          "collapsing-title-bar glass-surface pointer-events-none fixed inset-x-0 top-0 z-40 flex h-[calc(3.25rem+env(safe-area-inset-top))] items-end justify-center border border-x-0 border-t-0 px-4 pb-3 md:hidden",
           "origin-top transition-[opacity,transform] duration-200 motion-reduce:transition-none",
           collapsed ? "translate-y-0 scale-100 opacity-100" : "-translate-y-2 scale-[0.98] opacity-0",
         )}
