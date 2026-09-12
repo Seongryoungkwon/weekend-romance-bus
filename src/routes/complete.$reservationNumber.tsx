@@ -4,6 +4,8 @@ import { CalendarDays, CheckCircle2, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPrice } from "@/lib/format";
 import { OpenChatCard } from "@/components/open-chat-card";
+import { InviteCard } from "@/components/invite-card";
+
 import type { ReservationDetail } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/complete/$reservationNumber")({
@@ -81,6 +83,13 @@ function CompletePage() {
             <OpenChatCard url={reservation.tour.openChatUrl} tourTitle={reservation.tour.title} />
           </div>
         )}
+
+        {reservation?.phone && (
+          <div className="mt-6">
+            <InviteCard phone={reservation.phone} name={reservation.customerName} />
+          </div>
+        )}
+
 
         <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button asChild size="lg">
