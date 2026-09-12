@@ -399,14 +399,14 @@ function TourDetail() {
             </div>
 
             <div>
-              <Label htmlFor="boarding">탑승 위치</Label>
+              <Label htmlFor="boarding">탑승 위치 {options.length > 1 && "(원하는 승차지점을 골라주세요)"}</Label>
               <select
                 id="boarding"
                 value={boardingPoint}
                 onChange={(e) => setBoardingPoint(e.target.value)}
                 className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
-                {points.map((point) => (
+                {options.map((point) => (
                   <option key={point} value={point}>
                     {point}
                   </option>
