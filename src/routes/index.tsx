@@ -27,13 +27,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const THEME_BANNERS = [
-  { theme: "근교나들이", label: "근교 나들이", desc: "여유로운 산책 코스", icon: Leaf },
-  { theme: "사진스팟", label: "사진 스팟", desc: "인생사진 명소 투어", icon: Camera },
-  { theme: "미식투어", label: "미식 투어", desc: "골목 맛집 순례", icon: UtensilsCrossed },
-  { theme: "힐링", label: "힐링", desc: "느리게 쉬어가는 하루", icon: MapPin },
-];
-
 function Home() {
   const navigate = useNavigate();
   const { data: tours = [], isLoading } = useQuery(toursQuery);
