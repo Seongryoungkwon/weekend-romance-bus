@@ -245,6 +245,17 @@ function AdminPage() {
     }
   }
 
+  async function copyWaitlist(tour: AdminWaitlistTour) {
+    const text = tour.entries.map((w) => `${w.name || "이름없음"} ${w.phone}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`대기자 ${tour.entries.length}건을 복사했어요.`);
+    } catch {
+      toast.error("복사에 실패했어요. 목록을 직접 선택해 복사해 주세요.");
+    }
+  }
+
+
   async function handleToggleSocial(tourId: string, next: boolean) {
     setSocialTours((prev) => (prev ?? []).map((t) => (t.id === tourId ? { ...t, isSocial: next } : t)));
     try {
