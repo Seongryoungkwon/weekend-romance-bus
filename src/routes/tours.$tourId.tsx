@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { reservedCount, stopTimeLabel, tourQuery, tourStopsQuery } from "@/lib/tours";
-import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
+import { formatDepartureDateTime, formatPrice, formatShortDate, isAlmostFull, seatLabel } from "@/lib/format";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
@@ -228,21 +228,32 @@ function TourDetail() {
               </div>
             </div>
             <p className="mt-2 text-muted-foreground">{tour.summary}</p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                {formatFullDate(tour.depart_date)}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                {tour.region} · 집합 {tour.meeting_place}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-4 w-4" aria-hidden="true" />
-                {seatLabel(tour.remaining_seats, tour.status)} / 총 {tour.total_seats}석
-              </span>
+
+            <div className="mt-5 rounded-2xl bg-card p-6 shadow-soft">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">출발 일시</p>
+                  <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">
+                    {formatDepartureDateTime(
+                      tour.depart_date,
+                      (boardingPoints ?? [])[0]?.depart_time || tour.meeting_time
+                    )}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                    {tour.region}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="h-4 w-4" aria-hidden="true" />
+                    {seatLabel(tour.remaining_seats, tour.status)} / 총 {tour.total_seats}석
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="mt-4 rounded-2xl bg-secondary p-4">
+
+            <div className="mt-5 rounded-2xl bg-secondary p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-1 text-sm">
                 <span className="font-semibold">
                   {joined >= tour.min_departure_count
@@ -314,8 +325,8 @@ function TourDetail() {
                 <li key={stop.key} className="relative">
                   <span className="absolute -left-[1.6rem] top-1.5 h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 text-base font-bold">
+                      <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
                       {stop.time || `${i + 1}번째 일정`}
                     </span>
                     {stop.tags.map((tag) => (
@@ -364,6 +375,11 @@ function TourDetail() {
 
         <aside className="lg:sticky lg:top-24 lg:h-fit">
           <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              {formatShortDate(tour.depart_date)} {(boardingPoints ?? [])[0]?.depart_time || tour.meeting_time} 출발
+            </div>
+
             <div className="flex items-baseline justify-between">
               <SpecialPriceLine tour={tour} size="lg" />
               <span className="text-xs text-muted-foreground">1인 기준</span>
