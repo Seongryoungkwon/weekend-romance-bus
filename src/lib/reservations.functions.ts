@@ -33,7 +33,9 @@ const createSchema = z.object({
   boardingPoint: z.string().trim().min(1).max(120),
   note: z.string().trim().max(300).optional().default(""),
   policyAgreed: z.literal(true, { message: "취소 · 환불 정책에 동의해 주세요." }),
+  referralCode: z.string().trim().max(40).optional().default(""),
 });
+
 
 const lookupSchema = z.object({
   reservationNumber: z.string().trim().min(4).max(30),
@@ -62,6 +64,15 @@ export const createReservation = createServerFn({ method: "POST" })
       .from("reservations")
       .update({ policy_agreed_at: new Date().toISOString() })
       .eq("reservation_number", row.reservation_number);
+
+    // 친구 초대 링크로 들어온 예약이면 추천 기록을 남깁니다 (혜택은 결제 완료 시 발급).
+    if (data.referralCode) {
+      await supabaseAdmin.rpc("record_referral", {
+        p_reservation_number: row.reservation_number,
+        p_code: data.referralCode.toUpperCase(),
+      });
+    }
+
 
     const { data: tour } = await supabaseAdmin
       .from("tours")
