@@ -21,6 +21,9 @@ import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 import { BoardingPointsCard } from "@/components/boarding-points-card";
+import { ShareButton } from "@/components/share-button";
+import { WishlistButton } from "@/components/wishlist-button";
+import { WaitlistCard } from "@/components/waitlist-card";
 
 
 
