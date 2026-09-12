@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { reservedCount, stopTimeLabel, tourQuery, tourStopsQuery } from "@/lib/tours";
 import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
-import { MEETING_NOTICE } from "@/lib/refund-policy";
+
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
 import { saveRecentReservation } from "@/lib/recent-reservations";
