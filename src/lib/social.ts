@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getSocialTourStats } from "@/lib/social.functions";
 
 /** 소셜/혼행 전용 회차에서 익명 집계 용도로만 받는 항목 */
 export const AGE_GROUPS = [
