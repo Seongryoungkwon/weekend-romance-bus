@@ -71,6 +71,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           customer_name: string
+          discount_amount: number
+          discount_code: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -93,6 +95,8 @@ export type Database = {
           cancelled_at?: string | null
           created_at?: string
           customer_name: string
+          discount_amount?: number
+          discount_code?: string
           headcount: number
           hold_expires_at?: string | null
           id?: string
@@ -115,6 +119,8 @@ export type Database = {
           cancelled_at?: string | null
           created_at?: string
           customer_name?: string
+          discount_amount?: number
+          discount_code?: string
           headcount?: number
           hold_expires_at?: string | null
           id?: string
@@ -135,6 +141,56 @@ export type Database = {
           {
             foreignKeyName: "reservations_tour_id_fkey"
             columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_codes: {
+        Row: {
+          code: string
+          customer_name: string
+          discount_percent: number
+          expires_at: string
+          id: string
+          issued_at: string
+          phone: string
+          source_reservation_number: string
+          source_tour_id: string
+          used_at: string | null
+          used_reservation_number: string | null
+        }
+        Insert: {
+          code: string
+          customer_name?: string
+          discount_percent?: number
+          expires_at: string
+          id?: string
+          issued_at?: string
+          phone: string
+          source_reservation_number: string
+          source_tour_id: string
+          used_at?: string | null
+          used_reservation_number?: string | null
+        }
+        Update: {
+          code?: string
+          customer_name?: string
+          discount_percent?: number
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          phone?: string
+          source_reservation_number?: string
+          source_tour_id?: string
+          used_at?: string | null
+          used_reservation_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_codes_source_tour_id_fkey"
+            columns: ["source_tour_id"]
             isOneToOne: false
             referencedRelation: "tours"
             referencedColumns: ["id"]
@@ -202,6 +258,7 @@ export type Database = {
           meeting_points: string[]
           meeting_time: string
           min_departure_count: number
+          open_chat_url: string
           price: number
           region: string
           remaining_seats: number
@@ -227,6 +284,7 @@ export type Database = {
           meeting_points?: string[]
           meeting_time?: string
           min_departure_count?: number
+          open_chat_url?: string
           price: number
           region: string
           remaining_seats: number
@@ -252,6 +310,7 @@ export type Database = {
           meeting_points?: string[]
           meeting_time?: string
           min_departure_count?: number
+          open_chat_url?: string
           price?: number
           region?: string
           remaining_seats?: number
@@ -268,6 +327,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_reward_code: {
+        Args: { p_code: string; p_reservation_number: string }
+        Returns: {
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       cancel_reservation: {
         Args: { p_phone: string; p_reservation_number: string }
         Returns: {
@@ -276,6 +368,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           customer_name: string
+          discount_amount: number
+          discount_code: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -313,6 +407,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           customer_name: string
+          discount_amount: number
+          discount_code: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -351,6 +447,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           customer_name: string
+          discount_amount: number
+          discount_code: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -375,6 +473,10 @@ export type Database = {
         }
       }
       expire_unpaid_reservations: { Args: never; Returns: number }
+      issue_reward_codes: {
+        Args: { p_percent: number; p_valid_days: number }
+        Returns: number
+      }
       mark_reservation_paid: {
         Args: {
           p_amount: number
@@ -390,6 +492,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           customer_name: string
+          discount_amount: number
+          discount_code: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -421,6 +525,8 @@ export type Database = {
           cancelled_at: string | null
           created_at: string
           customer_name: string
+          discount_amount: number
+          discount_code: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -443,6 +549,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      redeem_reward_code: {
+        Args: { p_reservation_number: string }
+        Returns: undefined
+      }
+      release_reward_code: {
+        Args: { p_reservation_number: string }
+        Returns: undefined
       }
     }
     Enums: {
