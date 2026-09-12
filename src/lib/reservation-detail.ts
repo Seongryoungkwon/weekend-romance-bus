@@ -15,6 +15,9 @@ export type ReservationDetail = {
   cancelReason: string;
   discountCode: string;
   discountAmount: number;
+  /** 실제 탑승 대표자 (예약자와 다를 때만 값이 있습니다. 본인확인에는 사용하지 않습니다.) */
+  travelerName: string | null;
+  travelerPhone: string | null;
   tour: {
     id: string;
     title: string;
