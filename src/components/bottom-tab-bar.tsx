@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { CalendarCheck, Heart, Home, Search, User } from "lucide-react";
 import { loadWishlist, subscribeWishlist } from "@/lib/wishlist";
 import { WishlistSheet } from "@/components/wishlist-sheet";
-import { Button } from "@/components/ui/button";
 
 /** 모바일 전용 하단 고정 탭바. 데스크톱에서는 상단 네비를 사용합니다. */
 export function BottomTabBar() {
@@ -39,12 +38,11 @@ export function BottomTabBar() {
           />
 
           <li className="relative flex justify-center">
-            <Button
+            <button
               type="button"
-              size="icon"
               onClick={() => setWishlistOpen(true)}
               aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
-              className="warm-gradient absolute -top-7 h-16 w-16 flex-col gap-0.5 rounded-full text-primary-foreground shadow-lift"
+              className="warm-gradient absolute -top-7 flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-primary-foreground shadow-lift transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none"
             >
               <Heart className="h-5 w-5" aria-hidden="true" />
               <span className="text-[0.65rem] font-bold">찜</span>
@@ -56,7 +54,7 @@ export function BottomTabBar() {
                   {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
               )}
-            </Button>
+            </button>
           </li>
 
           <TabItem to="/lookup" active={isLookup} icon={CalendarCheck} label="예약조회" />

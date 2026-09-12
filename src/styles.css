@@ -171,12 +171,6 @@
   backdrop-filter: blur(20px) saturate(180%);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .collapsing-title-bar {
-    transition: none;
-  }
-}
-
 @utility photo-overlay {
   background-image: linear-gradient(
     to top,
@@ -205,5 +199,11 @@
   html::-webkit-scrollbar,
   body::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsing-title-motion {
+    transition: none !important;
   }
 }
