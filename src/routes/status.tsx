@@ -1,0 +1,137 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { BusFront, CalendarDays, CheckCircle2, Hourglass, Lock, Search } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatFullDate } from "@/lib/format";
+import {
+  DEPARTURE_STAGE_LABEL,
+  DEPARTURE_STAGE_MESSAGE,
+  getDepartureStatus,
+  type DepartureStage,
+  type DepartureStatus,
+} from "@/lib/departure-status.functions";
+
+export const Route = createFileRoute("/status")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    rnum: typeof search["rnum"] === "string" ? search["rnum"] : "",
+  }),
+  head: () => ({
+    meta: [
+      { title: "투어 출발상태 조회 — 낭만버스" },
+      {
+        name: "description",
+        content: "예약번호와 연락처 뒷 4자리만 넣으면 내 투어가 출발확정인지 실시간으로 확인할 수 있어요.",
+      },
+      { property: "og:title", content: "투어 출발상태 조회 — 낭만버스" },
+      { property: "og:description", content: "출발확정 · 출발대기 · 마감 상태를 예약번호로 바로 확인하세요." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: StatusPage,
+});
+
+const STAGE_STYLE: Record<DepartureStage, { badge: string; Icon: typeof CheckCircle2 }> = {
+  confirmed: { badge: "bg-forest text-white", Icon: CheckCircle2 },
+  waiting: { badge: "bg-primary text-primary-foreground", Icon: Hourglass },
+  closed: { badge: "bg-muted text-muted-foreground", Icon: Lock },
+};
+
+function StatusPage() {
+  const { rnum } = Route.useSearch();
+  const fetchStatus = useServerFn(getDepartureStatus);
+  const [reservationNumber, setReservationNumber] = useState(rnum.toUpperCase());
+  const [last4, setLast4] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<DepartureStatus | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!reservationNumber.trim()) {
+      toast.error("예약번호를 입력해 주세요.");
+      return;
+    }
+    if (!/^[0-9]{4}$/.test(last4.trim())) {
+      toast.error("연락처 뒷 4자리를 숫자로 입력해 주세요.");
+      return;
+    }
+    setLoading(true);
+    try {
+      setResult(await fetchStatus({ data: { reservationNumber: reservationNumber.trim(), phoneLast4: last4.trim() } }));
+    } catch (error) {
+      setResult(null);
+      toast.error(error instanceof Error ? error.message : "조회에 실패했어요.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const style = result ? STAGE_STYLE[result.stage] : null;
+
+  return (
+    <div className="mx-auto w-full max-w-lg px-4 py-12">
+      <h1 className="flex items-center gap-2 text-3xl font-bold">
+        <BusFront className="h-7 w-7 text-primary" aria-hidden="true" />
+        출발상태 확인
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        예약번호와 연락처 뒷 4자리만 넣으면 내 투어의 출발확정 여부를 바로 볼 수 있어요.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-2xl bg-card p-6 shadow-soft">
+        <div>
+          <Label htmlFor="status-rnum">예약번호</Label>
+          <Input
+            id="status-rnum"
+            value={reservationNumber}
+            maxLength={30}
+            onChange={(e) => setReservationNumber(e.target.value.toUpperCase())}
+            placeholder="NB2609120001"
+          />
+        </div>
+        <div>
+          <Label htmlFor="status-last4">연락처 뒷 4자리</Label>
+          <Input
+            id="status-last4"
+            value={last4}
+            maxLength={4}
+            inputMode="numeric"
+            onChange={(e) => setLast4(e.target.value.replace(/[^0-9]/g, ""))}
+            placeholder="5678"
+          />
+        </div>
+        <Button type="submit" size="lg" className="w-full gap-2" disabled={loading}>
+          <Search className="h-4 w-4" aria-hidden="true" />
+          {loading ? "조회 중..." : "출발상태 조회하기"}
+        </Button>
+      </form>
+
+      {result && style && (
+        <div className="mt-8 rounded-2xl bg-card p-6 text-center shadow-lift">
+          <style.Icon className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
+          <span className={`mt-4 inline-block rounded-full px-4 py-1.5 text-sm font-bold ${style.badge}`}>
+            {DEPARTURE_STAGE_LABEL[result.stage]}
+          </span>
+          <h2 className="mt-4 text-xl font-bold">{result.tourTitle}</h2>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            {formatFullDate(result.departDate)}
+            {result.meetingTime ? ` ${result.meetingTime}` : ""}
+          </p>
+          <p className="mt-4 rounded-xl bg-secondary p-4 text-sm">{DEPARTURE_STAGE_MESSAGE[result.stage]}</p>
+        </div>
+      )}
+
+      <p className="mt-8 text-center text-sm text-muted-foreground">
+        예약 내용을 바꾸거나 취소하려면{" "}
+        <Link to="/lookup" className="font-medium text-primary">
+          예약 조회
+        </Link>
+        에서 확인해 주세요.
+      </p>
+    </div>
+  );
+}

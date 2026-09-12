@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CalendarCheck, ChevronRight, Gift, Phone, Ticket, Trash2 } from "lucide-react";
+import { BusFront, CalendarCheck, ChevronRight, Gift, Phone, Ticket, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -101,11 +101,8 @@ function MyPage() {
         ) : (
           <ul className="mt-4 space-y-2">
             {recent.map((item) => (
-              <li key={item.reservationNumber}>
-                <Link
-                  to="/lookup"
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-secondary p-4 transition-colors hover:bg-muted"
-                >
+              <li key={item.reservationNumber} className="rounded-xl bg-secondary p-4">
+                <Link to="/lookup" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{item.tourTitle}</span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -113,6 +110,14 @@ function MyPage() {
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/status"
+                  search={{ rnum: item.reservationNumber }}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary"
+                >
+                  <BusFront className="h-3.5 w-3.5" aria-hidden="true" />
+                  내 예약 출발상태 확인하기
                 </Link>
               </li>
             ))}
@@ -123,6 +128,13 @@ function MyPage() {
           <Button variant="outline" className="w-full gap-2">
             <CalendarCheck className="h-4 w-4" aria-hidden="true" />
             예약번호로 조회 · 취소하기
+          </Button>
+        </Link>
+
+        <Link to="/status" search={{ rnum: recent[0]?.reservationNumber ?? "" }} className="mt-2 block">
+          <Button variant="outline" className="w-full gap-2">
+            <BusFront className="h-4 w-4" aria-hidden="true" />
+            내 예약 출발상태 확인하기
           </Button>
         </Link>
       </section>
