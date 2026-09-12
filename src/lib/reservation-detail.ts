@@ -109,6 +109,8 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
           coverImage: tour.cover_image,
           price: tour.price,
           openChatUrl: tour.open_chat_url ?? "",
+          isSocial: Boolean(tour.is_social),
+
         }
       : null,
   };
