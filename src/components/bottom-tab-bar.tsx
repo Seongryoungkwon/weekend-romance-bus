@@ -88,7 +88,7 @@ function TabItem({
         to={to as any}
         search={search as any}
         className={cn(
-          "group relative flex flex-col items-center justify-center gap-1 rounded-2xl px-3 py-2 text-[0.65rem] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
+          "group relative flex flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[0.6rem] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
           active ? "text-primary hover:bg-secondary/40" : "text-muted-foreground hover:bg-secondary/60"
         )}
         aria-current={active ? "page" : undefined}
@@ -104,7 +104,7 @@ function TabItem({
             aria-hidden="true"
           />
         </span>
-        <span>{label}</span>
+        <span className="whitespace-nowrap">{label}</span>
       </Link>
     </li>
   );
