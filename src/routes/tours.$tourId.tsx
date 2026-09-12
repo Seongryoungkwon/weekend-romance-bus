@@ -264,17 +264,11 @@ function TourDetail() {
 
 
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
-              <h2 className="flex items-center gap-1.5 text-lg font-bold">
-                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                집합
-              </h2>
-              <p className="mt-2 text-2xl font-bold">{tour.meeting_time || "-"}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{tour.meeting_place}</p>
-              <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-xs font-medium text-destructive">
-                {MEETING_NOTICE}
-              </p>
-            </div>
+            <BoardingPointsCard
+              points={boardingPoints ?? []}
+              fallbackPlace={tour.meeting_place}
+              fallbackTime={tour.meeting_time}
+            />
             <div className="rounded-2xl border-l-4 border-forest bg-card p-6 shadow-soft">
               <h2 className="flex items-center gap-1.5 text-lg font-bold">
                 <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
@@ -287,6 +281,8 @@ function TourDetail() {
               </p>
             </div>
           </section>
+
+          <p className="rounded-2xl bg-secondary p-4 text-sm text-muted-foreground">{PRE_DEPARTURE_NOTICE}</p>
 
           <section className="rounded-2xl bg-card p-6 shadow-soft">
             <h2 className="text-xl font-bold">코스 타임라인</h2>
