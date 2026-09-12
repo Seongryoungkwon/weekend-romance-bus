@@ -367,6 +367,8 @@ export const listSocialReservations = createServerFn({ method: "POST" })
       tourTitle: titleById.get(r.tour_id) ?? "",
       reservationNumber: r.reservation_number,
       customerName: r.customer_name,
+      travelerName: r.traveler_name ?? "",
+      travelerPhone: r.traveler_phone ?? "",
       headcount: r.headcount,
       ageGroup: r.age_group ?? "",
       gender: r.gender ?? "",
