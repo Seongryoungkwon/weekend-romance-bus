@@ -147,6 +147,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         Insert: {
           age_group?: string
@@ -173,6 +175,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["reservation_status"]
           total_price?: number
           tour_id: string
+          traveler_name?: string | null
+          traveler_phone?: string | null
         }
         Update: {
           age_group?: string
@@ -199,6 +203,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["reservation_status"]
           total_price?: number
           tour_id?: string
+          traveler_name?: string | null
+          traveler_phone?: string | null
         }
         Relationships: [
           {
@@ -476,6 +482,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         SetofOptions: {
           from: "*"
@@ -511,6 +519,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         SetofOptions: {
           from: "*"
@@ -552,6 +562,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         SetofOptions: {
           from: "*"
@@ -594,6 +606,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         SetofOptions: {
           from: "*"
@@ -649,6 +663,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         SetofOptions: {
           from: "*"
@@ -684,6 +700,8 @@ export type Database = {
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
         }
         SetofOptions: {
           from: "*"
