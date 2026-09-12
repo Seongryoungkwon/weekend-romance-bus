@@ -52,6 +52,9 @@ function TourDetail() {
   const [note, setNote] = useState("");
   const [ageGroup, setAgeGroup] = useState("");
   const [gender, setGender] = useState("");
+  const [travelerDiffers, setTravelerDiffers] = useState(false);
+  const [travelerName, setTravelerName] = useState("");
+  const [travelerPhone, setTravelerPhone] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -117,6 +120,10 @@ function TourDetail() {
     }
     if (!boardingPoint) {
       toast.error("탑승 위치를 선택해 주세요.");
+      return;
+    }
+    if (travelerDiffers && !/^[0-9-]{9,20}$/.test(travelerPhone.trim())) {
+      toast.error("탑승자 대표 연락처를 숫자로 정확히 입력해 주세요.");
       return;
     }
     if (!policyAgreed) {
