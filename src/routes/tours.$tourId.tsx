@@ -13,6 +13,7 @@ import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/form
 import { MEETING_NOTICE } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
+import { saveRecentReservation } from "@/lib/recent-reservations";
 
 export const Route = createFileRoute("/tours/$tourId")({
   head: () => ({
