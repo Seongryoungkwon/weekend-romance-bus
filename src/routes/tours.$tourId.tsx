@@ -325,8 +325,8 @@ function TourDetail() {
                 <li key={stop.key} className="relative">
                   <span className="absolute -left-[1.6rem] top-1.5 h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 text-base font-bold">
+                      <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
                       {stop.time || `${i + 1}번째 일정`}
                     </span>
                     {stop.tags.map((tag) => (
