@@ -223,6 +223,11 @@ function TourDetail() {
                   마감임박
                 </span>
               )}
+              {likelyDeparture && (
+                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                  출발유력
+                </span>
+              )}
               {tour.is_social && (
                 <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
                   소셜 · 혼행 전용
