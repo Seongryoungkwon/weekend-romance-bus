@@ -11,6 +11,7 @@ import { listMyRewardCodes, rewardDiscountLabel, type RewardCode } from "@/lib/r
 import { InviteCard } from "@/components/invite-card";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
+import { WishlistSection } from "@/components/wishlist-section";
 import { formatFullDate } from "@/lib/format";
 import {
   clearRecentReservations,
@@ -138,6 +139,8 @@ function MyPage() {
           </Button>
         </Link>
       </section>
+
+      <WishlistSection />
 
       <section className="mt-6 rounded-2xl bg-card p-6 shadow-soft">
         <h2 className="flex items-center gap-2 text-lg font-bold">
