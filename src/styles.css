@@ -181,3 +181,17 @@
     display: none;
   }
 }
+
+/* 모바일에서 브라우저 기본 세로 스크롤바 숨김 — 스크롤 기능은 그대로 */
+@media (max-width: 767px) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
