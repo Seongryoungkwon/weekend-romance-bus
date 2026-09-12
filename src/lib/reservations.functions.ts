@@ -65,10 +65,21 @@ export const createReservation = createServerFn({ method: "POST" })
     if (error) throw new Error(friendly(error.message));
     const row = created as unknown as ReservationRow;
 
-    // 취소 · 환불 정책 동의 시각 기록
+    const { data: tour } = await supabaseAdmin
+      .from("tours")
+      .select(TOUR_COLUMNS)
+      .eq("id", row.tour_id)
+      .maybeSingle();
+
+    const isSocial = Boolean((tour as TourRow | null)?.is_social);
+
+    // 취소 · 환불 정책 동의 시각을 기록하고, 소셜투어면 익명 집계용 항목도 함께 저장합니다.
     await supabaseAdmin
       .from("reservations")
-      .update({ policy_agreed_at: new Date().toISOString() })
+      .update({
+        policy_agreed_at: new Date().toISOString(),
+        ...(isSocial ? { age_group: data.ageGroup ?? "", gender: data.gender ?? "" } : {}),
+      })
       .eq("reservation_number", row.reservation_number);
 
     // 친구 초대 링크로 들어온 예약이면 추천 기록을 남깁니다 (혜택은 결제 완료 시 발급).
@@ -80,11 +91,6 @@ export const createReservation = createServerFn({ method: "POST" })
     }
 
 
-    const { data: tour } = await supabaseAdmin
-      .from("tours")
-      .select(TOUR_COLUMNS)
-      .eq("id", row.tour_id)
-      .maybeSingle();
 
     return toDetail(row, (tour as TourRow | null) ?? null);
   });
