@@ -224,7 +224,7 @@ function TourDetail() {
                 </span>
               )}
               {likelyDeparture && (
-                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
                   출발유력
                 </span>
               )}
