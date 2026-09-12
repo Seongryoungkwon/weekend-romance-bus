@@ -173,3 +173,11 @@
     transparent
   );
 }
+
+/* 가로 스크롤은 유지하고 스크롤바만 숨김 */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
