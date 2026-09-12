@@ -82,7 +82,7 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ phone: phoneSchema }).parse(data))
   .handler(async ({ data }): Promise<RewardCode[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await issueRewardCodes(supabaseAdmin);
+    await issueRewardCodes();
 
     const { data: rows, error } = await supabaseAdmin
       .from("reward_codes")
