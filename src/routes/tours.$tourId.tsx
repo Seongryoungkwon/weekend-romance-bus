@@ -16,6 +16,10 @@ import { createReservation } from "@/lib/reservations.functions";
 import { saveRecentReservation } from "@/lib/recent-reservations";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { getStoredReferral } from "@/lib/referral-link";
+import { OpenChatCard } from "@/components/open-chat-card";
+import { SocialCompositionCard } from "@/components/social-composition-card";
+import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
+
 
 
 export const Route = createFileRoute("/tours/$tourId")({
