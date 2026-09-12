@@ -97,18 +97,25 @@ function AdminPage() {
   const [specials, setSpecials] = useState<AdminTourSpecial[] | null>(null);
   const [specialDraft, setSpecialDraft] = useState<Record<string, SpecialDraft>>({});
   const [referrals, setReferrals] = useState<AdminReferral[] | null>(null);
+  const listSocialTours = useServerFn(listToursForSocial);
+  const saveSocial = useServerFn(updateTourSocial);
+  const listSocialRows = useServerFn(listSocialReservations);
+  const [socialTours, setSocialTours] = useState<AdminSocialTour[] | null>(null);
+  const [socialRows, setSocialRows] = useState<AdminSocialReservation[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
     setLoading(true);
     try {
       const trimmed = code.trim();
-      const [under, chats, rewardList, specialList, referralList] = await Promise.all([
+      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows] = await Promise.all([
         listTours({ data: { code: trimmed } }),
         listChatTours({ data: { code: trimmed } }),
         listRewards({ data: { code: trimmed } }),
         listSpecials({ data: { code: trimmed } }),
         listReferrals({ data: { code: trimmed } }),
+        listSocialTours({ data: { code: trimmed } }),
+        listSocialRows({ data: { code: trimmed } }),
       ]);
       setTours(under);
       setChatTours(chats);
@@ -117,17 +124,35 @@ function AdminPage() {
       setSpecials(specialList);
       setSpecialDraft(Object.fromEntries(specialList.map((t) => [t.id, toDraft(t)])));
       setReferrals(referralList);
+      setSocialTours(socialList);
+      setSocialRows(socialResRows);
     } catch (error) {
       setTours(null);
       setChatTours(null);
       setRewards(null);
       setSpecials(null);
       setReferrals(null);
+      setSocialTours(null);
+      setSocialRows(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
     }
   }
+
+  async function handleToggleSocial(tourId: string, next: boolean) {
+    setSocialTours((prev) => (prev ?? []).map((t) => (t.id === tourId ? { ...t, isSocial: next } : t)));
+    try {
+      await saveSocial({ data: { code: code.trim(), tourId, isSocial: next } });
+      const rows = await listSocialRows({ data: { code: code.trim() } });
+      setSocialRows(rows);
+      toast.success(next ? "소셜/혼행 전용 회차로 설정했어요." : "소셜투어 설정을 해제했어요.");
+    } catch (error) {
+      setSocialTours((prev) => (prev ?? []).map((t) => (t.id === tourId ? { ...t, isSocial: !next } : t)));
+      toast.error(error instanceof Error ? error.message : "설정을 저장하지 못했어요.");
+    }
+  }
+
 
   function patchSpecial(tourId: string, patch: Partial<SpecialDraft>) {
     setSpecialDraft((prev) => ({
