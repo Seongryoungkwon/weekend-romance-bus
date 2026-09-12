@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ThemeChips } from "@/components/theme-chips";
-import { WeekendCarousel } from "@/components/weekend-carousel";
-import { toursQuery, type Tour } from "@/lib/tours";
+import { TourRow } from "@/components/tour-row";
+import { THEMES, toursQuery } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,40 +24,29 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-type WeekendKey = "this" | "next";
-
-const WEEKEND_TABS: { key: WeekendKey; label: string }[] = [
-  { key: "this", label: "이번 주말" },
-  { key: "next", label: "다음 주말" },
-];
-
 function fmtDate(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** offsetWeeks=0 → 다가오는 토~일, 1 → 그 다음 주 토~일 */
-function weekendRange(offsetWeeks: number): [string, string] {
-  const now = new Date();
-  const toSat = (6 - now.getDay() + 7) % 7; // 토요일이면 오늘
-  const start = new Date(now);
-  start.setDate(now.getDate() + toSat + offsetWeeks * 7);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 1);
-  return [fmtDate(start), fmtDate(end)];
-}
-
 function Home() {
   const { data: tours = [], isLoading } = useQuery(toursQuery);
-  const [weekend, setWeekend] = useState<WeekendKey>("this");
-
-  const highlights = useMemo(() => {
-    const [start, end] = weekendRange(weekend === "this" ? 0 : 1);
-    return tours.filter(
-      (t: Tour) => t.status === "open" && t.depart_date >= start && t.depart_date <= end,
-    );
-  }, [tours, weekend]);
-
-  const activeLabel = weekend === "this" ? "이번 주말" : "다음 주말";
+  const today = fmtDate(new Date());
+  const openTours = useMemo(
+    () =>
+      tours
+        .filter((tour) => tour.status === "open" && tour.remaining_seats > 0 && tour.depart_date >= today)
+        .sort((a, b) => a.depart_date.localeCompare(b.depart_date)),
+    [today, tours],
+  );
+  const almostFull = useMemo(
+    () => openTours.filter((tour) => tour.remaining_seats <= 5).sort((a, b) => a.remaining_seats - b.remaining_seats),
+    [openTours],
+  );
+  const upcoming = openTours.slice(0, 8);
+  const themeRows = THEMES.map((theme) => ({
+    theme,
+    tours: openTours.filter((tour) => tour.theme === theme),
+  })).filter((row) => row.tours.length > 0);
 
   return (
     <div>
@@ -79,28 +68,6 @@ function Home() {
             자차 없이도 괜찮아요. 집합 장소만 오시면 근교 나들이가 시작됩니다.
           </p>
 
-          <div
-            role="tablist"
-            aria-label="주말 선택"
-            className="mt-6 inline-flex w-fit gap-1 rounded-full bg-background/95 p-1 shadow-lift"
-          >
-            {WEEKEND_TABS.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={weekend === tab.key}
-                onClick={() => setWeekend(tab.key)}
-                className={
-                  weekend === tab.key
-                    ? "rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-colors"
-                    : "rounded-full px-5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                }
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -111,36 +78,41 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-4">
-        <div className="flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl font-bold">{activeLabel} 출발</h2>
-            <p className="mt-1 text-sm text-muted-foreground">좌석이 남아있는 투어만 모았어요</p>
-          </div>
-          <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }} className="text-sm font-medium text-primary">
-            전체 보기
-          </Link>
-        </div>
-
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8">
         {isLoading ? (
           <p className="py-16 text-center text-sm text-muted-foreground">투어를 불러오는 중이에요...</p>
-        ) : highlights.length === 0 ? (
-          <div className="rounded-2xl border border-dashed py-16 text-center">
-            <p className="text-sm text-muted-foreground">
-              {activeLabel}에 출발하는 모집 중 투어가 아직 없어요.
-            </p>
-            <Link
-              to="/tours"
-              search={{ q: "", date: "", theme: "", price: "all" }}
-              className="mt-2 inline-block text-sm font-medium text-primary"
-            >
-              다른 날짜 투어 전체 보기
+        ) : openTours.length === 0 ? (
+          <div className="border-y border-dashed py-16 text-center">
+            <p className="text-sm text-muted-foreground">곧 새로운 출발 일정을 소개할게요.</p>
+            <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }} className="mt-2 inline-block text-sm font-medium text-primary">
+              전체 투어 보기
             </Link>
           </div>
         ) : (
-          <WeekendCarousel key={weekend} tours={highlights} />
+          <>
+            <TourRow
+              title="마감임박"
+              description="남은 자리가 얼마 없어요"
+              tours={almostFull}
+              search={{ q: "", date: "", theme: "", price: "all" }}
+            />
+            <TourRow
+              title="가까운 출발순"
+              description="가장 가까운 여행부터 차례로 만나보세요"
+              tours={upcoming}
+              search={{ q: "", date: "", theme: "", price: "all" }}
+            />
+            {themeRows.map((row) => (
+              <TourRow
+                key={row.theme}
+                title={row.theme}
+                tours={row.tours}
+                search={{ q: "", date: "", theme: row.theme, price: "all" }}
+              />
+            ))}
+          </>
         )}
-      </section>
+      </div>
     </div>
   );
 }

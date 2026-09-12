@@ -4,6 +4,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TourDatePicker } from "@/components/tour-date-picker";
 import { TourCard } from "@/components/tour-card";
 import { PRICE_RANGES, THEMES, toursQuery } from "@/lib/tours";
 
@@ -63,12 +64,7 @@ function TourList() {
             maxLength={30}
             className="sm:flex-1"
           />
-          <Input
-            type="date"
-            value={date}
-            onChange={(e) => update({ date: e.target.value })}
-            className="sm:w-48"
-          />
+          <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
         </div>
 
         <div className="flex flex-wrap gap-2">
