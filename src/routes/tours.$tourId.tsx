@@ -282,19 +282,24 @@ function TourDetail() {
             <div className="mt-5 rounded-2xl bg-secondary p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-1 text-sm">
                 <span className="font-semibold">
-                  {joined >= tour.min_departure_count
+                  {isConfirmed
                     ? `${joined}명 모집됨 · 출발 확정`
                     : `${joined}/${tour.min_departure_count}명 모집됨`}
                 </span>
                 <span className="text-muted-foreground">최소 {tour.min_departure_count}명 출발</span>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-background">
-                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+                <div
+                  className={`h-full rounded-full transition-all ${likelyDeparture ? "bg-accent" : "bg-primary"}`}
+                  style={{ width: `${progress}%` }}
+                />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                {joined >= tour.min_departure_count
+                {isConfirmed
                   ? "최소출발인원을 채워 출발이 확정된 투어예요."
-                  : `${tour.min_departure_count - joined}명 더 모이면 출발이 확정돼요. 미달 시 전액 환불해 드려요.`}
+                  : likelyDeparture
+                    ? "최소출발인원의 80% 이상 모집되어 출발 가능성이 높아요."
+                    : `${tour.min_departure_count - joined}명 더 모이면 출발이 확정돼요. 미달 시 전액 환불해 드려요.`}
               </p>
             </div>
           </header>
