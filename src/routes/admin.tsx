@@ -123,21 +123,30 @@ function AdminPage() {
   const listSocialRows = useServerFn(listSocialReservations);
   const [socialTours, setSocialTours] = useState<AdminSocialTour[] | null>(null);
   const [socialRows, setSocialRows] = useState<AdminSocialReservation[] | null>(null);
+  const listBoardingTours = useServerFn(listToursForBoarding);
+  const savePoints = useServerFn(saveBoardingPoints);
+  const listTomorrow = useServerFn(listTomorrowTours);
+  const [boardingTours, setBoardingTours] = useState<AdminTourBoarding[] | null>(null);
+  const [boardingDraft, setBoardingDraft] = useState<Record<string, AdminBoardingPoint[]>>({});
+  const [tomorrow, setTomorrow] = useState<TomorrowTour[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
     setLoading(true);
     try {
       const trimmed = code.trim();
-      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows] = await Promise.all([
-        listTours({ data: { code: trimmed } }),
-        listChatTours({ data: { code: trimmed } }),
-        listRewards({ data: { code: trimmed } }),
-        listSpecials({ data: { code: trimmed } }),
-        listReferrals({ data: { code: trimmed } }),
-        listSocialTours({ data: { code: trimmed } }),
-        listSocialRows({ data: { code: trimmed } }),
-      ]);
+      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows, boardingList, tomorrowList] =
+        await Promise.all([
+          listTours({ data: { code: trimmed } }),
+          listChatTours({ data: { code: trimmed } }),
+          listRewards({ data: { code: trimmed } }),
+          listSpecials({ data: { code: trimmed } }),
+          listReferrals({ data: { code: trimmed } }),
+          listSocialTours({ data: { code: trimmed } }),
+          listSocialRows({ data: { code: trimmed } }),
+          listBoardingTours({ data: { code: trimmed } }),
+          listTomorrow({ data: { code: trimmed } }),
+        ]);
       setTours(under);
       setChatTours(chats);
       setChatDraft(Object.fromEntries(chats.map((t) => [t.id, t.openChatUrl])));
@@ -147,6 +156,9 @@ function AdminPage() {
       setReferrals(referralList);
       setSocialTours(socialList);
       setSocialRows(socialResRows);
+      setBoardingTours(boardingList);
+      setBoardingDraft(Object.fromEntries(boardingList.map((t) => [t.id, t.points])));
+      setTomorrow(tomorrowList);
     } catch (error) {
       setTours(null);
       setChatTours(null);
@@ -155,9 +167,57 @@ function AdminPage() {
       setReferrals(null);
       setSocialTours(null);
       setSocialRows(null);
+      setBoardingTours(null);
+      setTomorrow(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  function patchPoints(tourId: string, next: AdminBoardingPoint[]) {
+    setBoardingDraft((prev) => ({ ...prev, [tourId]: next }));
+  }
+
+  function movePoint(tourId: string, index: number, delta: number) {
+    const list = [...(boardingDraft[tourId] ?? [])];
+    const target = index + delta;
+    if (target < 0 || target >= list.length) return;
+    const a = list[index]!;
+    const b = list[target]!;
+    list[index] = b;
+    list[target] = a;
+    patchPoints(tourId, list);
+  }
+
+  async function handleSavePoints(tourId: string) {
+    const list = (boardingDraft[tourId] ?? []).filter((p) => p.place.trim() !== "");
+    try {
+      await savePoints({
+        data: {
+          code: code.trim(),
+          tourId,
+          points: list.map((p) => ({
+            place: p.place.trim(),
+            address: p.address.trim(),
+            departTime: p.departTime.trim(),
+          })),
+        },
+      });
+      patchPoints(tourId, list);
+      toast.success("승차지점을 저장했어요.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "승차지점을 저장하지 못했어요.");
+    }
+  }
+
+  async function copyPhones(tour: TomorrowTour) {
+    const text = tour.reservations.map((r) => `${r.customerName} ${r.phone}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`연락처 ${tour.reservations.length}건을 복사했어요.`);
+    } catch {
+      toast.error("복사에 실패했어요. 목록을 직접 선택해 복사해 주세요.");
     }
   }
 
