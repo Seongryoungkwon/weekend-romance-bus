@@ -212,7 +212,13 @@ function AdminPage() {
   }
 
   async function copyPhones(tour: TomorrowTour) {
-    const text = tour.reservations.map((r) => `${r.customerName} ${r.phone}`).join("\n");
+    const text = tour.reservations
+      .map((r) =>
+        r.travelerPhone
+          ? `${r.customerName} ${r.phone} / 탑승자 ${r.travelerName || "이름없음"} ${r.travelerPhone}`
+          : `${r.customerName} ${r.phone}`,
+      )
+      .join("\n");
     try {
       await navigator.clipboard.writeText(text);
       toast.success(`연락처 ${tour.reservations.length}건을 복사했어요.`);
@@ -594,6 +600,11 @@ function AdminPage() {
                   <p className="mt-1 text-xs text-muted-foreground">
                     {row.tourTitle} · 나이대 {ageGroupLabel(row.ageGroup)} · 성별 {genderLabel(row.gender)}
                   </p>
+                  {row.travelerPhone && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      탑승자: {row.travelerName || "이름 미입력"} / {row.travelerPhone}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -742,6 +753,11 @@ function AdminPage() {
                         <li key={r.reservationNumber} className="flex flex-wrap items-center justify-between gap-2">
                           <span>
                             {r.customerName}님 · {r.headcount}명 · {r.phone}
+                            {r.travelerPhone && (
+                              <span className="ml-1.5 rounded-full bg-secondary px-2 py-0.5 text-xs">
+                                탑승자: {r.travelerName || "이름 미입력"} / {r.travelerPhone}
+                              </span>
+                            )}
                           </span>
                           <span className="text-xs text-muted-foreground">
                             {r.boardingPoint} · {r.paymentStatus === "paid" ? "결제완료" : "미결제"}

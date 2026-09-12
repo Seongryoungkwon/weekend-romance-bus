@@ -37,6 +37,9 @@ const createSchema = z.object({
   // 소셜/혼행 전용 회차에서만 받는 익명 집계용 항목 (선택 입력)
   ageGroup: z.enum(["", "10s", "20s", "30s", "40s", "50s", "60s+"]).optional().default(""),
   gender: z.enum(["", "male", "female", "na"]).optional().default(""),
+  // 예약자와 실제 탑승 대표자가 다른 경우에만 입력됩니다 (안내 문자 발송용, 본인확인에는 사용하지 않음).
+  travelerName: z.string().trim().max(30).optional().default(""),
+  travelerPhone: z.union([phoneSchema, z.literal("")]).optional().default(""),
 });
 
 
@@ -73,11 +76,19 @@ export const createReservation = createServerFn({ method: "POST" })
 
     const isSocial = Boolean((tour as TourRow | null)?.is_social);
 
+    // 실제 탑승 대표자 연락처는 안내 문자 발송 대상 선택에만 쓰이며, 본인확인에는 사용하지 않습니다.
+    const travelerPhone = (data.travelerPhone ?? "").trim();
+    const travelerName = (data.travelerName ?? "").trim();
+    row.traveler_phone = travelerPhone || null;
+    row.traveler_name = travelerPhone && travelerName ? travelerName : null;
+
     // 취소 · 환불 정책 동의 시각을 기록하고, 소셜투어면 익명 집계용 항목도 함께 저장합니다.
     await supabaseAdmin
       .from("reservations")
       .update({
         policy_agreed_at: new Date().toISOString(),
+        traveler_phone: row.traveler_phone,
+        traveler_name: row.traveler_name,
         ...(isSocial ? { age_group: data.ageGroup ?? "", gender: data.gender ?? "" } : {}),
       })
       .eq("reservation_number", row.reservation_number);

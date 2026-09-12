@@ -15,6 +15,9 @@ export type ReservationDetail = {
   cancelReason: string;
   discountCode: string;
   discountAmount: number;
+  /** 실제 탑승 대표자 (예약자와 다를 때만 값이 있습니다. 본인확인에는 사용하지 않습니다.) */
+  travelerName: string | null;
+  travelerPhone: string | null;
   tour: {
     id: string;
     title: string;
@@ -51,6 +54,8 @@ export type ReservationRow = {
   cancel_reason?: string | null;
   discount_code?: string | null;
   discount_amount?: number | null;
+  traveler_name?: string | null;
+  traveler_phone?: string | null;
   tour_id: string;
 };
 
@@ -71,7 +76,7 @@ export type TourRow = {
 };
 
 export const RESERVATION_COLUMNS =
-  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, tour_id";
+  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, traveler_name, traveler_phone, tour_id";
 
 export const TOUR_COLUMNS =
   "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, open_chat_url, is_social";
@@ -95,6 +100,8 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
     cancelReason: row.cancel_reason ?? "",
     discountCode: row.discount_code ?? "",
     discountAmount: row.discount_amount ?? 0,
+    travelerName: row.traveler_name ?? null,
+    travelerPhone: row.traveler_phone ?? null,
     tour: tour
       ? {
           id: tour.id,

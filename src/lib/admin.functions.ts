@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fullRefund } from "@/lib/refund-policy";
+import { getNotifyPhone } from "@/lib/notify-phone";
 
 const codeSchema = z.object({ code: z.string().trim().min(4).max(100) });
 const cancelTourSchema = codeSchema.extend({ tourId: z.string().uuid() });
@@ -329,6 +330,8 @@ export type AdminSocialReservation = {
   tourTitle: string;
   reservationNumber: string;
   customerName: string;
+  travelerName: string;
+  travelerPhone: string;
   headcount: number;
   ageGroup: string;
   gender: string;
@@ -353,7 +356,9 @@ export const listSocialReservations = createServerFn({ method: "POST" })
 
     const { data: rows, error } = await supabaseAdmin
       .from("reservations")
-      .select("tour_id, reservation_number, customer_name, headcount, age_group, gender, status, payment_status")
+      .select(
+        "tour_id, reservation_number, customer_name, traveler_name, traveler_phone, headcount, age_group, gender, status, payment_status",
+      )
       .in("tour_id", ids)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -362,6 +367,8 @@ export const listSocialReservations = createServerFn({ method: "POST" })
       tourTitle: titleById.get(r.tour_id) ?? "",
       reservationNumber: r.reservation_number,
       customerName: r.customer_name,
+      travelerName: r.traveler_name ?? "",
+      travelerPhone: r.traveler_phone ?? "",
       headcount: r.headcount,
       ageGroup: r.age_group ?? "",
       gender: r.gender ?? "",
@@ -371,6 +378,7 @@ export const listSocialReservations = createServerFn({ method: "POST" })
   });
 
 export type AdminBoardingPoint = { place: string; address: string; departTime: string };
+
 export type AdminTourBoarding = {
   id: string;
   title: string;
@@ -466,6 +474,9 @@ export type TomorrowReservation = {
   reservationNumber: string;
   customerName: string;
   phone: string;
+  travelerName: string;
+  travelerPhone: string;
+  notifyPhone: string;
   headcount: number;
   boardingPoint: string;
   paymentStatus: string;
@@ -501,7 +512,9 @@ export const listTomorrowTours = createServerFn({ method: "POST" })
 
     const { data: rows, error: resError } = await supabaseAdmin
       .from("reservations")
-      .select("tour_id, reservation_number, customer_name, phone, headcount, boarding_point, payment_status, status")
+      .select(
+        "tour_id, reservation_number, customer_name, phone, traveler_name, traveler_phone, headcount, boarding_point, payment_status, status",
+      )
       .in("tour_id", ids)
       .neq("status", "cancelled")
       .order("created_at", { ascending: true });
@@ -519,6 +532,9 @@ export const listTomorrowTours = createServerFn({ method: "POST" })
           reservationNumber: r.reservation_number,
           customerName: r.customer_name,
           phone: r.phone,
+          travelerName: r.traveler_name ?? "",
+          travelerPhone: r.traveler_phone ?? "",
+          notifyPhone: getNotifyPhone(r),
           headcount: r.headcount,
           boardingPoint: r.boarding_point,
           paymentStatus: r.payment_status,

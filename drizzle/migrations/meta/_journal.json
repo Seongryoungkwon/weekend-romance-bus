@@ -50,6 +50,13 @@
       "when": 1789175353076,
       "tag": "0006_create_tour_boarding_points",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789177211624,
+      "tag": "0007_add_traveler_contact",
+      "breakpoints": true
     }
   ]
 }

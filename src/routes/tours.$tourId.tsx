@@ -52,6 +52,9 @@ function TourDetail() {
   const [note, setNote] = useState("");
   const [ageGroup, setAgeGroup] = useState("");
   const [gender, setGender] = useState("");
+  const [travelerDiffers, setTravelerDiffers] = useState(false);
+  const [travelerName, setTravelerName] = useState("");
+  const [travelerPhone, setTravelerPhone] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -119,6 +122,10 @@ function TourDetail() {
       toast.error("탑승 위치를 선택해 주세요.");
       return;
     }
+    if (travelerDiffers && !/^[0-9-]{9,20}$/.test(travelerPhone.trim())) {
+      toast.error("탑승자 대표 연락처를 숫자로 정확히 입력해 주세요.");
+      return;
+    }
     if (!policyAgreed) {
       toast.error("취소 · 환불 정책에 동의해 주세요.");
       return;
@@ -138,6 +145,8 @@ function TourDetail() {
           referralCode: getStoredReferral(),
           ageGroup: (tour.is_social ? ageGroup : "") as "" | "10s" | "20s" | "30s" | "40s" | "50s" | "60s+",
           gender: (tour.is_social ? gender : "") as "" | "male" | "female" | "na",
+          travelerName: travelerDiffers ? travelerName.trim() : "",
+          travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
 
 
         },
@@ -392,6 +401,49 @@ function TourDetail() {
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="010-1234-5678"
               />
+            </div>
+
+            <div className="space-y-3 rounded-2xl bg-secondary p-4">
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={travelerDiffers}
+                  onChange={(e) => setTravelerDiffers(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+                />
+                <span>
+                  예약자와 실제 탑승 대표자가 달라요
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    탑승 안내 문자를 탑승자에게 보내드려요. 예약 조회 · 취소는 예약자 연락처로만 가능해요.
+                  </span>
+                </span>
+              </label>
+
+              {travelerDiffers && (
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="traveler-name">탑승자 대표 이름 (선택)</Label>
+                    <Input
+                      id="traveler-name"
+                      value={travelerName}
+                      maxLength={30}
+                      onChange={(e) => setTravelerName(e.target.value)}
+                      placeholder="김낭만"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="traveler-phone">탑승자 대표 연락처</Label>
+                    <Input
+                      id="traveler-phone"
+                      value={travelerPhone}
+                      maxLength={20}
+                      inputMode="tel"
+                      onChange={(e) => setTravelerPhone(e.target.value)}
+                      placeholder="010-9876-5432"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
