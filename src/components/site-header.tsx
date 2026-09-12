@@ -6,7 +6,7 @@ export function SiteHeader() {
   const isHome = pathname === "/";
 
   return (
-    <header className={`border-b border-border/70 bg-background/85 backdrop-blur md:sticky md:top-0 md:z-40 md:flex ${isHome ? "flex" : "hidden md:flex"} h-14 md:h-16`}>
+    <header className={`border-b border-border/70 bg-background/85 backdrop-blur md:sticky md:top-0 md:z-40 md:flex ${isHome ? "flex" : "hidden md:flex"}`}>
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 md:h-16">
         <Link to="/" className="flex items-center gap-2">
           <span className="warm-gradient flex h-9 w-9 items-center justify-center rounded-full text-primary-foreground">
