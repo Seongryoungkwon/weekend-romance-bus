@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as MypageRouteImport } from './routes/mypage'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as CompleteReservationNumberRouteImport } from './routes/complete.$reservationNumber'
 import { Route as PaymentReservationNumberRouteImport } from './routes/payment.$reservationNumber'
 import { Route as PaymentFailRouteImport } from './routes/payment.fail'
@@ -38,6 +39,11 @@ const LookupRoute = LookupRouteImport.update({
 const MypageRoute = MypageRouteImport.update({
   id: '/mypage',
   path: '/mypage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompleteReservationNumberRoute =
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
+  '/status': typeof StatusRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
   '/payment/fail': typeof PaymentFailRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
+  '/status': typeof StatusRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
   '/payment/fail': typeof PaymentFailRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
+  '/status': typeof StatusRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
   '/payment/fail': typeof PaymentFailRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lookup'
     | '/mypage'
+    | '/status'
     | '/complete/$reservationNumber'
     | '/payment/$reservationNumber'
     | '/payment/fail'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lookup'
     | '/mypage'
+    | '/status'
     | '/complete/$reservationNumber'
     | '/payment/$reservationNumber'
     | '/payment/fail'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lookup'
     | '/mypage'
+    | '/status'
     | '/complete/$reservationNumber'
     | '/payment/$reservationNumber'
     | '/payment/fail'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   LookupRoute: typeof LookupRoute
   MypageRoute: typeof MypageRoute
+  StatusRoute: typeof StatusRoute
   CompleteReservationNumberRoute: typeof CompleteReservationNumberRoute
   PaymentReservationNumberRoute: typeof PaymentReservationNumberRoute
   PaymentFailRoute: typeof PaymentFailRoute
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       path: '/mypage'
       fullPath: '/mypage'
       preLoaderRoute: typeof MypageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/complete/$reservationNumber': {
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   LookupRoute: LookupRoute,
   MypageRoute: MypageRoute,
+  StatusRoute: StatusRoute,
   CompleteReservationNumberRoute: CompleteReservationNumberRoute,
   PaymentReservationNumberRoute: PaymentReservationNumberRoute,
   PaymentFailRoute: PaymentFailRoute,

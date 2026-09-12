@@ -98,6 +98,11 @@ function CompletePage() {
 
         <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button asChild size="lg">
+            <Link to="/status" search={{ rnum: reservationNumber }}>
+              내 예약 출발상태 확인하기
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
             <Link to="/lookup">예약 조회하기</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
