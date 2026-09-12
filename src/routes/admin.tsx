@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { AlertTriangle, CalendarDays, Gift, MessagesSquare, Users } from "lucide-react";
+import { AlertTriangle, CalendarDays, Flame, Gift, MessagesSquare, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -285,7 +285,7 @@ function AdminPage() {
         <section className="mt-10 space-y-4">
           <h2 className="flex items-center gap-2 text-xl font-bold">
             <Gift className="h-5 w-5 text-primary" aria-hidden="true" />
-            발급된 재참여 할인 코드 {rewards.length}건
+            발급된 할인 코드 {rewards.length}건
           </h2>
           {rewards.length === 0 ? (
             <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
@@ -306,8 +306,109 @@ function AdminPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {reward.customerName}님 · {reward.phone} · {reward.discountPercent}% ·{" "}
-                    {reward.sourceTourTitle} 참여 · {formatFullDate(reward.expiresAt.slice(0, 10))}까지
+                    {reward.customerName || "이름 미등록"}님 · {reward.phone} · {rewardDiscountLabel(reward)} ·{" "}
+                    {reward.kind === "invite" ? "친구 초대" : `${reward.sourceTourTitle} 참여`} ·{" "}
+                    {formatFullDate(reward.expiresAt.slice(0, 10))}까지
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {specials && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Flame className="h-5 w-5 text-primary" aria-hidden="true" />
+            오픈특가 설정
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            투어별로 특가를 켜고 정가 · 선착순 인원 · 마감일시를 입력해 주세요. 비워둔 항목은 화면에 표시되지 않아요.
+          </p>
+          {specials.map((tour) => {
+            const draft = specialDraft[tour.id] ?? emptyDraft();
+            return (
+              <article key={tour.id} className="space-y-3 rounded-2xl bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">{tour.title}</h3>
+                  <span className="text-xs text-muted-foreground">
+                    {formatFullDate(tour.departDate)} · 판매가 {formatPrice(tour.price)}
+                  </span>
+                </div>
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[hsl(var(--primary))]"
+                    checked={draft.isSpecial}
+                    onChange={(e) => patchSpecial(tour.id, { isSpecial: e.target.checked })}
+                  />
+                  오픈특가로 표시
+                </label>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <Label htmlFor={`list-${tour.id}`}>정가 (할인 전 가격)</Label>
+                    <Input
+                      id={`list-${tour.id}`}
+                      inputMode="numeric"
+                      value={draft.listPrice}
+                      placeholder="비워두면 표시 안 함"
+                      onChange={(e) => patchSpecial(tour.id, { listPrice: e.target.value.replace(/[^0-9]/g, "") })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`limit-${tour.id}`}>선착순 인원</Label>
+                    <Input
+                      id={`limit-${tour.id}`}
+                      inputMode="numeric"
+                      value={draft.limitCount}
+                      placeholder="비워두면 표시 안 함"
+                      onChange={(e) => patchSpecial(tour.id, { limitCount: e.target.value.replace(/[^0-9]/g, "") })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`ends-${tour.id}`}>특가 마감일시</Label>
+                    <Input
+                      id={`ends-${tour.id}`}
+                      type="datetime-local"
+                      value={draft.endsAt}
+                      onChange={(e) => patchSpecial(tour.id, { endsAt: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <Button variant="outline" onClick={() => handleSaveSpecial(tour.id)}>
+                  저장
+                </Button>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {referrals && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <UserPlus className="h-5 w-5 text-primary" aria-hidden="true" />
+            친구 초대 현황 {referrals.length}건
+          </h2>
+          {referrals.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
+              아직 초대 링크로 들어온 예약이 없어요.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {referrals.map((item) => (
+                <li key={item.inviteeReservationNumber} className="rounded-2xl bg-card p-5 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">
+                      {item.inviteeName || "이름 미등록"}님 · 예약 {item.inviteeReservationNumber}
+                    </span>
+                    <span className="rounded-full bg-secondary px-3 py-1 text-xs">
+                      {item.rewardedAt ? "양쪽 코드 발급 완료" : "결제 대기"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    추천인 {item.referrerPhone} · 초대코드 {item.referrerCode} · 신규 {item.inviteePhone}
                   </p>
                 </li>
               ))}
@@ -316,5 +417,6 @@ function AdminPage() {
         </section>
       )}
     </div>
+
   );
 }
