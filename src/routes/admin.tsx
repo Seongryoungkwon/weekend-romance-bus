@@ -748,6 +748,11 @@ function AdminPage() {
                         <li key={r.reservationNumber} className="flex flex-wrap items-center justify-between gap-2">
                           <span>
                             {r.customerName}님 · {r.headcount}명 · {r.phone}
+                            {r.travelerPhone && (
+                              <span className="ml-1.5 rounded-full bg-secondary px-2 py-0.5 text-xs">
+                                탑승자: {r.travelerName || "이름 미입력"} / {r.travelerPhone}
+                              </span>
+                            )}
                           </span>
                           <span className="text-xs text-muted-foreground">
                             {r.boardingPoint} · {r.paymentStatus === "paid" ? "결제완료" : "미결제"}
