@@ -11,7 +11,7 @@ const CHIPS = [
 
 export function ThemeChips({ activeTheme }: { activeTheme?: string }) {
   return (
-    <ul className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:justify-start sm:px-0">
+    <ul className="scrollbar-hide -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:justify-start sm:px-0">
       {CHIPS.map((chip) => {
         const active = (activeTheme ?? undefined) !== undefined && activeTheme === chip.theme;
         return (
