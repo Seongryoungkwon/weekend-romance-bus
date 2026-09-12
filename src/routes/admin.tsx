@@ -140,18 +140,29 @@ function AdminPage() {
     setLoading(true);
     try {
       const trimmed = code.trim();
-      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows, boardingList, tomorrowList] =
-        await Promise.all([
-          listTours({ data: { code: trimmed } }),
-          listChatTours({ data: { code: trimmed } }),
-          listRewards({ data: { code: trimmed } }),
-          listSpecials({ data: { code: trimmed } }),
-          listReferrals({ data: { code: trimmed } }),
-          listSocialTours({ data: { code: trimmed } }),
-          listSocialRows({ data: { code: trimmed } }),
-          listBoardingTours({ data: { code: trimmed } }),
-          listTomorrow({ data: { code: trimmed } }),
-        ]);
+      const [
+        under,
+        chats,
+        rewardList,
+        specialList,
+        referralList,
+        socialList,
+        socialResRows,
+        boardingList,
+        tomorrowList,
+        waitlistList,
+      ] = await Promise.all([
+        listTours({ data: { code: trimmed } }),
+        listChatTours({ data: { code: trimmed } }),
+        listRewards({ data: { code: trimmed } }),
+        listSpecials({ data: { code: trimmed } }),
+        listReferrals({ data: { code: trimmed } }),
+        listSocialTours({ data: { code: trimmed } }),
+        listSocialRows({ data: { code: trimmed } }),
+        listBoardingTours({ data: { code: trimmed } }),
+        listTomorrow({ data: { code: trimmed } }),
+        listWaitlist({ data: { code: trimmed } }),
+      ]);
       setTours(under);
       setChatTours(chats);
       setChatDraft(Object.fromEntries(chats.map((t) => [t.id, t.openChatUrl])));
@@ -164,6 +175,7 @@ function AdminPage() {
       setBoardingTours(boardingList);
       setBoardingDraft(Object.fromEntries(boardingList.map((t) => [t.id, t.points])));
       setTomorrow(tomorrowList);
+      setWaitlist(waitlistList);
     } catch (error) {
       setTours(null);
       setChatTours(null);
@@ -174,6 +186,7 @@ function AdminPage() {
       setSocialRows(null);
       setBoardingTours(null);
       setTomorrow(null);
+      setWaitlist(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
