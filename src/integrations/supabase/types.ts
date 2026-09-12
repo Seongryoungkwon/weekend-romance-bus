@@ -450,6 +450,38 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          phone: string
+          tour_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string
+          phone: string
+          tour_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_notifications_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

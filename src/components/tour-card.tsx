@@ -3,6 +3,7 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import type { Tour } from "@/lib/tours";
 import { formatDate, isAlmostFull, seatLabel } from "@/lib/format";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
+import { WishlistButton } from "@/components/wishlist-button";
 
 export function TourCard({ tour }: { tour: Tour }) {
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
@@ -37,6 +38,7 @@ export function TourCard({ tour }: { tour: Tour }) {
             예약 마감
           </span>
         )}
+        <WishlistButton tourId={tour.id} tourTitle={tour.title} />
       </div>
       <div className="space-y-3 p-5">
         <div className="flex flex-wrap items-center gap-1.5">

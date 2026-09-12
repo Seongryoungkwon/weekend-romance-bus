@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  BellRing,
   Bus,
   CalendarDays,
   Copy,
@@ -44,6 +45,7 @@ import {
   listToursForSocial,
   listToursForSpecial,
   listUnderMinimumTours,
+  listWaitlistForAdmin,
   saveBoardingPoints,
   updateTourOpenChat,
   updateTourSocial,
@@ -55,6 +57,7 @@ import {
   type AdminTourBoarding,
   type AdminTourChat,
   type AdminTourSpecial,
+  type AdminWaitlistTour,
   type TomorrowTour,
   type UnderMinimumTour,
 } from "@/lib/admin.functions";
@@ -126,27 +129,40 @@ function AdminPage() {
   const listBoardingTours = useServerFn(listToursForBoarding);
   const savePoints = useServerFn(saveBoardingPoints);
   const listTomorrow = useServerFn(listTomorrowTours);
+  const listWaitlist = useServerFn(listWaitlistForAdmin);
   const [boardingTours, setBoardingTours] = useState<AdminTourBoarding[] | null>(null);
   const [boardingDraft, setBoardingDraft] = useState<Record<string, AdminBoardingPoint[]>>({});
   const [tomorrow, setTomorrow] = useState<TomorrowTour[] | null>(null);
+  const [waitlist, setWaitlist] = useState<AdminWaitlistTour[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
     setLoading(true);
     try {
       const trimmed = code.trim();
-      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows, boardingList, tomorrowList] =
-        await Promise.all([
-          listTours({ data: { code: trimmed } }),
-          listChatTours({ data: { code: trimmed } }),
-          listRewards({ data: { code: trimmed } }),
-          listSpecials({ data: { code: trimmed } }),
-          listReferrals({ data: { code: trimmed } }),
-          listSocialTours({ data: { code: trimmed } }),
-          listSocialRows({ data: { code: trimmed } }),
-          listBoardingTours({ data: { code: trimmed } }),
-          listTomorrow({ data: { code: trimmed } }),
-        ]);
+      const [
+        under,
+        chats,
+        rewardList,
+        specialList,
+        referralList,
+        socialList,
+        socialResRows,
+        boardingList,
+        tomorrowList,
+        waitlistList,
+      ] = await Promise.all([
+        listTours({ data: { code: trimmed } }),
+        listChatTours({ data: { code: trimmed } }),
+        listRewards({ data: { code: trimmed } }),
+        listSpecials({ data: { code: trimmed } }),
+        listReferrals({ data: { code: trimmed } }),
+        listSocialTours({ data: { code: trimmed } }),
+        listSocialRows({ data: { code: trimmed } }),
+        listBoardingTours({ data: { code: trimmed } }),
+        listTomorrow({ data: { code: trimmed } }),
+        listWaitlist({ data: { code: trimmed } }),
+      ]);
       setTours(under);
       setChatTours(chats);
       setChatDraft(Object.fromEntries(chats.map((t) => [t.id, t.openChatUrl])));
@@ -159,6 +175,7 @@ function AdminPage() {
       setBoardingTours(boardingList);
       setBoardingDraft(Object.fromEntries(boardingList.map((t) => [t.id, t.points])));
       setTomorrow(tomorrowList);
+      setWaitlist(waitlistList);
     } catch (error) {
       setTours(null);
       setChatTours(null);
@@ -169,6 +186,7 @@ function AdminPage() {
       setSocialRows(null);
       setBoardingTours(null);
       setTomorrow(null);
+      setWaitlist(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
@@ -226,6 +244,17 @@ function AdminPage() {
       toast.error("복사에 실패했어요. 목록을 직접 선택해 복사해 주세요.");
     }
   }
+
+  async function copyWaitlist(tour: AdminWaitlistTour) {
+    const text = tour.entries.map((w) => `${w.name || "이름없음"} ${w.phone}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`대기자 ${tour.entries.length}건을 복사했어요.`);
+    } catch {
+      toast.error("복사에 실패했어요. 목록을 직접 선택해 복사해 주세요.");
+    }
+  }
+
 
   async function handleToggleSocial(tourId: string, next: boolean) {
     setSocialTours((prev) => (prev ?? []).map((t) => (t.id === tourId ? { ...t, isSocial: next } : t)));
@@ -771,6 +800,50 @@ function AdminPage() {
                     </Button>
                   </>
                 )}
+              </article>
+            ))
+          )}
+        </section>
+      )}
+
+      {waitlist && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <BellRing className="h-5 w-5 text-destructive" aria-hidden="true" />
+            빈자리 알림 대기자 {waitlist.reduce((sum, t) => sum + t.entries.length, 0)}명
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            마감임박 · 마감 투어에서 빈자리 알림을 신청한 분들이에요. 취소 좌석이 생기면 신청 순서대로 연락해 주세요.
+          </p>
+          {waitlist.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
+              아직 빈자리 알림 신청이 없어요.
+            </p>
+          ) : (
+            waitlist.map((tour) => (
+              <article key={tour.id} className="space-y-3 rounded-2xl bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">{tour.title}</h3>
+                  <span className="text-xs text-muted-foreground">
+                    {formatFullDate(tour.departDate)} · 잔여 {tour.remainingSeats}석
+                  </span>
+                </div>
+                <ul className="space-y-1 text-sm">
+                  {tour.entries.map((w, i) => (
+                    <li key={`${w.phone}-${i}`} className="flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        {i + 1}. {w.name || "이름 미입력"} · {w.phone}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {formatFullDate(w.createdAt.slice(0, 10))} 신청
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Button type="button" variant="outline" onClick={() => copyWaitlist(tour)}>
+                  <Copy className="mr-1.5 h-4 w-4" />
+                  연락처 한 번에 복사
+                </Button>
               </article>
             ))
           )}

@@ -21,6 +21,9 @@ import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 import { BoardingPointsCard } from "@/components/boarding-points-card";
+import { ShareButton } from "@/components/share-button";
+import { WishlistButton } from "@/components/wishlist-button";
+import { WaitlistCard } from "@/components/waitlist-card";
 
 
 
@@ -217,7 +220,13 @@ function TourDetail() {
 
 
             </div>
-            <h1 className="mt-3 text-3xl font-bold">{tour.title}</h1>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <h1 className="text-3xl font-bold">{tour.title}</h1>
+              <div className="flex shrink-0 items-center gap-2">
+                <ShareButton title={`${tour.title} — 낭만버스`} text={tour.summary} />
+                <WishlistButton tourId={tour.id} tourTitle={tour.title} variant="inline" />
+              </div>
+            </div>
             <p className="mt-2 text-muted-foreground">{tour.summary}</p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -252,6 +261,11 @@ function TourDetail() {
               </p>
             </div>
           </header>
+
+          {(soldOut || isAlmostFull(tour.remaining_seats, tour.status)) && (
+            <WaitlistCard tourId={tour.id} soldOut={soldOut} />
+          )}
+
 
           {tour.is_social && (
             <>
