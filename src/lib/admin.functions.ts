@@ -369,3 +369,159 @@ export const listSocialReservations = createServerFn({ method: "POST" })
       paymentStatus: r.payment_status,
     }));
   });
+
+export type AdminBoardingPoint = { place: string; address: string; departTime: string };
+export type AdminTourBoarding = {
+  id: string;
+  title: string;
+  departDate: string;
+  meetingPlace: string;
+  meetingTime: string;
+  points: AdminBoardingPoint[];
+};
+
+/** 투어별 승차지점 목록 (관리자 편집용) */
+export const listToursForBoarding = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminTourBoarding[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: tours, error } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, depart_date, meeting_place, meeting_time")
+      .order("depart_date", { ascending: true });
+    if (error) throw new Error(error.message);
+
+    const { data: points, error: pointError } = await supabaseAdmin
+      .from("tour_boarding_points")
+      .select("tour_id, sort_order, place, address, depart_time")
+      .order("sort_order", { ascending: true });
+    if (pointError) throw new Error(pointError.message);
+
+    const byTour = new Map<string, AdminBoardingPoint[]>();
+    for (const p of points ?? []) {
+      const list = byTour.get(p.tour_id) ?? [];
+      list.push({ place: p.place, address: p.address ?? "", departTime: p.depart_time ?? "" });
+      byTour.set(p.tour_id, list);
+    }
+
+    return (tours ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      departDate: t.depart_date,
+      meetingPlace: t.meeting_place,
+      meetingTime: t.meeting_time ?? "",
+      points: byTour.get(t.id) ?? [],
+    }));
+  });
+
+/** 투어의 승차지점 전체 저장 (추가 · 삭제 · 순서변경을 한 번에 반영) */
+export const saveBoardingPoints = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    codeSchema
+      .extend({
+        tourId: z.string().uuid(),
+        points: z
+          .array(
+            z.object({
+              place: z.string().trim().min(1).max(100),
+              address: z.string().trim().max(200),
+              departTime: z.string().trim().max(10),
+            }),
+          )
+          .max(20),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    await supabaseAdmin.from("tour_boarding_points").delete().eq("tour_id", data.tourId);
+    if (data.points.length > 0) {
+      const { error } = await supabaseAdmin.from("tour_boarding_points").insert(
+        data.points.map((p, i) => ({
+          tour_id: data.tourId,
+          sort_order: i,
+          place: p.place,
+          address: p.address,
+          depart_time: p.departTime,
+        })),
+      );
+      if (error) throw new Error(error.message);
+    }
+
+    // 첫 승차지점을 투어의 대표 집합 정보로 유지합니다.
+    const first = data.points[0];
+    if (first) {
+      await supabaseAdmin
+        .from("tours")
+        .update({ meeting_place: first.place, meeting_time: first.departTime })
+        .eq("id", data.tourId);
+    }
+    return { ok: true };
+  });
+
+export type TomorrowReservation = {
+  reservationNumber: string;
+  customerName: string;
+  phone: string;
+  headcount: number;
+  boardingPoint: string;
+  paymentStatus: string;
+};
+export type TomorrowTour = {
+  id: string;
+  title: string;
+  departDate: string;
+  meetingPlace: string;
+  meetingTime: string;
+  reservations: TomorrowReservation[];
+};
+
+/** 내일(D-1) 출발 투어와 예약자 연락처 — 이용안내 문자 수동 발송용 */
+export const listTomorrowTours = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<TomorrowTour[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 한국시간 기준 내일 날짜
+    const kst = new Date(Date.now() + 9 * 60 * 60 * 1000 + 24 * 60 * 60 * 1000);
+    const tomorrow = kst.toISOString().slice(0, 10);
+
+    const { data: tours, error } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, depart_date, meeting_place, meeting_time")
+      .eq("depart_date", tomorrow)
+      .neq("status", "cancelled");
+    if (error) throw new Error(error.message);
+    const ids = (tours ?? []).map((t) => t.id);
+    if (ids.length === 0) return [];
+
+    const { data: rows, error: resError } = await supabaseAdmin
+      .from("reservations")
+      .select("tour_id, reservation_number, customer_name, phone, headcount, boarding_point, payment_status, status")
+      .in("tour_id", ids)
+      .neq("status", "cancelled")
+      .order("created_at", { ascending: true });
+    if (resError) throw new Error(resError.message);
+
+    return (tours ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      departDate: t.depart_date,
+      meetingPlace: t.meeting_place,
+      meetingTime: t.meeting_time ?? "",
+      reservations: (rows ?? [])
+        .filter((r) => r.tour_id === t.id)
+        .map((r) => ({
+          reservationNumber: r.reservation_number,
+          customerName: r.customer_name,
+          phone: r.phone,
+          headcount: r.headcount,
+          boardingPoint: r.boarding_point,
+          paymentStatus: r.payment_status,
+        })),
+    }));
+  });

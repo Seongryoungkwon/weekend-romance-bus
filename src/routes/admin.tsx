@@ -1,7 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { AlertTriangle, CalendarDays, Flame, Gift, MessagesSquare, Sparkles, UserPlus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  Bus,
+  CalendarDays,
+  Copy,
+  Flame,
+  Gift,
+  MessageCircle,
+  MessagesSquare,
+  Sparkles,
+  Trash2,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,18 +38,24 @@ import {
   listReferralsForAdmin,
   listRewardCodesForAdmin,
   listSocialReservations,
+  listTomorrowTours,
+  listToursForBoarding,
   listToursForChat,
   listToursForSocial,
   listToursForSpecial,
   listUnderMinimumTours,
+  saveBoardingPoints,
   updateTourOpenChat,
   updateTourSocial,
   updateTourSpecial,
+  type AdminBoardingPoint,
   type AdminReferral,
   type AdminSocialReservation,
   type AdminSocialTour,
+  type AdminTourBoarding,
   type AdminTourChat,
   type AdminTourSpecial,
+  type TomorrowTour,
   type UnderMinimumTour,
 } from "@/lib/admin.functions";
 import { rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
@@ -102,21 +123,30 @@ function AdminPage() {
   const listSocialRows = useServerFn(listSocialReservations);
   const [socialTours, setSocialTours] = useState<AdminSocialTour[] | null>(null);
   const [socialRows, setSocialRows] = useState<AdminSocialReservation[] | null>(null);
+  const listBoardingTours = useServerFn(listToursForBoarding);
+  const savePoints = useServerFn(saveBoardingPoints);
+  const listTomorrow = useServerFn(listTomorrowTours);
+  const [boardingTours, setBoardingTours] = useState<AdminTourBoarding[] | null>(null);
+  const [boardingDraft, setBoardingDraft] = useState<Record<string, AdminBoardingPoint[]>>({});
+  const [tomorrow, setTomorrow] = useState<TomorrowTour[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
     setLoading(true);
     try {
       const trimmed = code.trim();
-      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows] = await Promise.all([
-        listTours({ data: { code: trimmed } }),
-        listChatTours({ data: { code: trimmed } }),
-        listRewards({ data: { code: trimmed } }),
-        listSpecials({ data: { code: trimmed } }),
-        listReferrals({ data: { code: trimmed } }),
-        listSocialTours({ data: { code: trimmed } }),
-        listSocialRows({ data: { code: trimmed } }),
-      ]);
+      const [under, chats, rewardList, specialList, referralList, socialList, socialResRows, boardingList, tomorrowList] =
+        await Promise.all([
+          listTours({ data: { code: trimmed } }),
+          listChatTours({ data: { code: trimmed } }),
+          listRewards({ data: { code: trimmed } }),
+          listSpecials({ data: { code: trimmed } }),
+          listReferrals({ data: { code: trimmed } }),
+          listSocialTours({ data: { code: trimmed } }),
+          listSocialRows({ data: { code: trimmed } }),
+          listBoardingTours({ data: { code: trimmed } }),
+          listTomorrow({ data: { code: trimmed } }),
+        ]);
       setTours(under);
       setChatTours(chats);
       setChatDraft(Object.fromEntries(chats.map((t) => [t.id, t.openChatUrl])));
@@ -126,6 +156,9 @@ function AdminPage() {
       setReferrals(referralList);
       setSocialTours(socialList);
       setSocialRows(socialResRows);
+      setBoardingTours(boardingList);
+      setBoardingDraft(Object.fromEntries(boardingList.map((t) => [t.id, t.points])));
+      setTomorrow(tomorrowList);
     } catch (error) {
       setTours(null);
       setChatTours(null);
@@ -134,9 +167,57 @@ function AdminPage() {
       setReferrals(null);
       setSocialTours(null);
       setSocialRows(null);
+      setBoardingTours(null);
+      setTomorrow(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  function patchPoints(tourId: string, next: AdminBoardingPoint[]) {
+    setBoardingDraft((prev) => ({ ...prev, [tourId]: next }));
+  }
+
+  function movePoint(tourId: string, index: number, delta: number) {
+    const list = [...(boardingDraft[tourId] ?? [])];
+    const target = index + delta;
+    if (target < 0 || target >= list.length) return;
+    const a = list[index]!;
+    const b = list[target]!;
+    list[index] = b;
+    list[target] = a;
+    patchPoints(tourId, list);
+  }
+
+  async function handleSavePoints(tourId: string) {
+    const list = (boardingDraft[tourId] ?? []).filter((p) => p.place.trim() !== "");
+    try {
+      await savePoints({
+        data: {
+          code: code.trim(),
+          tourId,
+          points: list.map((p) => ({
+            place: p.place.trim(),
+            address: p.address.trim(),
+            departTime: p.departTime.trim(),
+          })),
+        },
+      });
+      patchPoints(tourId, list);
+      toast.success("승차지점을 저장했어요.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "승차지점을 저장하지 못했어요.");
+    }
+  }
+
+  async function copyPhones(tour: TomorrowTour) {
+    const text = tour.reservations.map((r) => `${r.customerName} ${r.phone}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`연락처 ${tour.reservations.length}건을 복사했어요.`);
+    } catch {
+      toast.error("복사에 실패했어요. 목록을 직접 선택해 복사해 주세요.");
     }
   }
 
@@ -516,6 +597,166 @@ function AdminPage() {
                 </li>
               ))}
             </ul>
+          )}
+        </section>
+      )}
+
+      {boardingTours && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Bus className="h-5 w-5 text-primary" aria-hidden="true" />
+            투어별 승차지점
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            지점이 1곳이면 단일 출발지 투어, 여러 곳이면 노선을 돌며 태우는 투어로 보여요. 순서는 위아래 버튼으로
+            바꿀 수 있어요.
+          </p>
+          {boardingTours.map((tour) => {
+            const list = boardingDraft[tour.id] ?? [];
+            return (
+              <article key={tour.id} className="space-y-3 rounded-2xl bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">{tour.title}</h3>
+                  <span className="text-xs text-muted-foreground">{formatFullDate(tour.departDate)}</span>
+                </div>
+                {list.length === 0 && (
+                  <p className="text-sm text-muted-foreground">등록된 승차지점이 없어요. 아래에서 추가해 주세요.</p>
+                )}
+                {list.map((point, index) => (
+                  <div key={index} className="space-y-2 rounded-xl bg-secondary p-3">
+                    <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr_6rem]">
+                      <Input
+                        value={point.place}
+                        maxLength={100}
+                        placeholder="장소명 (예: 잠실역 6번 출구)"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, place: e.target.value } : p)),
+                          )
+                        }
+                      />
+                      <Input
+                        value={point.address}
+                        maxLength={200}
+                        placeholder="주소 (지도 검색용)"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, address: e.target.value } : p)),
+                          )
+                        }
+                      />
+                      <Input
+                        value={point.departTime}
+                        maxLength={10}
+                        placeholder="07:30"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, departTime: e.target.value } : p)),
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="순서 올리기"
+                        disabled={index === 0}
+                        onClick={() => movePoint(tour.id, index, -1)}
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="순서 내리기"
+                        disabled={index === list.length - 1}
+                        onClick={() => movePoint(tour.id, index, 1)}
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="승차지점 삭제"
+                        onClick={() => patchPoints(tour.id, list.filter((_, i) => i !== index))}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => patchPoints(tour.id, [...list, { place: "", address: "", departTime: "" }])}
+                  >
+                    승차지점 추가
+                  </Button>
+                  <Button type="button" onClick={() => handleSavePoints(tour.id)}>
+                    저장
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {tomorrow && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
+            내일(D-1) 출발 투어 {tomorrow.length}건
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            출발 1일 전 저녁 7시경 이용안내 문자를 보내야 하는 투어예요. 취소 건은 제외하고, 결제완료 · 미결제 예약을
+            모두 보여드려요.
+          </p>
+          {tomorrow.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
+              내일 출발하는 투어가 없어요.
+            </p>
+          ) : (
+            tomorrow.map((tour) => (
+              <article key={tour.id} className="space-y-3 rounded-2xl bg-card p-6 shadow-soft">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold">{tour.title}</h3>
+                  <span className="text-xs text-muted-foreground">
+                    {formatFullDate(tour.departDate)} · {tour.meetingTime} {tour.meetingPlace}
+                  </span>
+                </div>
+                {tour.reservations.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">예약자가 없어요.</p>
+                ) : (
+                  <>
+                    <ul className="space-y-1 text-sm">
+                      {tour.reservations.map((r) => (
+                        <li key={r.reservationNumber} className="flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            {r.customerName}님 · {r.headcount}명 · {r.phone}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {r.boardingPoint} · {r.paymentStatus === "paid" ? "결제완료" : "미결제"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button type="button" variant="outline" onClick={() => copyPhones(tour)}>
+                      <Copy className="mr-1.5 h-4 w-4" />
+                      연락처 한 번에 복사
+                    </Button>
+                  </>
+                )}
+              </article>
+            ))
           )}
         </section>
       )}

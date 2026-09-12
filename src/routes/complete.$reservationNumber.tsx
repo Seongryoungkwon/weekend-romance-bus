@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPrice } from "@/lib/format";
 import { OpenChatCard } from "@/components/open-chat-card";
 import { InviteCard } from "@/components/invite-card";
+import { PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 
 import type { ReservationDetail } from "@/lib/reservations.functions";
 
@@ -77,6 +78,10 @@ function CompletePage() {
             예약 상세 내용은 예약조회에서 예약번호와 연락처로 확인할 수 있어요.
           </p>
         )}
+
+        <p className="mt-6 rounded-2xl bg-secondary p-4 text-left text-sm text-muted-foreground">
+          {PRE_DEPARTURE_NOTICE}
+        </p>
 
         {reservation?.tour?.openChatUrl && (
           <div className="mt-6">

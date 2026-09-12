@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { reservedCount, stopTimeLabel, tourQuery, tourStopsQuery } from "@/lib/tours";
 import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
-import { MEETING_NOTICE } from "@/lib/refund-policy";
+
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
 import { saveRecentReservation } from "@/lib/recent-reservations";
@@ -19,6 +19,8 @@ import { getStoredReferral } from "@/lib/referral-link";
 import { OpenChatCard } from "@/components/open-chat-card";
 import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
+import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
+import { BoardingPointsCard } from "@/components/boarding-points-card";
 
 
 
@@ -54,10 +56,16 @@ function TourDetail() {
   const [submitting, setSubmitting] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
-  const points = useMemo(() => tour?.meeting_points ?? [], [tour]);
+  const { data: boardingPoints } = useQuery(boardingPointsQuery(tourId));
+  const options = useMemo(() => {
+    const fromTable = (boardingPoints ?? []).map((p) => boardingLabel(p));
+    if (fromTable.length > 0) return fromTable;
+    const legacy = tour?.meeting_points ?? [];
+    return legacy.length > 0 ? (legacy as string[]) : tour?.meeting_place ? [tour.meeting_place] : [];
+  }, [boardingPoints, tour]);
   useEffect(() => {
-    if (!boardingPoint && points.length > 0) setBoardingPoint(points[0] as string);
-  }, [points, boardingPoint]);
+    if (!boardingPoint && options.length > 0) setBoardingPoint(options[0] as string);
+  }, [options, boardingPoint]);
 
   if (isLoading) {
     return <p className="py-24 text-center text-sm text-muted-foreground">투어 정보를 불러오는 중이에요...</p>;
@@ -256,17 +264,11 @@ function TourDetail() {
 
 
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
-              <h2 className="flex items-center gap-1.5 text-lg font-bold">
-                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                집합
-              </h2>
-              <p className="mt-2 text-2xl font-bold">{tour.meeting_time || "-"}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{tour.meeting_place}</p>
-              <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-xs font-medium text-destructive">
-                {MEETING_NOTICE}
-              </p>
-            </div>
+            <BoardingPointsCard
+              points={boardingPoints ?? []}
+              fallbackPlace={tour.meeting_place}
+              fallbackTime={tour.meeting_time}
+            />
             <div className="rounded-2xl border-l-4 border-forest bg-card p-6 shadow-soft">
               <h2 className="flex items-center gap-1.5 text-lg font-bold">
                 <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
@@ -279,6 +281,8 @@ function TourDetail() {
               </p>
             </div>
           </section>
+
+          <p className="rounded-2xl bg-secondary p-4 text-sm text-muted-foreground">{PRE_DEPARTURE_NOTICE}</p>
 
           <section className="rounded-2xl bg-card p-6 shadow-soft">
             <h2 className="text-xl font-bold">코스 타임라인</h2>
@@ -391,14 +395,14 @@ function TourDetail() {
             </div>
 
             <div>
-              <Label htmlFor="boarding">탑승 위치</Label>
+              <Label htmlFor="boarding">탑승 위치 {options.length > 1 && "(원하는 승차지점을 골라주세요)"}</Label>
               <select
                 id="boarding"
                 value={boardingPoint}
                 onChange={(e) => setBoardingPoint(e.target.value)}
                 className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
-                {points.map((point) => (
+                {options.map((point) => (
                   <option key={point} value={point}>
                     {point}
                   </option>
