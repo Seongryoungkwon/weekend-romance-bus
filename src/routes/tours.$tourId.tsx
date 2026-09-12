@@ -24,6 +24,7 @@ import { BoardingPointsCard } from "@/components/boarding-points-card";
 import { ShareButton } from "@/components/share-button";
 import { WishlistButton } from "@/components/wishlist-button";
 import { WaitlistCard } from "@/components/waitlist-card";
+import { SocialProofToast } from "@/components/social-proof-toast";
 
 
 
@@ -34,6 +35,8 @@ export const Route = createFileRoute("/tours/$tourId")({
       { name: "description", content: "코스 시간표, 포함 사항, 잔여 좌석을 확인하고 바로 예약하세요." },
       { property: "og:title", content: "투어 상세 — 낭만버스" },
       { property: "og:description", content: "코스 시간표와 잔여 좌석을 확인하고 바로 예약하는 주말 당일버스투어." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: TourDetail,
@@ -89,6 +92,8 @@ function TourDetail() {
   }
 
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
+  const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
+  const veryLowSeats = almostFull && tour.remaining_seats <= 3;
   const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
   const gallery = tour.gallery.length > 0 ? tour.gallery : [tour.cover_image];
   const joined = reservedCount(tour);
@@ -172,6 +177,7 @@ function TourDetail() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <SocialProofToast tourId={tour.id} />
       <div className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
         <img
           src={gallery[activePhoto]}
@@ -210,7 +216,7 @@ function TourDetail() {
                 {tour.theme}
               </span>
               <SpecialBadges tour={tour} />
-              {isAlmostFull(tour.remaining_seats, tour.status) && (
+              {almostFull && (
                 <span className="rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
                   마감임박
                 </span>
@@ -243,9 +249,24 @@ function TourDetail() {
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                     {tour.region}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1.5 ${almostFull ? "font-semibold text-destructive" : ""}`}
+                  >
                     <Users className="h-4 w-4" aria-hidden="true" />
-                    {seatLabel(tour.remaining_seats, tour.status)} / 총 {tour.total_seats}석
+                    {almostFull ? (
+                      <span>
+                        잔여 {""}
+                        <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>
+                          {tour.remaining_seats}
+                        </span>
+                        석
+                      </span>
+                    ) : (
+                      seatLabel(tour.remaining_seats, tour.status)
+                    )}
+                    <span className={almostFull ? "font-normal text-muted-foreground" : ""}>
+                      / 총 {tour.total_seats}석
+                    </span>
                   </span>
                 </div>
               </div>
@@ -271,7 +292,7 @@ function TourDetail() {
             </div>
           </header>
 
-          {(soldOut || isAlmostFull(tour.remaining_seats, tour.status)) && (
+          {(soldOut || almostFull) && (
             <WaitlistCard tourId={tour.id} soldOut={soldOut} />
           )}
 
@@ -409,8 +430,12 @@ function TourDetail() {
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                현재 예약 가능한 좌석은 {tour.remaining_seats}석이에요.
+              <p
+                className={`mt-1.5 text-xs ${almostFull ? "font-semibold text-destructive" : "text-muted-foreground"}`}
+              >
+                현재 예약 가능한 좌석은 {""}
+                <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>{tour.remaining_seats}</span>
+                석이에요.
               </p>
             </div>
 

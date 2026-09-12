@@ -55,9 +55,21 @@ export function TourCard({ tour }: { tour: Tour }) {
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             {tour.region}
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span
+            className={`inline-flex items-center gap-1 ${almostFull ? "font-semibold text-destructive" : ""}`}
+          >
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            {seatLabel(tour.remaining_seats, tour.status)}
+            {almostFull ? (
+              <span>
+                잔여 {""}
+                <span className={tour.remaining_seats <= 3 ? "inline-block animate-pulse" : ""}>
+                  {tour.remaining_seats}
+                </span>
+                석
+              </span>
+            ) : (
+              seatLabel(tour.remaining_seats, tour.status)
+            )}
           </span>
         </div>
         <p className="flex flex-wrap items-baseline gap-x-2 pt-1">
