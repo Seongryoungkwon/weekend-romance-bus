@@ -375,6 +375,11 @@ function TourDetail() {
 
         <aside className="lg:sticky lg:top-24 lg:h-fit">
           <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              {formatShortDate(tour.depart_date)} {(boardingPoints ?? [])[0]?.depart_time || tour.meeting_time} 출발
+            </div>
+
             <div className="flex items-baseline justify-between">
               <SpecialPriceLine tour={tour} size="lg" />
               <span className="text-xs text-muted-foreground">1인 기준</span>
