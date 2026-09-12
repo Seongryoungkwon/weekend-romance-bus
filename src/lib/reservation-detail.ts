@@ -54,6 +54,8 @@ export type ReservationRow = {
   cancel_reason?: string | null;
   discount_code?: string | null;
   discount_amount?: number | null;
+  traveler_name?: string | null;
+  traveler_phone?: string | null;
   tour_id: string;
 };
 
