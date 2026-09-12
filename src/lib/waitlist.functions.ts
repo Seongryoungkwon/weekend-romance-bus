@@ -31,11 +31,8 @@ export const joinWaitlist = createServerFn({ method: "POST" })
       .from("waitlist_notifications")
       .insert({ tour_id: data.tourId, name: data.name, phone: data.phone });
     if (error) {
-      if (error.code === "23505" || error.code === "23205" || error.code === "23205")
-        throw new Error("이미 이 투어의 빈자리 알림을 신청한 연락처예요.");
       if (error.code === "23505") throw new Error("이미 이 투어의 빈자리 알림을 신청한 연락처예요.");
       if (error.code === "23503") throw new Error("투어 정보를 찾을 수 없어요.");
-      if (error.code === "23505" || error.code === "23205") throw new Error("이미 신청한 연락처예요.");
       throw new Error(error.message);
     }
     return { ok: true };
