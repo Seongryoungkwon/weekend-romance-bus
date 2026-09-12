@@ -115,7 +115,7 @@ function TabItem({
         <button
           type="button"
           onClick={onClick}
-          className={className}
+          className={cn("w-full", className)}
           aria-current={active ? "true" : undefined}
           aria-label={ariaLabel}
         >
