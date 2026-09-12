@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, CheckCircle2, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPrice } from "@/lib/format";
+import { OpenChatCard } from "@/components/open-chat-card";
 import type { ReservationDetail } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/complete/$reservationNumber")({
@@ -73,6 +74,12 @@ function CompletePage() {
           <p className="mt-6 text-sm text-muted-foreground">
             예약 상세 내용은 예약조회에서 예약번호와 연락처로 확인할 수 있어요.
           </p>
+        )}
+
+        {reservation?.tour?.openChatUrl && (
+          <div className="mt-6">
+            <OpenChatCard url={reservation.tour.openChatUrl} tourTitle={reservation.tour.title} />
+          </div>
         )}
 
         <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">

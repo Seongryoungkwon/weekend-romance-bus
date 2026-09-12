@@ -103,3 +103,76 @@ export const cancelTourByAdmin = createServerFn({ method: "POST" })
 
     return { cancelled: (reservations ?? []).length, refunded };
   });
+
+export type AdminTourChat = {
+  id: string;
+  title: string;
+  region: string;
+  departDate: string;
+  status: string;
+  openChatUrl: string;
+};
+
+/** 투어 목록 (오픈채팅 링크 관리용) */
+export const listToursForChat = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminTourChat[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: tours, error } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, region, depart_date, status, open_chat_url")
+      .order("depart_date", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (tours ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      region: t.region,
+      departDate: t.depart_date,
+      status: t.status,
+      openChatUrl: t.open_chat_url ?? "",
+    }));
+  });
+
+/** 투어별 카카오톡 오픈채팅 링크 등록 · 수정 */
+export const updateTourOpenChat = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    codeSchema
+      .extend({
+        tourId: z.string().uuid(),
+        openChatUrl: z
+          .string()
+          .trim()
+          .max(300)
+          .refine((v) => v === "" || /^https?:\/\//.test(v), { message: "http(s)로 시작하는 주소를 입력해 주세요." }),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("tours")
+      .update({ open_chat_url: data.openChatUrl })
+      .eq("id", data.tourId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** 발급된 재참여 리워드 코드 목록 */
+export const listRewardCodesForAdmin = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }) => {
+    assertCode(data.code);
+    const { issueRewardCodes, toRewardCode } = await import("@/lib/rewards.functions");
+    await issueRewardCodes();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("reward_codes")
+      .select(
+        "code, discount_percent, issued_at, expires_at, used_at, used_reservation_number, source_reservation_number, customer_name, phone, tours ( title )",
+      )
+      .order("issued_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (rows ?? []).map((row) => toRewardCode(row as never));
+  });

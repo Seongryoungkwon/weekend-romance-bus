@@ -1,7 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CalendarCheck, ChevronRight, Phone, Ticket, Trash2 } from "lucide-react";
+import { CalendarCheck, ChevronRight, Gift, Phone, Ticket, Trash2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { REWARD_CONFIG } from "@/lib/reward-config";
+import { listMyRewardCodes, type RewardCode } from "@/lib/rewards.functions";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { formatFullDate } from "@/lib/format";
 import {
@@ -28,10 +34,31 @@ export const Route = createFileRoute("/mypage")({
 
 function MyPage() {
   const [recent, setRecent] = useState<RecentReservation[]>([]);
+  const fetchRewards = useServerFn(listMyRewardCodes);
+  const [phone, setPhone] = useState("");
+  const [rewards, setRewards] = useState<RewardCode[] | null>(null);
+  const [loadingRewards, setLoadingRewards] = useState(false);
 
   useEffect(() => {
     setRecent(loadRecentReservations());
   }, []);
+
+  async function handleRewards(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^[0-9-]{9,20}$/.test(phone.trim())) {
+      toast.error("연락처를 숫자로 정확히 입력해 주세요.");
+      return;
+    }
+    setLoadingRewards(true);
+    try {
+      setRewards(await fetchRewards({ data: { phone: phone.trim() } }));
+    } catch (error) {
+      setRewards(null);
+      toast.error(error instanceof Error ? error.message : "혜택을 불러오지 못했어요.");
+    } finally {
+      setLoadingRewards(false);
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
@@ -96,6 +123,65 @@ function MyPage() {
             예약번호로 조회 · 취소하기
           </Button>
         </Link>
+      </section>
+
+      <section className="mt-6 rounded-2xl bg-card p-6 shadow-soft">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <Gift className="h-5 w-5 text-primary" aria-hidden="true" />
+          지난 투어 참여자 혜택
+        </h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          투어가 끝나면 다음 예약에 쓸 수 있는 {REWARD_CONFIG.discountPercent}% 할인 코드를 드려요 (발급일로부터{" "}
+          {REWARD_CONFIG.validDays}일간 사용 가능).
+        </p>
+
+        <form onSubmit={handleRewards} className="mt-4 space-y-2">
+          <Label htmlFor="reward-phone">예약 시 입력한 연락처</Label>
+          <div className="flex gap-2">
+            <Input
+              id="reward-phone"
+              value={phone}
+              maxLength={20}
+              inputMode="tel"
+              placeholder="010-1234-5678"
+              onChange={(e) => setPhone(e.target.value)}
+            />
+            <Button type="submit" variant="outline" disabled={loadingRewards}>
+              {loadingRewards ? "확인 중..." : "확인"}
+            </Button>
+          </div>
+        </form>
+
+        {rewards && rewards.length === 0 && (
+          <p className="mt-4 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">
+            아직 발급된 할인 코드가 없어요. 투어가 끝나면 자동으로 발급돼요.
+          </p>
+        )}
+
+        {rewards && rewards.length > 0 && (
+          <ul className="mt-4 space-y-2">
+            {rewards.map((reward) => {
+              const done = Boolean(reward.usedAt) || reward.expired;
+              return (
+                <li
+                  key={reward.code}
+                  className={`rounded-xl p-4 ${done ? "bg-muted text-muted-foreground" : "bg-secondary"}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-lg font-bold tracking-wider">{reward.code}</span>
+                    <span className="rounded-full bg-background px-3 py-1 text-xs">
+                      {reward.usedAt ? "사용 완료" : reward.expired ? "기간 만료" : `${reward.discountPercent}% 할인`}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs">
+                    {reward.sourceTourTitle && `${reward.sourceTourTitle} 참여 · `}
+                    {formatFullDate(reward.expiresAt.slice(0, 10))}까지
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <section className="mt-6 space-y-4">

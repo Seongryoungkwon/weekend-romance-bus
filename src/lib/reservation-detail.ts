@@ -13,6 +13,8 @@ export type ReservationDetail = {
   refundAmount: number;
   refundRate: number;
   cancelReason: string;
+  discountCode: string;
+  discountAmount: number;
   tour: {
     id: string;
     title: string;
@@ -25,6 +27,7 @@ export type ReservationDetail = {
     dismissalTime: string;
     coverImage: string;
     price: number;
+    openChatUrl: string;
   } | null;
 };
 
@@ -44,6 +47,8 @@ export type ReservationRow = {
   refund_amount?: number | null;
   refund_rate?: number | null;
   cancel_reason?: string | null;
+  discount_code?: string | null;
+  discount_amount?: number | null;
   tour_id: string;
 };
 
@@ -59,13 +64,14 @@ export type TourRow = {
   dismissal_time?: string | null;
   cover_image: string;
   price: number;
+  open_chat_url?: string | null;
 };
 
 export const RESERVATION_COLUMNS =
-  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, tour_id";
+  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, tour_id";
 
 export const TOUR_COLUMNS =
-  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price";
+  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, open_chat_url";
 
 export function toDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
   return {
@@ -83,6 +89,8 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
     refundAmount: row.refund_amount ?? 0,
     refundRate: row.refund_rate ?? 0,
     cancelReason: row.cancel_reason ?? "",
+    discountCode: row.discount_code ?? "",
+    discountAmount: row.discount_amount ?? 0,
     tour: tour
       ? {
           id: tour.id,
@@ -96,6 +104,7 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
           dismissalTime: tour.dismissal_time ?? "",
           coverImage: tour.cover_image,
           price: tour.price,
+          openChatUrl: tour.open_chat_url ?? "",
         }
       : null,
   };

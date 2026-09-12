@@ -31,6 +31,9 @@ export type PaymentIntent = {
   holdExpiresAt: string | null;
   coverImage: string;
   departDate: string | null;
+  discountCode: string;
+  discountAmount: number;
+  subtotal: number;
 };
 
 /** 결제 화면에 필요한 최소 정보만 반환합니다 (개인정보 제외). */
@@ -43,7 +46,9 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
     const reservationNumber = data.reservationNumber.toUpperCase();
     const { data: row } = await supabaseAdmin
       .from("reservations")
-      .select("reservation_number, headcount, total_price, status, payment_status, hold_expires_at, tour_id")
+      .select(
+        "reservation_number, headcount, total_price, status, payment_status, hold_expires_at, discount_code, discount_amount, tour_id",
+      )
       .eq("reservation_number", reservationNumber)
       .maybeSingle();
 
@@ -65,6 +70,9 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
       holdExpiresAt: row.hold_expires_at ?? null,
       coverImage: tour?.cover_image ?? "",
       departDate: tour?.depart_date ?? null,
+      discountCode: row.discount_code ?? "",
+      discountAmount: row.discount_amount ?? 0,
+      subtotal: row.total_price + (row.discount_amount ?? 0),
     };
   });
 
@@ -109,6 +117,9 @@ export const confirmPayment = createServerFn({ method: "POST" })
         p_approved_at: payment.approvedAt ?? new Date().toISOString(),
       });
       if (error) throw new Error(friendly(error.message));
+
+      // 리워드 할인 코드를 사용한 예약이면 코드를 사용 처리합니다.
+      await supabaseAdmin.rpc("redeem_reward_code", { p_reservation_number: reservationNumber });
     }
 
     const { data: row } = await supabaseAdmin

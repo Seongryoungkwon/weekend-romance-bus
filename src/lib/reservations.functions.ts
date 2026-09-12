@@ -79,6 +79,9 @@ export const lookupReservation = createServerFn({ method: "POST" })
 
     // 30분이 지난 미결제 예약은 좌석을 반환하며 자동 취소됩니다.
     await supabaseAdmin.rpc("expire_unpaid_reservations");
+    // 종료된 투어 참여자에게 재참여 리워드 코드를 발급합니다.
+    const { issueRewardCodes } = await import("@/lib/rewards.functions");
+    await issueRewardCodes();
 
     const { data: row, error } = await supabaseAdmin
       .from("reservations")
@@ -145,6 +148,9 @@ export const cancelReservation = createServerFn({ method: "POST" })
 
     if (error) throw new Error(friendly(error.message));
     const row = cancelled as unknown as ReservationRow;
+
+    // 사용했던 리워드 코드는 다시 사용할 수 있도록 되돌립니다.
+    await supabaseAdmin.rpc("release_reward_code", { p_reservation_number: reservationNumber });
 
     return toDetail(row, tour);
   });

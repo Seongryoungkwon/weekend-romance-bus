@@ -1,0 +1,123 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { REWARD_CONFIG, friendlyRewardError } from "@/lib/reward-config";
+import {
+  RESERVATION_COLUMNS,
+  TOUR_COLUMNS,
+  toDetail,
+  type ReservationDetail,
+  type ReservationRow,
+  type TourRow,
+} from "@/lib/reservation-detail";
+
+export type RewardCode = {
+  code: string;
+  discountPercent: number;
+  issuedAt: string;
+  expiresAt: string;
+  usedAt: string | null;
+  usedReservationNumber: string | null;
+  sourceReservationNumber: string;
+  sourceTourTitle: string;
+  customerName: string;
+  phone: string;
+  expired: boolean;
+};
+
+const phoneSchema = z
+  .string()
+  .trim()
+  .min(9)
+  .max(20)
+  .regex(/^[0-9-]+$/, { message: "연락처는 숫자와 - 만 입력할 수 있어요." });
+
+const applySchema = z.object({
+  reservationNumber: z.string().trim().min(4).max(30),
+  code: z.string().trim().min(4).max(40),
+});
+
+type RewardRow = {
+  code: string;
+  discount_percent: number;
+  issued_at: string;
+  expires_at: string;
+  used_at: string | null;
+  used_reservation_number: string | null;
+  source_reservation_number: string;
+  customer_name: string;
+  phone: string;
+  tours: { title: string } | null;
+};
+
+const REWARD_SELECT =
+  "code, discount_percent, issued_at, expires_at, used_at, used_reservation_number, source_reservation_number, customer_name, phone, tours ( title )";
+
+export function toRewardCode(row: RewardRow): RewardCode {
+  return {
+    code: row.code,
+    discountPercent: row.discount_percent,
+    issuedAt: row.issued_at,
+    expiresAt: row.expires_at,
+    usedAt: row.used_at,
+    usedReservationNumber: row.used_reservation_number,
+    sourceReservationNumber: row.source_reservation_number,
+    sourceTourTitle: row.tours?.title ?? "",
+    customerName: row.customer_name,
+    phone: row.phone,
+    expired: new Date(row.expires_at).getTime() < Date.now(),
+  };
+}
+
+/** 종료된 투어 참여자에게 아직 발급되지 않은 리워드 코드를 발급합니다. */
+export async function issueRewardCodes() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.rpc("issue_reward_codes", {
+    p_percent: REWARD_CONFIG.discountPercent,
+    p_valid_days: REWARD_CONFIG.validDays,
+  });
+}
+
+/** 연락처로 내 리워드 코드 조회 (지난 투어 참여자 혜택) */
+export const listMyRewardCodes = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ phone: phoneSchema }).parse(data))
+  .handler(async ({ data }): Promise<RewardCode[]> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await issueRewardCodes();
+
+    const { data: rows, error } = await supabaseAdmin
+      .from("reward_codes")
+      .select(REWARD_SELECT)
+      .eq("phone", data.phone)
+      .order("issued_at", { ascending: false });
+    if (error) throw new Error("혜택을 불러오지 못했어요.");
+
+    return ((rows ?? []) as unknown as RewardRow[]).map(toRewardCode);
+  });
+
+/** 예약에 리워드 코드를 적용해 결제 금액을 할인합니다. */
+export const applyRewardCode = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => applySchema.parse(data))
+  .handler(async ({ data }): Promise<ReservationDetail> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { error } = await supabaseAdmin.rpc("apply_reward_code", {
+      p_reservation_number: data.reservationNumber.toUpperCase(),
+      p_code: data.code.toUpperCase(),
+    });
+    if (error) throw new Error(friendlyRewardError(error.message));
+
+    const { data: row } = await supabaseAdmin
+      .from("reservations")
+      .select(RESERVATION_COLUMNS)
+      .eq("reservation_number", data.reservationNumber.toUpperCase())
+      .maybeSingle();
+
+    const finalRow = row as unknown as ReservationRow;
+    const { data: tour } = await supabaseAdmin
+      .from("tours")
+      .select(TOUR_COLUMNS)
+      .eq("id", finalRow.tour_id)
+      .maybeSingle();
+
+    return toDetail(finalRow, (tour as unknown as TourRow | null) ?? null);
+  });

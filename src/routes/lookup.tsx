@@ -20,6 +20,7 @@ import {
 import { formatFullDate, formatPrice } from "@/lib/format";
 import { quoteRefund } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
+import { OpenChatCard } from "@/components/open-chat-card";
 import { cancelReservation, lookupReservation, type ReservationDetail } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/lookup")({
@@ -164,6 +165,16 @@ function LookupPage() {
               <span className="text-sm text-muted-foreground">총 금액</span>
               <span className="text-lg font-bold">{formatPrice(result.totalPrice)}</span>
             </div>
+
+            {result.status !== "cancelled" && result.tour?.openChatUrl && (
+              <OpenChatCard url={result.tour.openChatUrl} tourTitle={result.tour.title} />
+            )}
+
+            {result.discountAmount > 0 && (
+              <p className="rounded-xl bg-secondary p-3 text-sm text-muted-foreground">
+                재참여 할인 코드 {result.discountCode} 적용 · {formatPrice(result.discountAmount)} 할인
+              </p>
+            )}
 
             {result.status === "cancelled" ? (
               <div className="space-y-2 text-center text-sm text-muted-foreground">

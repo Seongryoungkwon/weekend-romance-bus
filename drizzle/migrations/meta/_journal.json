@@ -22,6 +22,13 @@
       "when": 1789170959934,
       "tag": "0002_add_tour_stops_and_refund_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789172959324,
+      "tag": "0003_add_open_chat_and_reward_codes",
+      "breakpoints": true
     }
   ]
 }
