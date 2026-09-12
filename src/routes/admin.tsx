@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { AlertTriangle, CalendarDays, Users } from "lucide-react";
+import { AlertTriangle, CalendarDays, Gift, MessagesSquare, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatFullDate, formatPrice } from "@/lib/format";
-import { cancelTourByAdmin, listUnderMinimumTours, type UnderMinimumTour } from "@/lib/admin.functions";
+import {
+  cancelTourByAdmin,
+  listRewardCodesForAdmin,
+  listToursForChat,
+  listUnderMinimumTours,
+  updateTourOpenChat,
+  type AdminTourChat,
+  type UnderMinimumTour,
+} from "@/lib/admin.functions";
+import type { RewardCode } from "@/lib/rewards.functions";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -38,14 +47,31 @@ function AdminPage() {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [tours, setTours] = useState<UnderMinimumTour[] | null>(null);
+  const listChatTours = useServerFn(listToursForChat);
+  const saveChatUrl = useServerFn(updateTourOpenChat);
+  const listRewards = useServerFn(listRewardCodesForAdmin);
+  const [chatTours, setChatTours] = useState<AdminTourChat[] | null>(null);
+  const [chatDraft, setChatDraft] = useState<Record<string, string>>({});
+  const [rewards, setRewards] = useState<RewardCode[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
     setLoading(true);
     try {
-      setTours(await listTours({ data: { code: code.trim() } }));
+      const trimmed = code.trim();
+      const [under, chats, rewardList] = await Promise.all([
+        listTours({ data: { code: trimmed } }),
+        listChatTours({ data: { code: trimmed } }),
+        listRewards({ data: { code: trimmed } }),
+      ]);
+      setTours(under);
+      setChatTours(chats);
+      setChatDraft(Object.fromEntries(chats.map((t) => [t.id, t.openChatUrl])));
+      setRewards(rewardList as RewardCode[]);
     } catch (error) {
       setTours(null);
+      setChatTours(null);
+      setRewards(null);
       toast.error(error instanceof Error ? error.message : "목록을 불러오지 못했어요.");
     } finally {
       setLoading(false);
@@ -61,6 +87,17 @@ function AdminPage() {
       await load();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "투어 취소에 실패했어요.");
+    }
+  }
+
+  async function handleSaveChat(tourId: string) {
+    try {
+      await saveChatUrl({
+        data: { code: code.trim(), tourId, openChatUrl: (chatDraft[tourId] ?? "").trim() },
+      });
+      toast.success("오픈채팅 링크를 저장했어요.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "링크 저장에 실패했어요.");
     }
   }
 
@@ -84,7 +121,7 @@ function AdminPage() {
           />
         </div>
         <Button type="submit" className="w-full" disabled={loading || code.trim().length < 4}>
-          {loading ? "불러오는 중..." : "미달 투어 확인하기"}
+          {loading ? "불러오는 중..." : "운영 현황 불러오기"}
         </Button>
       </form>
 
@@ -139,6 +176,72 @@ function AdminPage() {
               </AlertDialog>
             </article>
           ))}
+        </section>
+      )}
+
+      {chatTours && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <MessagesSquare className="h-5 w-5 text-primary" aria-hidden="true" />
+            회차별 오픈채팅방 링크
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            링크를 등록하면 예약완료 · 예약조회 화면에 입장 버튼이 보여요. 비우면 노출되지 않아요.
+          </p>
+          {chatTours.map((tour) => (
+            <article key={tour.id} className="space-y-2 rounded-2xl bg-card p-6 shadow-soft">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold">{tour.title}</h3>
+                <span className="text-xs text-muted-foreground">{formatFullDate(tour.departDate)}</span>
+              </div>
+              <div className="flex gap-2">
+                <Input
+                  value={chatDraft[tour.id] ?? ""}
+                  maxLength={300}
+                  placeholder="https://open.kakao.com/o/..."
+                  onChange={(e) => setChatDraft((prev) => ({ ...prev, [tour.id]: e.target.value }))}
+                />
+                <Button variant="outline" onClick={() => handleSaveChat(tour.id)}>
+                  저장
+                </Button>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {rewards && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Gift className="h-5 w-5 text-primary" aria-hidden="true" />
+            발급된 재참여 할인 코드 {rewards.length}건
+          </h2>
+          {rewards.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
+              아직 발급된 코드가 없어요. 투어 상태가 &quot;종료&quot;가 되면 결제 완료 예약에 자동 발급됩니다.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {rewards.map((reward) => (
+                <li key={reward.code} className="rounded-2xl bg-card p-5 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display font-bold tracking-wider">{reward.code}</span>
+                    <span className="rounded-full bg-secondary px-3 py-1 text-xs">
+                      {reward.usedAt
+                        ? `사용됨 · ${reward.usedReservationNumber ?? ""}`
+                        : reward.expired
+                          ? "기간 만료"
+                          : "미사용"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {reward.customerName}님 · {reward.phone} · {reward.discountPercent}% ·{" "}
+                    {reward.sourceTourTitle} 참여 · {formatFullDate(reward.expiresAt.slice(0, 10))}까지
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </div>
