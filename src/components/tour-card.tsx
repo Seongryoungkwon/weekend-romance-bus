@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Users } from "lucide-react";
-import type { Tour } from "@/lib/tours";
-import { formatDate, isAlmostFull, seatLabel } from "@/lib/format";
+import { reservedCount, type Tour } from "@/lib/tours";
+import { formatDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/format";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { WishlistButton } from "@/components/wishlist-button";
 
