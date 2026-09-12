@@ -418,6 +418,44 @@ function TourDetail() {
               />
             </div>
 
+            {tour.is_social && (
+              <div className="space-y-3 rounded-2xl bg-secondary p-4">
+                <p className="text-xs leading-relaxed text-muted-foreground">{SOCIAL_NOTICE}</p>
+                <div>
+                  <Label htmlFor="age-group">나이대 (선택)</Label>
+                  <select
+                    id="age-group"
+                    value={ageGroup}
+                    onChange={(e) => setAgeGroup(e.target.value)}
+                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {AGE_GROUPS.map((item) => (
+                      <option key={item.value || "none"} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="gender">성별 (선택)</Label>
+                  <select
+                    id="gender"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value)}
+                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {GENDERS.map((item) => (
+                      <option key={item.value || "none"} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+
+
             <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
 
             <div className="flex items-center justify-between border-t border-border pt-4">
