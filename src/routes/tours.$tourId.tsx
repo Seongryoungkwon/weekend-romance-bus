@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { tourQuery } from "@/lib/tours";
+import { reservedCount, stopTimeLabel, tourQuery, tourStopsQuery } from "@/lib/tours";
 import { formatFullDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
+import { MEETING_NOTICE } from "@/lib/refund-policy";
+import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/tours/$tourId")({
@@ -30,7 +32,9 @@ function TourDetail() {
   const queryClient = useQueryClient();
   const submitReservation = useServerFn(createReservation);
   const { data: tour, isLoading } = useQuery(tourQuery(tourId));
+  const { data: stops } = useQuery(tourStopsQuery(tourId));
 
+  const [policyAgreed, setPolicyAgreed] = useState(false);
   const [headcount, setHeadcount] = useState(1);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -62,6 +66,24 @@ function TourDetail() {
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
   const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
   const gallery = tour.gallery.length > 0 ? tour.gallery : [tour.cover_image];
+  const joined = reservedCount(tour);
+  const progress = Math.min(100, Math.round((joined / Math.max(1, tour.min_departure_count)) * 100));
+  const timeline: { key: string; time: string; place: string; description: string; tags: string[] }[] =
+    (stops ?? []).length > 0
+      ? (stops ?? []).map((stop) => ({
+          key: stop.id,
+          time: stopTimeLabel(stop.start_time, stop.end_time),
+          place: stop.place,
+          description: stop.description,
+          tags: stop.tags ?? [],
+        }))
+      : tour.itinerary.map((stop, i) => ({
+          key: `${stop.time}-${i}`,
+          time: stop.time,
+          place: stop.title,
+          description: "",
+          tags: [],
+        }));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -78,6 +100,10 @@ function TourDetail() {
       toast.error("탑승 위치를 선택해 주세요.");
       return;
     }
+    if (!policyAgreed) {
+      toast.error("취소 · 환불 정책에 동의해 주세요.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -89,6 +115,7 @@ function TourDetail() {
           headcount,
           boardingPoint,
           note: note.trim(),
+          policyAgreed: true,
         },
       });
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
@@ -159,23 +186,75 @@ function TourDetail() {
                 {seatLabel(tour.remaining_seats, tour.status)} / 총 {tour.total_seats}석
               </span>
             </div>
+            <div className="mt-4 rounded-2xl bg-secondary p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-1 text-sm">
+                <span className="font-semibold">
+                  {joined >= tour.min_departure_count
+                    ? `${joined}명 모집됨 · 출발 확정`
+                    : `${joined}/${tour.min_departure_count}명 모집됨`}
+                </span>
+                <span className="text-muted-foreground">최소 {tour.min_departure_count}명 출발</span>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-background">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {joined >= tour.min_departure_count
+                  ? "최소출발인원을 채워 출발이 확정된 투어예요."
+                  : `${tour.min_departure_count - joined}명 더 모이면 출발이 확정돼요. 미달 시 전액 환불해 드려요.`}
+              </p>
+            </div>
           </header>
 
-          <section className="rounded-2xl bg-card p-6 shadow-soft">
-            <h2 className="text-xl font-bold">코스 소개</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{tour.course_description}</p>
+          <section className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
+              <h2 className="flex items-center gap-1.5 text-lg font-bold">
+                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                집합
+              </h2>
+              <p className="mt-2 text-2xl font-bold">{tour.meeting_time || "-"}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tour.meeting_place}</p>
+              <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-xs font-medium text-destructive">
+                {MEETING_NOTICE}
+              </p>
+            </div>
+            <div className="rounded-2xl border-l-4 border-forest bg-card p-6 shadow-soft">
+              <h2 className="flex items-center gap-1.5 text-lg font-bold">
+                <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
+                해산
+              </h2>
+              <p className="mt-2 text-2xl font-bold">{tour.dismissal_time || "-"}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tour.dismissal_place || tour.meeting_place}</p>
+              <p className="mt-3 rounded-xl bg-secondary p-3 text-xs text-muted-foreground">
+                교통 상황에 따라 해산 시간은 30분 내외로 달라질 수 있어요.
+              </p>
+            </div>
           </section>
 
           <section className="rounded-2xl bg-card p-6 shadow-soft">
-            <h2 className="text-xl font-bold">하루 시간표</h2>
-            <ol className="mt-4 space-y-4">
-              {tour.itinerary.map((stop, i) => (
-                <li key={`${stop.time}-${i}`} className="flex gap-4">
-                  <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-semibold text-secondary-foreground">
-                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    {stop.time}
-                  </span>
-                  <span className="pt-1 text-sm">{stop.title}</span>
+            <h2 className="text-xl font-bold">코스 타임라인</h2>
+            <ol className="mt-4 space-y-5 border-l border-border pl-5">
+              {timeline.map((stop, i) => (
+                <li key={stop.key} className="relative">
+                  <span className="absolute -left-[1.6rem] top-1.5 h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      {stop.time || `${i + 1}번째 일정`}
+                    </span>
+                    {stop.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-accent px-2 py-0.5 text-[0.7rem] font-medium text-accent-foreground"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-1 font-medium">{stop.place}</p>
+                  {stop.description && (
+                    <p className="mt-1 text-sm text-muted-foreground">{stop.description}</p>
+                  )}
                 </li>
               ))}
             </ol>
@@ -289,12 +368,14 @@ function TourDetail() {
               />
             </div>
 
+            <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
+
             <div className="flex items-center justify-between border-t border-border pt-4">
               <span className="text-sm text-muted-foreground">총 결제 예정 금액</span>
               <span className="text-xl font-bold">{formatPrice(tour.price * headcount)}</span>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting}>
+            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed}>
               {soldOut ? "예약 마감된 투어예요" : submitting ? "좌석 확보 중..." : "결제하기"}
             </Button>
             <p className="text-center text-xs text-muted-foreground">

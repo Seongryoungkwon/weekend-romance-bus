@@ -40,7 +40,12 @@ export function confirmTossPayment(input: { paymentKey: string; orderId: string;
   return request(`${TOSS_API}/confirm`, input);
 }
 
-/** 결제 취소 · 환불 (POST /v1/payments/{paymentKey}/cancel) */
-export function cancelTossPayment(paymentKey: string, cancelReason: string) {
-  return request(`${TOSS_API}/${encodeURIComponent(paymentKey)}/cancel`, { cancelReason });
+/**
+ * 결제 취소 · 환불 (POST /v1/payments/{paymentKey}/cancel)
+ * cancelAmount를 넘기면 부분 환불로 처리됩니다.
+ */
+export function cancelTossPayment(paymentKey: string, cancelReason: string, cancelAmount?: number) {
+  const body: Record<string, unknown> = { cancelReason };
+  if (typeof cancelAmount === "number" && cancelAmount > 0) body["cancelAmount"] = cancelAmount;
+  return request(`${TOSS_API}/${encodeURIComponent(paymentKey)}/cancel`, body);
 }

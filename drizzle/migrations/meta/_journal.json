@@ -15,6 +15,13 @@
       "when": 1789169549990,
       "tag": "0001_add_toss_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789170959934,
+      "tag": "0002_add_tour_stops_and_refund_policy",
+      "breakpoints": true
     }
   ]
 }

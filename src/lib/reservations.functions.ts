@@ -10,6 +10,7 @@ import {
   type ReservationRow,
   type TourRow,
 } from "@/lib/reservation-detail";
+import { quoteRefund } from "@/lib/refund-policy";
 
 export type { ReservationDetail } from "@/lib/reservation-detail";
 
@@ -31,6 +32,7 @@ const createSchema = z.object({
   headcount: z.number().int().min(1).max(20),
   boardingPoint: z.string().trim().min(1).max(120),
   note: z.string().trim().max(300).optional().default(""),
+  policyAgreed: z.literal(true, { message: "취소 · 환불 정책에 동의해 주세요." }),
 });
 
 const lookupSchema = z.object({
@@ -54,6 +56,12 @@ export const createReservation = createServerFn({ method: "POST" })
 
     if (error) throw new Error(friendly(error.message));
     const row = created as unknown as ReservationRow;
+
+    // 취소 · 환불 정책 동의 시각 기록
+    await supabaseAdmin
+      .from("reservations")
+      .update({ policy_agreed_at: new Date().toISOString() })
+      .eq("reservation_number", row.reservation_number);
 
     const { data: tour } = await supabaseAdmin
       .from("tours")
@@ -99,41 +107,44 @@ export const cancelReservation = createServerFn({ method: "POST" })
 
     const { data: existing } = await supabaseAdmin
       .from("reservations")
-      .select("payment_status, payment_key, status")
+      .select("payment_status, payment_key, status, total_price, tour_id")
       .eq("reservation_number", reservationNumber)
       .eq("phone", data.phone)
       .maybeSingle();
 
     if (!existing) throw new Error(RESERVATION_ERRORS["RESERVATION_NOT_FOUND"] as string);
 
-    const paid = existing.payment_status === "paid" && Boolean(existing.payment_key);
+    const { data: tourRow } = await supabaseAdmin
+      .from("tours")
+      .select(TOUR_COLUMNS)
+      .eq("id", existing.tour_id)
+      .maybeSingle();
 
-    // 결제된 예약이면 먼저 환불하고, 환불이 성공한 뒤에 좌석을 반환합니다.
-    if (paid && existing.status !== "cancelled") {
+    const tour = (tourRow as TourRow | null) ?? null;
+    const paid = existing.payment_status === "paid" && Boolean(existing.payment_key);
+    // 취소 · 환불 정책에 따라 환불 금액을 서버에서 계산합니다.
+    const quote = quoteRefund(existing.total_price, tour?.depart_date ?? null);
+
+    // 결제된 예약이면 먼저 환불(부분환불 포함)하고, 성공한 뒤에 좌석을 반환합니다.
+    if (paid && existing.status !== "cancelled" && quote.amount > 0) {
       const { cancelTossPayment } = await import("@/lib/toss.server");
-      await cancelTossPayment(existing.payment_key as string, "고객 예약 취소");
+      await cancelTossPayment(
+        existing.payment_key as string,
+        `고객 예약 취소 (${quote.label})`,
+        quote.amount < existing.total_price ? quote.amount : undefined,
+      );
     }
 
-    const { data: cancelled, error } = await supabaseAdmin.rpc("cancel_reservation", {
+    const { data: cancelled, error } = await supabaseAdmin.rpc("cancel_reservation_with_refund", {
       p_reservation_number: reservationNumber,
       p_phone: data.phone,
+      p_refund_amount: paid ? quote.amount : 0,
+      p_refund_rate: paid ? quote.rate : 0,
+      p_reason: quote.reason,
     });
 
     if (error) throw new Error(friendly(error.message));
-    let row = cancelled as unknown as ReservationRow;
+    const row = cancelled as unknown as ReservationRow;
 
-    if (paid) {
-      const { data: refunded } = await supabaseAdmin.rpc("mark_reservation_refunded", {
-        p_reservation_number: reservationNumber,
-      });
-      if (refunded) row = refunded as unknown as ReservationRow;
-    }
-
-    const { data: tour } = await supabaseAdmin
-      .from("tours")
-      .select(TOUR_COLUMNS)
-      .eq("id", row.tour_id)
-      .maybeSingle();
-
-    return toDetail(row, (tour as TourRow | null) ?? null);
+    return toDetail(row, tour);
   });
