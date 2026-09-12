@@ -191,6 +191,13 @@ function TourDetail() {
                   마감임박
                 </span>
               )}
+              {tour.is_social && (
+                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                  소셜 · 혼행 전용
+                </span>
+              )}
+
+
 
             </div>
             <h1 className="mt-3 text-3xl font-bold">{tour.title}</h1>
