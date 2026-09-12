@@ -371,6 +371,7 @@ export const listSocialReservations = createServerFn({ method: "POST" })
   });
 
 export type AdminBoardingPoint = { place: string; address: string; departTime: string };
+
 export type AdminTourBoarding = {
   id: string;
   title: string;
