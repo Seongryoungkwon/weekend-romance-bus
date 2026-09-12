@@ -47,7 +47,32 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
+type SpecialDraft = { isSpecial: boolean; listPrice: string; limitCount: string; endsAt: string };
+
+function emptyDraft(): SpecialDraft {
+  return { isSpecial: false, listPrice: "", limitCount: "", endsAt: "" };
+}
+
+/** ISO 시각을 datetime-local 입력값으로 변환 */
+function toLocalInput(iso: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function toDraft(tour: AdminTourSpecial): SpecialDraft {
+  return {
+    isSpecial: tour.isSpecial,
+    listPrice: tour.listPrice > 0 ? String(tour.listPrice) : "",
+    limitCount: tour.limitCount !== null ? String(tour.limitCount) : "",
+    endsAt: toLocalInput(tour.endsAt),
+  };
+}
+
 function AdminPage() {
+
   const listTours = useServerFn(listUnderMinimumTours);
   const cancelTour = useServerFn(cancelTourByAdmin);
   const [code, setCode] = useState("");
