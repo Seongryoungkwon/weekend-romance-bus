@@ -123,6 +123,7 @@ export type Database = {
       }
       reservations: {
         Row: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -130,6 +131,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -147,6 +149,7 @@ export type Database = {
           tour_id: string
         }
         Insert: {
+          age_group?: string
           boarding_point: string
           cancel_reason?: string
           cancelled_at?: string | null
@@ -154,6 +157,7 @@ export type Database = {
           customer_name: string
           discount_amount?: number
           discount_code?: string
+          gender?: string
           headcount: number
           hold_expires_at?: string | null
           id?: string
@@ -171,6 +175,7 @@ export type Database = {
           tour_id: string
         }
         Update: {
+          age_group?: string
           boarding_point?: string
           cancel_reason?: string
           cancelled_at?: string | null
@@ -178,6 +183,7 @@ export type Database = {
           customer_name?: string
           discount_amount?: number
           discount_code?: string
+          gender?: string
           headcount?: number
           hold_expires_at?: string | null
           id?: string
@@ -316,6 +322,7 @@ export type Database = {
           gallery: string[]
           id: string
           included: string[]
+          is_social: boolean
           is_special: boolean
           itinerary: Json
           list_price: number
@@ -346,6 +353,7 @@ export type Database = {
           gallery?: string[]
           id?: string
           included?: string[]
+          is_social?: boolean
           is_special?: boolean
           itinerary?: Json
           list_price?: number
@@ -376,6 +384,7 @@ export type Database = {
           gallery?: string[]
           id?: string
           included?: string[]
+          is_social?: boolean
           is_special?: boolean
           itinerary?: Json
           list_price?: number
@@ -405,6 +414,7 @@ export type Database = {
       apply_reward_code: {
         Args: { p_code: string; p_reservation_number: string }
         Returns: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -412,6 +422,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -438,6 +449,7 @@ export type Database = {
       cancel_reservation: {
         Args: { p_phone: string; p_reservation_number: string }
         Returns: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -445,6 +457,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -477,6 +490,7 @@ export type Database = {
           p_reservation_number: string
         }
         Returns: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -484,6 +498,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -517,6 +532,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -524,6 +540,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -570,6 +587,7 @@ export type Database = {
           p_reservation_number: string
         }
         Returns: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -577,6 +595,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -603,6 +622,7 @@ export type Database = {
       mark_reservation_refunded: {
         Args: { p_reservation_number: string }
         Returns: {
+          age_group: string
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
@@ -610,6 +630,7 @@ export type Database = {
           customer_name: string
           discount_amount: number
           discount_code: string
+          gender: string
           headcount: number
           hold_expires_at: string | null
           id: string
@@ -645,6 +666,7 @@ export type Database = {
         Args: { p_reservation_number: string }
         Returns: undefined
       }
+      social_tour_stats: { Args: { p_tour_id: string }; Returns: Json }
     }
     Enums: {
       reservation_status: "pending" | "confirmed" | "cancelled"

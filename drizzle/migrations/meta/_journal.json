@@ -36,6 +36,13 @@
       "when": 1789173651549,
       "tag": "0004_add_special_price_and_referrals",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789174392722,
+      "tag": "0005_add_social_tour",
+      "breakpoints": true
     }
   ]
 }
