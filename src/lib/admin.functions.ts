@@ -505,7 +505,9 @@ export const listTomorrowTours = createServerFn({ method: "POST" })
 
     const { data: rows, error: resError } = await supabaseAdmin
       .from("reservations")
-      .select("tour_id, reservation_number, customer_name, phone, headcount, boarding_point, payment_status, status")
+      .select(
+        "tour_id, reservation_number, customer_name, phone, traveler_name, traveler_phone, headcount, boarding_point, payment_status, status",
+      )
       .in("tour_id", ids)
       .neq("status", "cancelled")
       .order("created_at", { ascending: true });
