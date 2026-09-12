@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPrice } from "@/lib/format";
 import { OpenChatCard } from "@/components/open-chat-card";
 import { InviteCard } from "@/components/invite-card";
+import { PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 
 import type { ReservationDetail } from "@/lib/reservations.functions";
 
