@@ -112,11 +112,7 @@ function Home() {
         {isLoading ? (
           <p className="py-16 text-center text-sm text-muted-foreground">투어를 불러오는 중이에요...</p>
         ) : (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {highlights.map((tour) => (
-              <TourCard key={tour.id} tour={tour} />
-            ))}
-          </div>
+          <WeekendCarousel tours={highlights} />
         )}
       </section>
     </div>

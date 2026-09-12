@@ -119,6 +119,11 @@ function TourDetail() {
         },
       });
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
+      saveRecentReservation({
+        reservationNumber: reservation.reservationNumber,
+        tourTitle: tour.title,
+        departDate: tour.depart_date,
+      });
       await queryClient.invalidateQueries({ queryKey: ["tour", tour.id] });
       await queryClient.invalidateQueries({ queryKey: ["tours"] });
       navigate({ to: "/payment/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
