@@ -262,6 +262,11 @@ function TourDetail() {
             </div>
           </header>
 
+          {(soldOut || isAlmostFull(tour.remaining_seats, tour.status)) && (
+            <WaitlistCard tourId={tour.id} soldOut={soldOut} />
+          )}
+
+
           {tour.is_social && (
             <>
               <SocialCompositionCard tourId={tour.id} />
