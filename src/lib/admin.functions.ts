@@ -541,3 +541,47 @@ export const listTomorrowTours = createServerFn({ method: "POST" })
         })),
     }));
   });
+
+export type AdminWaitlistEntry = { name: string; phone: string; createdAt: string };
+export type AdminWaitlistTour = {
+  id: string;
+  title: string;
+  departDate: string;
+  remainingSeats: number;
+  status: string;
+  entries: AdminWaitlistEntry[];
+};
+
+/** 빈자리 알림 대기자 목록 — 투어별 (수동 연락용) */
+export const listWaitlistForAdmin = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminWaitlistTour[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: rows, error } = await supabaseAdmin
+      .from("waitlist_notifications")
+      .select("tour_id, name, phone, created_at")
+      .order("created_at", { ascending: true });
+    if (error) throw new Error(error.message);
+    const ids = [...new Set((rows ?? []).map((r) => r.tour_id))];
+    if (ids.length === 0) return [];
+
+    const { data: tours, error: tourError } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, depart_date, remaining_seats, status")
+      .in("id", ids)
+      .order("depart_date", { ascending: true });
+    if (tourError) throw new Error(tourError.message);
+
+    return (tours ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      departDate: t.depart_date,
+      remainingSeats: t.remaining_seats,
+      status: t.status,
+      entries: (rows ?? [])
+        .filter((r) => r.tour_id === t.id)
+        .map((r) => ({ name: r.name ?? "", phone: r.phone, createdAt: r.created_at })),
+    }));
+  });
