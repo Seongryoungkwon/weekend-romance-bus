@@ -37,6 +37,9 @@ const createSchema = z.object({
   // 소셜/혼행 전용 회차에서만 받는 익명 집계용 항목 (선택 입력)
   ageGroup: z.enum(["", "10s", "20s", "30s", "40s", "50s", "60s+"]).optional().default(""),
   gender: z.enum(["", "male", "female", "na"]).optional().default(""),
+  // 예약자와 실제 탑승 대표자가 다른 경우에만 입력됩니다 (안내 문자 발송용, 본인확인에는 사용하지 않음).
+  travelerName: z.string().trim().max(30).optional().default(""),
+  travelerPhone: z.union([phoneSchema, z.literal("")]).optional().default(""),
 });
 
 
