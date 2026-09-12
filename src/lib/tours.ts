@@ -36,7 +36,12 @@ export type Tour = {
   total_seats: number;
   remaining_seats: number;
   status: string;
+  is_special: boolean;
+  list_price: number;
+  special_limit_count: number | null;
+  special_ends_at: string | null;
 };
+
 
 const COLUMNS = "*";
 
