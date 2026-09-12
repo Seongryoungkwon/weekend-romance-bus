@@ -236,6 +236,25 @@ function TourDetail() {
             </div>
           </header>
 
+          {tour.is_social && (
+            <>
+              <SocialCompositionCard tourId={tour.id} />
+              <div className="rounded-2xl bg-accent p-6 text-accent-foreground shadow-soft">
+                <p className="text-lg font-bold">출발 전 오픈채팅방에서 서로 인사해보세요</p>
+                <p className="mt-1 text-sm">
+                  혼자 오시는 분이 많은 회차예요. 미리 인사만 나눠도 당일이 훨씬 편해져요.
+                </p>
+                {tour.open_chat_url && (
+                  <div className="mt-4">
+                    <OpenChatCard url={tour.open_chat_url} tourTitle={tour.title} />
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+
+
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
               <h2 className="flex items-center gap-1.5 text-lg font-bold">
