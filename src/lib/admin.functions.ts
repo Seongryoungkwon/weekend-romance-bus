@@ -467,6 +467,9 @@ export type TomorrowReservation = {
   reservationNumber: string;
   customerName: string;
   phone: string;
+  travelerName: string;
+  travelerPhone: string;
+  notifyPhone: string;
   headcount: number;
   boardingPoint: string;
   paymentStatus: string;
