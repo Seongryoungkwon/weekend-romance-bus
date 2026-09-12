@@ -48,6 +48,9 @@ function TourDetail() {
   const [phone, setPhone] = useState("");
   const [boardingPoint, setBoardingPoint] = useState("");
   const [note, setNote] = useState("");
+  const [ageGroup, setAgeGroup] = useState("");
+  const [gender, setGender] = useState("");
+
   const [submitting, setSubmitting] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
 
