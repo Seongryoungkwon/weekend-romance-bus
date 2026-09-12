@@ -12,7 +12,9 @@ import {
 
 export type RewardCode = {
   code: string;
+  kind: string;
   discountPercent: number;
+  discountWon: number;
   issuedAt: string;
   expiresAt: string;
   usedAt: string | null;
@@ -23,6 +25,14 @@ export type RewardCode = {
   phone: string;
   expired: boolean;
 };
+
+/** "5,000원 할인" 또는 "10% 할인" */
+export function rewardDiscountLabel(reward: Pick<RewardCode, "discountPercent" | "discountWon">) {
+  return reward.discountWon > 0
+    ? `${reward.discountWon.toLocaleString("ko-KR")}원 할인`
+    : `${reward.discountPercent}% 할인`;
+}
+
 
 const phoneSchema = z
   .string()
@@ -38,7 +48,9 @@ const applySchema = z.object({
 
 type RewardRow = {
   code: string;
+  kind?: string | null;
   discount_percent: number;
+  discount_won?: number | null;
   issued_at: string;
   expires_at: string;
   used_at: string | null;
@@ -50,12 +62,14 @@ type RewardRow = {
 };
 
 const REWARD_SELECT =
-  "code, discount_percent, issued_at, expires_at, used_at, used_reservation_number, source_reservation_number, customer_name, phone, tours ( title )";
+  "code, kind, discount_percent, discount_won, issued_at, expires_at, used_at, used_reservation_number, source_reservation_number, customer_name, phone, tours ( title )";
 
 export function toRewardCode(row: RewardRow): RewardCode {
   return {
     code: row.code,
+    kind: row.kind ?? "again",
     discountPercent: row.discount_percent,
+    discountWon: row.discount_won ?? 0,
     issuedAt: row.issued_at,
     expiresAt: row.expires_at,
     usedAt: row.used_at,
@@ -67,6 +81,7 @@ export function toRewardCode(row: RewardRow): RewardCode {
     expired: new Date(row.expires_at).getTime() < Date.now(),
   };
 }
+
 
 /** 종료된 투어 참여자에게 아직 발급되지 않은 리워드 코드를 발급합니다. */
 export async function issueRewardCodes() {
@@ -83,6 +98,9 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<RewardCode[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await issueRewardCodes();
+    const { issueInviteRewards } = await import("@/lib/referrals.functions");
+    await issueInviteRewards();
+
 
     const { data: rows, error } = await supabaseAdmin
       .from("reward_codes")
