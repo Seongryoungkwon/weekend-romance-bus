@@ -266,6 +266,44 @@ export type Database = {
           },
         ]
       }
+      tour_boarding_points: {
+        Row: {
+          address: string
+          created_at: string
+          depart_time: string
+          id: string
+          place: string
+          sort_order: number
+          tour_id: string
+        }
+        Insert: {
+          address?: string
+          created_at?: string
+          depart_time?: string
+          id?: string
+          place: string
+          sort_order?: number
+          tour_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          depart_time?: string
+          id?: string
+          place?: string
+          sort_order?: number
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_boarding_points_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tour_stops: {
         Row: {
           created_at: string
