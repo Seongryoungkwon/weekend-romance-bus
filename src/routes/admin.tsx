@@ -129,9 +129,11 @@ function AdminPage() {
   const listBoardingTours = useServerFn(listToursForBoarding);
   const savePoints = useServerFn(saveBoardingPoints);
   const listTomorrow = useServerFn(listTomorrowTours);
+  const listWaitlist = useServerFn(listWaitlistForAdmin);
   const [boardingTours, setBoardingTours] = useState<AdminTourBoarding[] | null>(null);
   const [boardingDraft, setBoardingDraft] = useState<Record<string, AdminBoardingPoint[]>>({});
   const [tomorrow, setTomorrow] = useState<TomorrowTour[] | null>(null);
+  const [waitlist, setWaitlist] = useState<AdminWaitlistTour[] | null>(null);
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
