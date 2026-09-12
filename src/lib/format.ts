@@ -50,3 +50,9 @@ export function seatLabel(remaining: number, status: string) {
 export function isAlmostFull(remaining: number, status: string) {
   return status === "open" && remaining > 0 && remaining <= 5;
 }
+
+export function isLikelyDeparture(joined: number, minCount: number, status: string) {
+  if (status !== "open" || minCount <= 0) return false;
+  if (joined >= minCount) return false;
+  return joined / minCount >= 0.8;
+}
