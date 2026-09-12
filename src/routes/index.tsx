@@ -93,21 +93,8 @@ function Home() {
 
       <section className="mx-auto w-full max-w-6xl px-4 py-12">
         <h2 className="text-2xl font-bold">테마별로 골라보기</h2>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {THEME_BANNERS.map(({ theme, label, desc, icon: Icon }) => (
-            <Link
-              key={theme}
-              to="/tours"
-              search={{ q: "", date: "", theme, price: "all" }}
-              className="rounded-2xl bg-card p-5 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
-            >
-              <span className="warm-gradient inline-flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <p className="mt-3 font-semibold">{label}</p>
-              <p className="text-xs text-muted-foreground">{desc}</p>
-            </Link>
-          ))}
+        <div className="mt-5">
+          <ThemeChips />
         </div>
       </section>
 
