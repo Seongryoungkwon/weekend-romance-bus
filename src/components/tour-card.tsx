@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import type { Tour } from "@/lib/tours";
-import { formatDate, formatPrice, isAlmostFull, seatLabel } from "@/lib/format";
+import { formatDate, isAlmostFull, seatLabel } from "@/lib/format";
+import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 
 export function TourCard({ tour }: { tour: Tour }) {
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
+
 
   return (
     <Link
@@ -37,6 +39,9 @@ export function TourCard({ tour }: { tour: Tour }) {
         )}
       </div>
       <div className="space-y-3 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <SpecialBadges tour={tour} compact />
+        </div>
         <h3 className="text-lg font-semibold leading-snug">{tour.title}</h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">{tour.summary}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -53,10 +58,11 @@ export function TourCard({ tour }: { tour: Tour }) {
             {seatLabel(tour.remaining_seats, tour.status)}
           </span>
         </div>
-        <p className="pt-1 text-lg font-bold text-primary">
-          {formatPrice(tour.price)}
-          <span className="ml-1 text-xs font-normal text-muted-foreground">/ 1인</span>
+        <p className="flex flex-wrap items-baseline gap-x-2 pt-1">
+          <SpecialPriceLine tour={tour} />
+          <span className="text-xs font-normal text-muted-foreground">/ 1인</span>
         </p>
+
       </div>
     </Link>
   );

@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { REWARD_CONFIG } from "@/lib/reward-config";
-import { listMyRewardCodes, type RewardCode } from "@/lib/rewards.functions";
+import { listMyRewardCodes, rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
+import { InviteCard } from "@/components/invite-card";
+
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { formatFullDate } from "@/lib/format";
 import {
@@ -170,11 +172,15 @@ function MyPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-display text-lg font-bold tracking-wider">{reward.code}</span>
                     <span className="rounded-full bg-background px-3 py-1 text-xs">
-                      {reward.usedAt ? "사용 완료" : reward.expired ? "기간 만료" : `${reward.discountPercent}% 할인`}
+                      {reward.usedAt ? "사용 완료" : reward.expired ? "기간 만료" : rewardDiscountLabel(reward)}
                     </span>
                   </div>
                   <p className="mt-1 text-xs">
-                    {reward.sourceTourTitle && `${reward.sourceTourTitle} 참여 · `}
+                    {reward.kind === "invite"
+                      ? "친구 초대 혜택 · "
+                      : reward.sourceTourTitle
+                        ? `${reward.sourceTourTitle} 참여 · `
+                        : ""}
                     {formatFullDate(reward.expiresAt.slice(0, 10))}까지
                   </p>
                 </li>
@@ -183,6 +189,13 @@ function MyPage() {
           </ul>
         )}
       </section>
+
+      {rewards && /^[0-9-]{9,20}$/.test(phone.trim()) && (
+        <div className="mt-6">
+          <InviteCard phone={phone.trim()} />
+        </div>
+      )}
+
 
       <section className="mt-6 space-y-4">
         <RefundPolicyCard />

@@ -29,6 +29,13 @@
       "when": 1789172959324,
       "tag": "0003_add_open_chat_and_reward_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789173651549,
+      "tag": "0004_add_special_price_and_referrals",
+      "breakpoints": true
     }
   ]
 }

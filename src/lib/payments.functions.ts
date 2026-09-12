@@ -120,6 +120,11 @@ export const confirmPayment = createServerFn({ method: "POST" })
 
       // 리워드 할인 코드를 사용한 예약이면 코드를 사용 처리합니다.
       await supabaseAdmin.rpc("redeem_reward_code", { p_reservation_number: reservationNumber });
+
+      // 친구 초대로 들어온 예약이면 추천인 · 신규 예약자 양쪽에 할인 코드를 발급합니다.
+      const { issueInviteRewards } = await import("@/lib/referrals.functions");
+      await issueInviteRewards();
+
     }
 
     const { data: row } = await supabaseAdmin

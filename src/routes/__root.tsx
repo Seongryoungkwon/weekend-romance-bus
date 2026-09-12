@@ -14,6 +14,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader, SiteFooter } from "@/components/site-header";
 import { BottomTabBar } from "@/components/bottom-tab-bar";
 import { Toaster } from "@/components/ui/sonner";
+import { captureReferralFromUrl } from "@/lib/referral-link";
+
 
 function NotFoundComponent() {
   return (
@@ -132,6 +134,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // 친구 초대 링크(?ref=...)로 들어온 경우 초대 코드를 기억해 둡니다.
+  useEffect(() => {
+    captureReferralFromUrl();
+  }, []);
+
+
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -64,6 +64,63 @@ export type Database = {
           },
         ]
       }
+      referral_links: {
+        Row: {
+          code: string
+          created_at: string
+          customer_name: string
+          id: string
+          phone: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          phone: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          phone?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          id: string
+          invitee_name: string
+          invitee_phone: string
+          invitee_reservation_number: string
+          referrer_code: string
+          referrer_phone: string
+          rewarded_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          invitee_name?: string
+          invitee_phone: string
+          invitee_reservation_number: string
+          referrer_code: string
+          referrer_phone: string
+          rewarded_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invitee_name?: string
+          invitee_phone?: string
+          invitee_reservation_number?: string
+          referrer_code?: string
+          referrer_phone?: string
+          rewarded_at?: string | null
+        }
+        Relationships: []
+      }
       reservations: {
         Row: {
           boarding_point: string
@@ -152,9 +209,11 @@ export type Database = {
           code: string
           customer_name: string
           discount_percent: number
+          discount_won: number
           expires_at: string
           id: string
           issued_at: string
+          kind: string
           phone: string
           source_reservation_number: string
           source_tour_id: string
@@ -165,9 +224,11 @@ export type Database = {
           code: string
           customer_name?: string
           discount_percent?: number
+          discount_won?: number
           expires_at: string
           id?: string
           issued_at?: string
+          kind?: string
           phone: string
           source_reservation_number: string
           source_tour_id: string
@@ -178,9 +239,11 @@ export type Database = {
           code?: string
           customer_name?: string
           discount_percent?: number
+          discount_won?: number
           expires_at?: string
           id?: string
           issued_at?: string
+          kind?: string
           phone?: string
           source_reservation_number?: string
           source_tour_id?: string
@@ -253,7 +316,9 @@ export type Database = {
           gallery: string[]
           id: string
           included: string[]
+          is_special: boolean
           itinerary: Json
+          list_price: number
           meeting_place: string
           meeting_points: string[]
           meeting_time: string
@@ -262,6 +327,8 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          special_ends_at: string | null
+          special_limit_count: number | null
           status: Database["public"]["Enums"]["tour_status"]
           summary: string
           theme: string
@@ -279,7 +346,9 @@ export type Database = {
           gallery?: string[]
           id?: string
           included?: string[]
+          is_special?: boolean
           itinerary?: Json
+          list_price?: number
           meeting_place: string
           meeting_points?: string[]
           meeting_time?: string
@@ -288,6 +357,8 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          special_ends_at?: string | null
+          special_limit_count?: number | null
           status?: Database["public"]["Enums"]["tour_status"]
           summary?: string
           theme: string
@@ -305,7 +376,9 @@ export type Database = {
           gallery?: string[]
           id?: string
           included?: string[]
+          is_special?: boolean
           itinerary?: Json
+          list_price?: number
           meeting_place?: string
           meeting_points?: string[]
           meeting_time?: string
@@ -314,6 +387,8 @@ export type Database = {
           price?: number
           region?: string
           remaining_seats?: number
+          special_ends_at?: string | null
+          special_limit_count?: number | null
           status?: Database["public"]["Enums"]["tour_status"]
           summary?: string
           theme?: string
@@ -473,6 +548,14 @@ export type Database = {
         }
       }
       expire_unpaid_reservations: { Args: never; Returns: number }
+      get_or_create_referral_code: {
+        Args: { p_name: string; p_phone: string }
+        Returns: string
+      }
+      issue_invite_rewards: {
+        Args: { p_amount: number; p_valid_days: number }
+        Returns: number
+      }
       issue_reward_codes: {
         Args: { p_percent: number; p_valid_days: number }
         Returns: number
@@ -549,6 +632,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      record_referral: {
+        Args: { p_code: string; p_reservation_number: string }
+        Returns: undefined
       }
       redeem_reward_code: {
         Args: { p_reservation_number: string }

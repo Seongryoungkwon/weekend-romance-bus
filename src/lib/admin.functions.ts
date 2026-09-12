@@ -176,3 +176,110 @@ export const listRewardCodesForAdmin = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return (rows ?? []).map((row) => toRewardCode(row as never));
   });
+
+export type AdminTourSpecial = {
+  id: string;
+  title: string;
+  departDate: string;
+  price: number;
+  isSpecial: boolean;
+  listPrice: number;
+  limitCount: number | null;
+  endsAt: string | null;
+};
+
+/** 오픈특가 설정용 투어 목록 */
+export const listToursForSpecial = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminTourSpecial[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: tours, error } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, depart_date, price, is_special, list_price, special_limit_count, special_ends_at")
+      .order("depart_date", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (tours ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      departDate: t.depart_date,
+      price: t.price,
+      isSpecial: Boolean(t.is_special),
+      listPrice: t.list_price ?? 0,
+      limitCount: t.special_limit_count ?? null,
+      endsAt: t.special_ends_at ?? null,
+    }));
+  });
+
+/** 투어별 오픈특가 켜기 · 끄기와 숫자 설정 */
+export const updateTourSpecial = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    codeSchema
+      .extend({
+        tourId: z.string().uuid(),
+        isSpecial: z.boolean(),
+        listPrice: z.number().int().min(0).max(100000000),
+        limitCount: z.number().int().min(1).max(1000).nullable(),
+        endsAt: z.string().trim().max(40),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let endsAt: string | null = null;
+    if (data.endsAt) {
+      const parsed = new Date(data.endsAt);
+      if (Number.isNaN(parsed.getTime())) throw new Error("특가 마감일시 형식을 확인해 주세요.");
+      endsAt = parsed.toISOString();
+    }
+
+    const { error } = await supabaseAdmin
+      .from("tours")
+      .update({
+        is_special: data.isSpecial,
+        list_price: data.listPrice,
+        special_limit_count: data.limitCount,
+        special_ends_at: endsAt,
+      })
+      .eq("id", data.tourId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export type AdminReferral = {
+  referrerPhone: string;
+  referrerCode: string;
+  inviteeName: string;
+  inviteePhone: string;
+  inviteeReservationNumber: string;
+  createdAt: string;
+  rewardedAt: string | null;
+};
+
+/** 친구 초대 현황 */
+export const listReferralsForAdmin = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminReferral[]> => {
+    assertCode(data.code);
+    const { issueInviteRewards } = await import("@/lib/referrals.functions");
+    await issueInviteRewards();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("referrals")
+      .select(
+        "referrer_phone, referrer_code, invitee_name, invitee_phone, invitee_reservation_number, created_at, rewarded_at",
+      )
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return (rows ?? []).map((r) => ({
+      referrerPhone: r.referrer_phone,
+      referrerCode: r.referrer_code,
+      inviteeName: r.invitee_name ?? "",
+      inviteePhone: r.invitee_phone,
+      inviteeReservationNumber: r.invitee_reservation_number,
+      createdAt: r.created_at,
+      rewardedAt: r.rewarded_at ?? null,
+    }));
+  });
