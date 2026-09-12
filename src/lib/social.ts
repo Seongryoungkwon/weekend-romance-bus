@@ -46,9 +46,8 @@ export const socialStatsQuery = (tourId: string) =>
   queryOptions({
     queryKey: ["social-stats", tourId],
     queryFn: async (): Promise<SocialStats> => {
-      const { data, error } = await supabase.rpc("social_tour_stats", { p_tour_id: tourId });
-      if (error) throw new Error(error.message);
-      return (data ?? { social: false, ready: false, people: 0 }) as unknown as SocialStats;
+      const data = await getSocialTourStats({ data: { tourId } });
+      return data as unknown as SocialStats;
     },
   });
 
