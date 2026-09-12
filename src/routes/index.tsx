@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarDays, Camera, Leaf, MapPin, Search, UtensilsCrossed } from "lucide-react";
+import { CalendarDays, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TourCard } from "@/components/tour-card";
+import { ThemeChips } from "@/components/theme-chips";
+import { WeekendCarousel } from "@/components/weekend-carousel";
 import { toursQuery } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
