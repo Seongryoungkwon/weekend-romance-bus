@@ -35,6 +35,8 @@ export const Route = createFileRoute("/tours/$tourId")({
       { name: "description", content: "코스 시간표, 포함 사항, 잔여 좌석을 확인하고 바로 예약하세요." },
       { property: "og:title", content: "투어 상세 — 낭만버스" },
       { property: "og:description", content: "코스 시간표와 잔여 좌석을 확인하고 바로 예약하는 주말 당일버스투어." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: TourDetail,
