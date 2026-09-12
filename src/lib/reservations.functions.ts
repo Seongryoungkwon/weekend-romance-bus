@@ -34,7 +34,10 @@ const createSchema = z.object({
   note: z.string().trim().max(300).optional().default(""),
   policyAgreed: z.literal(true, { message: "취소 · 환불 정책에 동의해 주세요." }),
   referralCode: z.string().trim().max(40).optional().default(""),
-});
+  // 소셜/혼행 전용 회차에서만 받는 익명 집계용 항목 (선택 입력)
+  ageGroup: z.enum(["", "10s", "20s", "30s", "40s", "50s", "60s+"]).optional().default(""),
+  gender: z.enum(["", "male", "female", "na"]).optional().default(""),
+
 
 
 const lookupSchema = z.object({
