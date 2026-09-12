@@ -212,7 +212,13 @@ function AdminPage() {
   }
 
   async function copyPhones(tour: TomorrowTour) {
-    const text = tour.reservations.map((r) => `${r.customerName} ${r.phone}`).join("\n");
+    const text = tour.reservations
+      .map((r) =>
+        r.travelerPhone
+          ? `${r.customerName} ${r.phone} / 탑승자 ${r.travelerName || "이름없음"} ${r.travelerPhone}`
+          : `${r.customerName} ${r.phone}`,
+      )
+      .join("\n");
     try {
       await navigator.clipboard.writeText(text);
       toast.success(`연락처 ${tour.reservations.length}건을 복사했어요.`);
