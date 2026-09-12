@@ -78,6 +78,10 @@ function CompletePage() {
           </p>
         )}
 
+        <p className="mt-6 rounded-2xl bg-secondary p-4 text-left text-sm text-muted-foreground">
+          {PRE_DEPARTURE_NOTICE}
+        </p>
+
         {reservation?.tour?.openChatUrl && (
           <div className="mt-6">
             <OpenChatCard url={reservation.tour.openChatUrl} tourTitle={reservation.tour.title} />
