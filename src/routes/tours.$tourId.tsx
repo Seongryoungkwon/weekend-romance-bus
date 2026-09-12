@@ -145,6 +145,8 @@ function TourDetail() {
           referralCode: getStoredReferral(),
           ageGroup: (tour.is_social ? ageGroup : "") as "" | "10s" | "20s" | "30s" | "40s" | "50s" | "60s+",
           gender: (tour.is_social ? gender : "") as "" | "male" | "female" | "na",
+          travelerName: travelerDiffers ? travelerName.trim() : "",
+          travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
 
 
         },
