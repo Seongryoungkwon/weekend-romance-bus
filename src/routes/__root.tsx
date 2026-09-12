@@ -152,7 +152,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
         {/* 하단 탭바에 가려지지 않도록 모바일에서 여백을 둡니다. */}
-        <div className="h-20 md:hidden" aria-hidden="true" />
+        <div className="h-28 md:hidden" aria-hidden="true" />
       </div>
       <BottomTabBar />
       <Toaster position="top-center" richColors />

@@ -21,6 +21,7 @@ import { formatFullDate, formatPrice } from "@/lib/format";
 import { quoteRefund } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { OpenChatCard } from "@/components/open-chat-card";
+import { CollapsingTitle } from "@/components/collapsing-title";
 import { cancelReservation, lookupReservation, type ReservationDetail } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/lookup")({
@@ -91,7 +92,7 @@ function LookupPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold">내 예약 조회</h1>
+      <CollapsingTitle>내 예약 조회</CollapsingTitle>
       <p className="mt-2 text-sm text-muted-foreground">
         예약번호와 예약 시 입력한 연락처를 넣으면 내역을 확인하고 취소할 수 있어요.
       </p>
