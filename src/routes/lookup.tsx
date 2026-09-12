@@ -18,6 +18,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatFullDate, formatPrice } from "@/lib/format";
+import { quoteRefund } from "@/lib/refund-policy";
+import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { cancelReservation, lookupReservation, type ReservationDetail } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/lookup")({
@@ -48,6 +50,7 @@ function LookupPage() {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ReservationDetail | null>(null);
+  const refundQuote = quoteRefund(result?.totalPrice ?? 0, result?.tour?.departDate ?? null);
 
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
@@ -163,27 +166,47 @@ function LookupPage() {
             </div>
 
             {result.status === "cancelled" ? (
-              <p className="text-center text-sm text-muted-foreground">이미 취소된 예약이에요.</p>
+              <div className="space-y-2 text-center text-sm text-muted-foreground">
+                <p>이미 취소된 예약이에요.</p>
+                {result.refundAmount > 0 && (
+                  <p className="font-medium text-foreground">
+                    환불 {formatPrice(result.refundAmount)} ({result.refundRate}%) 처리됨
+                  </p>
+                )}
+                {result.cancelReason && <p className="text-xs">사유: {result.cancelReason}</p>}
+              </div>
             ) : (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="outline" className="w-full">
-                    예약 취소하기
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>예약을 취소할까요?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      취소하면 좌석이 다시 열리고, 되돌릴 수 없어요.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>돌아가기</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleCancel}>예약 취소</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              <>
+                <RefundPolicyCard />
+                {result.paymentStatus === "paid" && (
+                  <p className="rounded-xl bg-secondary p-3 text-sm">
+                    지금 취소하면{" "}
+                    <span className="font-bold">{formatPrice(refundQuote.amount)}</span> 환불돼요 (
+                    {refundQuote.label}).
+                  </p>
+                )}
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="w-full">
+                      예약 취소하기
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>예약을 취소할까요?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        취소하면 좌석이 다시 열리고, 되돌릴 수 없어요.
+                        {result.paymentStatus === "paid" &&
+                          ` 취소 · 환불 정책에 따라 ${formatPrice(refundQuote.amount)}(${refundQuote.label})이 환불됩니다.`}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>돌아가기</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleCancel}>예약 취소</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
             )}
           </div>
         </div>

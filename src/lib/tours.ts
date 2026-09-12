@@ -3,6 +3,16 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type ItineraryStop = { time: string; title: string };
 
+export type TourStop = {
+  id: string;
+  sort_order: number;
+  place: string;
+  start_time: string;
+  end_time: string;
+  description: string;
+  tags: string[];
+};
+
 export type Tour = {
   id: string;
   title: string;
@@ -11,6 +21,10 @@ export type Tour = {
   summary: string;
   depart_date: string;
   meeting_place: string;
+  meeting_time: string;
+  dismissal_place: string;
+  dismissal_time: string;
+  min_departure_count: number;
   meeting_points: string[];
   course_description: string;
   itinerary: ItineraryStop[];
@@ -52,6 +66,38 @@ export const tourQuery = (id: string) =>
       return data ? normalize(data as Record<string, unknown>) : null;
     },
   });
+
+export const tourStopsQuery = (tourId: string) =>
+  queryOptions({
+    queryKey: ["tour-stops", tourId],
+    queryFn: async (): Promise<TourStop[]> => {
+      const { data, error } = await supabase
+        .from("tour_stops")
+        .select("id, sort_order, place, start_time, end_time, description, tags")
+        .eq("tour_id", tourId)
+        .order("sort_order", { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as TourStop[];
+    },
+  });
+
+/** 예약된 인원 수 (총좌석 - 잔여좌석) */
+export function reservedCount(tour: Pick<Tour, "total_seats" | "remaining_seats">) {
+  return Math.max(0, tour.total_seats - tour.remaining_seats);
+}
+
+/** "11:00~11:50 (50분)" 형태의 라벨 */
+export function stopTimeLabel(start: string, end: string) {
+  if (!start) return "";
+  if (!end) return start;
+  const minutes = toMinutes(end) - toMinutes(start);
+  return minutes > 0 ? `${start}~${end} (${minutes}분)` : `${start}~${end}`;
+}
+
+function toMinutes(value: string) {
+  const [h = 0, m = 0] = value.split(":").map(Number);
+  return h * 60 + m;
+}
 
 export const THEMES = ["근교나들이", "사진스팟", "미식투어", "힐링"] as const;
 

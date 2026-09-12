@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { getPaymentIntent } from "@/lib/payments.functions";
 import {
   AGREEMENT_VARIANT,
@@ -64,6 +65,7 @@ function PaymentPage() {
   const widgetsRef = useRef<Widgets | null>(null);
   const [ready, setReady] = useState(false);
   const [requesting, setRequesting] = useState(false);
+  const [policyAgreed, setPolicyAgreed] = useState(false);
   const secondsLeft = useCountdown(intent?.holdExpiresAt ?? null);
 
   const payable = intent?.status === "pending" && intent.paymentStatus !== "paid";
@@ -155,7 +157,13 @@ function PaymentPage() {
         <div className="mt-6 space-y-4">
           <div id="toss-payment-methods" className="rounded-2xl bg-card p-2 shadow-soft" />
           <div id="toss-agreement" className="rounded-2xl bg-card p-2 shadow-soft" />
-          <Button size="lg" className="w-full" disabled={!ready || requesting} onClick={handlePay}>
+          <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} id="payment-policy-agree" />
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={!ready || requesting || !policyAgreed}
+            onClick={handlePay}
+          >
             {requesting ? "결제창을 여는 중..." : `${formatPrice(intent.amount)} 결제하기`}
           </Button>
           <p className="text-center text-xs text-muted-foreground">

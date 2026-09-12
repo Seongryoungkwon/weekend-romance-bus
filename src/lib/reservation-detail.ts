@@ -10,6 +10,9 @@ export type ReservationDetail = {
   paymentStatus: string;
   createdAt: string;
   holdExpiresAt: string | null;
+  refundAmount: number;
+  refundRate: number;
+  cancelReason: string;
   tour: {
     id: string;
     title: string;
@@ -17,6 +20,9 @@ export type ReservationDetail = {
     region: string;
     departDate: string;
     meetingPlace: string;
+    meetingTime: string;
+    dismissalPlace: string;
+    dismissalTime: string;
     coverImage: string;
     price: number;
   } | null;
@@ -35,6 +41,9 @@ export type ReservationRow = {
   created_at: string;
   hold_expires_at?: string | null;
   payment_key?: string | null;
+  refund_amount?: number | null;
+  refund_rate?: number | null;
+  cancel_reason?: string | null;
   tour_id: string;
 };
 
@@ -45,14 +54,18 @@ export type TourRow = {
   region: string;
   depart_date: string;
   meeting_place: string;
+  meeting_time?: string | null;
+  dismissal_place?: string | null;
+  dismissal_time?: string | null;
   cover_image: string;
   price: number;
 };
 
 export const RESERVATION_COLUMNS =
-  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, tour_id";
+  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, tour_id";
 
-export const TOUR_COLUMNS = "id, title, theme, region, depart_date, meeting_place, cover_image, price";
+export const TOUR_COLUMNS =
+  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price";
 
 export function toDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
   return {
@@ -67,6 +80,9 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
     paymentStatus: row.payment_status,
     createdAt: row.created_at,
     holdExpiresAt: row.hold_expires_at ?? null,
+    refundAmount: row.refund_amount ?? 0,
+    refundRate: row.refund_rate ?? 0,
+    cancelReason: row.cancel_reason ?? "",
     tour: tour
       ? {
           id: tour.id,
@@ -75,6 +91,9 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
           region: tour.region,
           departDate: tour.depart_date,
           meetingPlace: tour.meeting_place,
+          meetingTime: tour.meeting_time ?? "",
+          dismissalPlace: tour.dismissal_place ?? "",
+          dismissalTime: tour.dismissal_time ?? "",
           coverImage: tour.cover_image,
           price: tour.price,
         }
