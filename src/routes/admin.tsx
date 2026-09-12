@@ -448,7 +448,79 @@ function AdminPage() {
           )}
         </section>
       )}
+
+      {socialTours && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
+            소셜 · 혼행 전용 회차 설정
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            켜면 예약 폼에서 나이대 · 성별을 익명 집계용으로 추가 질문하고, 상세페이지에는 집계 문구만 표시돼요.
+          </p>
+          <ul className="space-y-2">
+            {socialTours.map((tour) => (
+              <li
+                key={tour.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card p-5 shadow-soft"
+              >
+                <div>
+                  <p className="font-bold">{tour.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatFullDate(tour.departDate)} · {tour.status}
+                  </p>
+                </div>
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[hsl(var(--primary))]"
+                    checked={tour.isSocial}
+                    onChange={(e) => handleToggleSocial(tour.id, e.target.checked)}
+                  />
+                  소셜투어
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {socialRows && (
+        <section className="mt-10 space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Users className="h-5 w-5 text-primary" aria-hidden="true" />
+            소셜투어 예약자 구성 (운영용)
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            이 정보는 관리자 화면에서만 보이며, 공개 페이지에는 개인별로 노출되지 않아요.
+          </p>
+          {socialRows.length === 0 ? (
+            <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
+              소셜투어 예약이 아직 없어요.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {socialRows.map((row) => (
+                <li key={row.reservationNumber} className="rounded-2xl bg-card p-5 shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">
+                      {row.customerName}님 · {row.headcount}명 · 예약 {row.reservationNumber}
+                    </span>
+                    <span className="rounded-full bg-secondary px-3 py-1 text-xs">
+                      {row.status === "cancelled" ? "취소" : row.paymentStatus === "paid" ? "결제완료" : "미결제"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {row.tourTitle} · 나이대 {ageGroupLabel(row.ageGroup)} · 성별 {genderLabel(row.gender)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
+
 
   );
 }
