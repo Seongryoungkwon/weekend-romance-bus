@@ -20,14 +20,20 @@ import {
 import { formatFullDate, formatPrice } from "@/lib/format";
 import {
   cancelTourByAdmin,
+  listReferralsForAdmin,
   listRewardCodesForAdmin,
   listToursForChat,
+  listToursForSpecial,
   listUnderMinimumTours,
   updateTourOpenChat,
+  updateTourSpecial,
+  type AdminReferral,
   type AdminTourChat,
+  type AdminTourSpecial,
   type UnderMinimumTour,
 } from "@/lib/admin.functions";
-import type { RewardCode } from "@/lib/rewards.functions";
+import { rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
+
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
