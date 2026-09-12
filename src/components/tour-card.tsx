@@ -29,11 +29,15 @@ export function TourCard({ tour }: { tour: Tour }) {
         <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium">
           {tour.theme}
         </span>
-        {almostFull && (
+        {almostFull ? (
           <span className="absolute right-3 top-3 rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
             마감임박
           </span>
-        )}
+        ) : likelyDeparture ? (
+          <span className="absolute right-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+            출발유력
+          </span>
+        ) : null}
         {soldOut && (
           <span className="absolute inset-0 flex items-center justify-center bg-foreground/55 text-lg font-semibold text-background">
             예약 마감
