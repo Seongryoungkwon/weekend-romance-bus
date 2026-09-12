@@ -11,7 +11,8 @@ export function SiteHeader() {
           </span>
           <span className="font-display text-xl font-bold">낭만버스</span>
         </Link>
-        <nav className="flex items-center gap-1 text-sm">
+        {/* 모바일에서는 하단 탭바가 같은 메뉴를 제공하므로 상단 링크를 숨깁니다. */}
+        <nav className="hidden items-center gap-1 text-sm md:flex">
           <Link
             to="/tours"
             className="rounded-full px-3 py-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
