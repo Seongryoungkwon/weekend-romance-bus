@@ -75,6 +75,22 @@ export const tourQuery = (id: string) =>
     },
   });
 
+export const tourRoundsQuery = (title: string) =>
+  queryOptions({
+    queryKey: ["tour-rounds", title],
+    queryFn: async (): Promise<Tour[]> => {
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+      const { data, error } = await supabase
+        .from("tours")
+        .select(COLUMNS)
+        .eq("title", title)
+        .gte("depart_date", today)
+        .order("depart_date", { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((row) => normalize(row as Record<string, unknown>));
+    },
+  });
+
 export const tourStopsQuery = (tourId: string) =>
   queryOptions({
     queryKey: ["tour-stops", tourId],
