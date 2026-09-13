@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { reservedCount, stopTimeLabel, tourQuery, tourStopsQuery } from "@/lib/tours";
+import { reservedCount, stopTimeLabel, tourQuery, tourRoundsQuery, tourStopsQuery } from "@/lib/tours";
+import { TourRoundsCard } from "@/components/tour-rounds-card";
 import { formatDepartureDateTime, formatPrice, formatShortDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/format";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
@@ -49,6 +50,10 @@ function TourDetail() {
   const submitReservation = useServerFn(createReservation);
   const { data: tour, isLoading } = useQuery(tourQuery(tourId));
   const { data: stops } = useQuery(tourStopsQuery(tourId));
+  const { data: rounds } = useQuery({
+    ...tourRoundsQuery(tour?.title ?? ""),
+    enabled: Boolean(tour?.title),
+  });
 
   const [policyAgreed, setPolicyAgreed] = useState(false);
   const [headcount, setHeadcount] = useState(1);
