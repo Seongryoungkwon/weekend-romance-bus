@@ -309,6 +309,9 @@ function TourDetail() {
             </div>
           </header>
 
+          <TourRoundsCard rounds={rounds ?? []} currentTourId={tour.id} />
+
+
           {(soldOut || almostFull) && (
             <WaitlistCard tourId={tour.id} soldOut={soldOut} />
           )}
