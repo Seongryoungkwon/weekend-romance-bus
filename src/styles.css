@@ -69,7 +69,7 @@
   --card-foreground: oklch(0.26 0.03 55);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.26 0.03 55);
-  --primary: oklch(0.68 0.163 45);
+  --primary: oklch(0.42 0.09 40);
   --primary-foreground: oklch(0.995 0.008 80);
   --secondary: oklch(0.945 0.028 82);
   --secondary-foreground: oklch(0.34 0.05 55);
@@ -81,20 +81,20 @@
   --destructive-foreground: oklch(0.99 0.005 80);
   --border: oklch(0.9 0.025 80);
   --input: oklch(0.9 0.025 80);
-  --ring: oklch(0.68 0.163 45);
+  --ring: oklch(0.42 0.09 40);
   --sand: oklch(0.96 0.026 82);
   --forest: oklch(0.52 0.09 155);
   --forest-foreground: oklch(0.99 0.008 150);
   --sunset: oklch(0.75 0.15 62);
   --sunset-foreground: oklch(0.26 0.05 55);
-  --chart-1: oklch(0.68 0.163 45);
+  --chart-1: oklch(0.42 0.09 40);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.52 0.09 155);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.97 0.02 84);
   --sidebar-foreground: oklch(0.26 0.03 55);
-  --sidebar-primary: oklch(0.68 0.163 45);
+  --sidebar-primary: oklch(0.42 0.09 40);
   --sidebar-primary-foreground: oklch(0.995 0.008 80);
   --sidebar-accent: oklch(0.93 0.05 150);
   --sidebar-accent-foreground: oklch(0.33 0.07 155);
@@ -109,7 +109,7 @@
   --card-foreground: oklch(0.96 0.012 82);
   --popover: oklch(0.26 0.025 58);
   --popover-foreground: oklch(0.96 0.012 82);
-  --primary: oklch(0.72 0.15 48);
+  --primary: oklch(0.66 0.11 42);
   --primary-foreground: oklch(0.2 0.02 55);
   --secondary: oklch(0.31 0.03 60);
   --secondary-foreground: oklch(0.96 0.012 82);
@@ -121,7 +121,7 @@
   --destructive-foreground: oklch(0.98 0.008 80);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.72 0.15 48);
+  --ring: oklch(0.66 0.11 42);
   --sand: oklch(0.3 0.03 62);
   --forest: oklch(0.62 0.1 155);
   --forest-foreground: oklch(0.16 0.02 155);
@@ -129,7 +129,7 @@
   --sunset-foreground: oklch(0.22 0.03 55);
   --sidebar: oklch(0.26 0.025 58);
   --sidebar-foreground: oklch(0.96 0.012 82);
-  --sidebar-primary: oklch(0.72 0.15 48);
+  --sidebar-primary: oklch(0.66 0.11 42);
   --sidebar-primary-foreground: oklch(0.2 0.02 55);
   --sidebar-accent: oklch(0.36 0.06 155);
   --sidebar-accent-foreground: oklch(0.95 0.02 150);
@@ -160,8 +160,8 @@
 @utility warm-gradient {
   background-image: linear-gradient(
     135deg,
-    oklch(0.75 0.15 62 / 0.95),
-    oklch(0.68 0.163 45 / 0.95)
+    oklch(0.55 0.1 50 / 0.95),
+    oklch(0.42 0.09 40 / 0.95)
   );
 }
 
