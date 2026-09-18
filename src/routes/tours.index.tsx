@@ -63,17 +63,20 @@ function TourList() {
   const selectedDate = parseDate(date);
   const availableDateStrings = [...new Set(matchingTours.map((tour) => tour.depart_date))].sort();
   const availableDates = availableDateStrings.map(parseDate).filter((value): value is Date => Boolean(value));
+  const nearestUpcomingDate = availableDateStrings.find((tourDate) => tourDate >= format(new Date(), "yyyy-MM-dd"));
   const selectedTours = date ? matchingTours.filter((tour) => tour.depart_date === date) : [];
-  const nextDate = date ? availableDateStrings.find((tourDate) => tourDate > date) : availableDateStrings[0];
+  const nextDate = date
+    ? availableDateStrings.find((tourDate) => tourDate > date && tourDate >= format(new Date(), "yyyy-MM-dd"))
+    : nearestUpcomingDate;
 
   const update = (patch: Partial<{ q: string; date: string; theme: string; price: string; view: "list" | "calendar" }>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }) });
 
   useEffect(() => {
-    if (view === "calendar" && !date && availableDateStrings[0]) {
-      void update({ date: availableDateStrings[0] });
+    if (view === "calendar" && !date && nearestUpcomingDate) {
+      void update({ date: nearestUpcomingDate });
     }
-  }, [view, date, availableDateStrings[0]]);
+  }, [view, date, nearestUpcomingDate]);
 
   const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0);
 
@@ -127,7 +130,7 @@ function TourList() {
               variant={view === "calendar" ? "default" : "ghost"}
               className="shadow-none"
               aria-pressed={view === "calendar"}
-              onClick={() => update({ view: "calendar", date: date || availableDateStrings[0] || "" })}
+              onClick={() => update({ view: "calendar", date: date || nearestUpcomingDate || "" })}
             >
               <CalendarDays aria-hidden="true" />
               달력형
