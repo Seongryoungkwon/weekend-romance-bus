@@ -1,24 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays } from "lucide-react";
-import { reservedCount, type Tour } from "@/lib/tours";
-import { formatShortDate, isAlmostFull, isLikelyDeparture } from "@/lib/format";
+import type { Tour } from "@/lib/tours";
+import { formatShortDate, seatLabel } from "@/lib/format";
+import { getTourStage, TOUR_STAGE_LABEL, type TourStage } from "@/lib/tour-stage";
 
-type RoundStage = "confirmed" | "recruiting" | "almostFull" | "closed";
-
-function roundStage(tour: Tour): RoundStage {
-  if (tour.status !== "open" || tour.remaining_seats === 0) return "closed";
-  if (isAlmostFull(tour.remaining_seats, tour.status)) return "almostFull";
-  const joined = reservedCount(tour);
-  if (joined >= tour.min_departure_count) return "confirmed";
-  if (isLikelyDeparture(joined, tour.min_departure_count, tour.status)) return "confirmed";
-  return "recruiting";
-}
-
-const STAGE_STYLE: Record<RoundStage, { label: string; className: string }> = {
-  confirmed: { label: "출발확정", className: "bg-accent text-accent-foreground" },
-  recruiting: { label: "모집중", className: "bg-secondary text-secondary-foreground" },
-  almostFull: { label: "마감임박", className: "bg-destructive text-destructive-foreground" },
-  closed: { label: "마감", className: "bg-muted text-muted-foreground" },
+const STAGE_STYLE: Record<TourStage, string> = {
+  confirmed: "bg-accent text-accent-foreground",
+  recruiting: "bg-secondary text-secondary-foreground",
+  almostFull: "bg-primary text-primary-foreground",
+  closed: "bg-muted text-muted-foreground",
 };
 
 export function TourRoundsCard({ rounds, currentTourId }: { rounds: Tour[]; currentTourId: string }) {
@@ -35,8 +25,7 @@ export function TourRoundsCard({ rounds, currentTourId }: { rounds: Tour[]; curr
       </p>
       <ul className="mt-4 divide-y divide-border">
         {rounds.map((round) => {
-          const stage = roundStage(round);
-          const style = STAGE_STYLE[stage];
+          const stage = getTourStage(round);
           const isCurrent = round.id === currentTourId;
           const content = (
             <>
@@ -53,11 +42,11 @@ export function TourRoundsCard({ rounds, currentTourId }: { rounds: Tour[]; curr
               <span className="flex shrink-0 items-center gap-2">
                 {stage !== "closed" && (
                   <span className={`text-xs ${stage === "almostFull" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
-                    잔여 {round.remaining_seats}석
+                    {seatLabel(round.remaining_seats, round.status)}
                   </span>
                 )}
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${style.className}`}>
-                  {style.label}
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STAGE_STYLE[stage]}`}>
+                  {TOUR_STAGE_LABEL[stage]}
                 </span>
               </span>
             </>
