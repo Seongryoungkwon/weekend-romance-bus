@@ -5,13 +5,7 @@ import { formatDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/fo
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { WishlistButton } from "@/components/wishlist-button";
 
-export function TourCard({
-  tour,
-  concealAlmostFullSeats = false,
-}: {
-  tour: Tour;
-  concealAlmostFullSeats?: boolean;
-}) {
+export function TourCard({ tour }: { tour: Tour }) {
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
   const joined = reservedCount(tour);
@@ -70,11 +64,9 @@ export function TourCard({
             className={`inline-flex items-center gap-1 ${almostFull ? "font-semibold text-destructive" : ""}`}
           >
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            {almostFull && concealAlmostFullSeats ? (
-              "자리가 얼마 남지 않았어요"
-            ) : almostFull ? (
+            {almostFull ? (
               <span>
-                잔여 {""}
+                마감임박 · 잔여{" "}
                 <span className={tour.remaining_seats <= 3 ? "inline-block animate-pulse" : ""}>
                   {tour.remaining_seats}
                 </span>
