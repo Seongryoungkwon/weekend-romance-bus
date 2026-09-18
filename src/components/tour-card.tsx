@@ -94,3 +94,4 @@ export function TourCard({
     </Link>
   );
 }
+

@@ -42,7 +42,7 @@ export function TourRoundsCard({ rounds, currentTourId }: { rounds: Tour[]; curr
               <span className="flex shrink-0 items-center gap-2">
                 {stage !== "closed" && (
                   <span className={`text-xs ${stage === "almostFull" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
-                    잔여 {round.remaining_seats}석
+                    {seatLabel(round.remaining_seats, round.status)}
                   </span>
                 )}
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STAGE_STYLE[stage]}`}>
