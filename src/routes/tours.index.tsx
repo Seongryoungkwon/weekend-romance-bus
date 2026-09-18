@@ -18,7 +18,7 @@ import {
 import { TourDatePicker } from "@/components/tour-date-picker";
 import { TourCard } from "@/components/tour-card";
 import { CollapsingTitle } from "@/components/collapsing-title";
-import { PRICE_RANGES, THEMES, toursQuery } from "@/lib/tours";
+import { PRICE_RANGES, THEMES, toursQuery, type Tour } from "@/lib/tours";
 
 const searchSchema = z.object({
   q: fallback(z.string(), "").default(""),
@@ -247,9 +247,9 @@ function CalendarTourView({
   onSelect,
 }: {
   availableDates: Date[];
-  selectedDate?: Date;
-  selectedTours: ReturnType<typeof useTourArray>;
-  nextDate?: string;
+  selectedDate: Date | undefined;
+  selectedTours: Tour[];
+  nextDate: string | undefined;
   onSelect: (value: string) => void;
 }) {
   const today = startOfDay(new Date());
@@ -304,10 +304,6 @@ function CalendarTourView({
       </section>
     </div>
   );
-}
-
-function useTourArray() {
-  return [] as import("@/lib/tours").Tour[];
 }
 
 function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
