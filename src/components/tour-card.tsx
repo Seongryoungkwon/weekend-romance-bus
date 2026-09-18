@@ -5,13 +5,7 @@ import { formatDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/fo
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { WishlistButton } from "@/components/wishlist-button";
 
-export function TourCard({
-  tour,
-  concealAlmostFullSeats = false,
-}: {
-  tour: Tour;
-  concealAlmostFullSeats?: boolean;
-}) {
+export function TourCard({ tour }: { tour: Tour }) {
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
   const joined = reservedCount(tour);
