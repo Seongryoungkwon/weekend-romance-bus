@@ -13,6 +13,8 @@ export type TourStop = {
   tags: string[];
 };
 
+export type TourStatus = "confirmed" | "recruiting" | "almostFull" | "closed";
+
 export type Tour = {
   id: string;
   title: string;
@@ -131,3 +133,13 @@ export const PRICE_RANGES = [
   { key: "50to60", label: "5~6만원대", min: 50000, max: 69999 },
   { key: "over70", label: "7만원 이상", min: 70000, max: Number.MAX_SAFE_INTEGER },
 ] as const;
+
+export function getTourStatus(tour: Pick<Tour, "status" | "remaining_seats" | "total_seats" | "min_departure_count">): TourStatus {
+  if (tour.status !== "open" || tour.remaining_seats === 0) return "closed";
+  if (tour.remaining_seats > 0 && tour.remaining_seats <= 5) return "almostFull";
+  const joined = Math.max(0, tour.total_seats - tour.remaining_seats);
+  if (joined >= tour.min_departure_count || (tour.min_departure_count > 0 && joined / tour.min_departure_count >= 0.8)) {
+    return "confirmed";
+  }
+  return "recruiting";
+}

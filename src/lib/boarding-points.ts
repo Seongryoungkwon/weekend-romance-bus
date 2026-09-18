@@ -27,6 +27,20 @@ export const boardingPointsQuery = (tourId: string) =>
     },
   });
 
+export type TourBoardingPoint = BoardingPoint & { tour_id: string };
+
+export const allBoardingPointsQuery = queryOptions({
+  queryKey: ["boarding-points", "all"],
+  queryFn: async (): Promise<TourBoardingPoint[]> => {
+    const { data, error } = await supabase
+      .from("tour_boarding_points")
+      .select("id, tour_id, sort_order, place, address, depart_time")
+      .order("place", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as TourBoardingPoint[];
+  },
+});
+
 /** 네이버지도 검색 딥링크 (앱이 없으면 웹 지도로 열립니다) */
 export function naverMapUrl(point: Pick<BoardingPoint, "place" | "address">) {
   const q = encodeURIComponent(point.address || point.place);
