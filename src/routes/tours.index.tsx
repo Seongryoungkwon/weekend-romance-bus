@@ -360,7 +360,7 @@ function CalendarTourView({
         </div>
         {selectedTours.length > 0 ? (
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {selectedTours.map((tour) => <TourCard key={tour.id} tour={tour} concealAlmostFullSeats />)}
+            {selectedTours.map((tour) => <TourCard key={tour.id} tour={tour} />)}
           </div>
         ) : (
           <div className="mt-4 rounded-2xl bg-card px-5 py-12 text-center shadow-soft">
