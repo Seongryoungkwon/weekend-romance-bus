@@ -344,7 +344,7 @@ function CalendarTourView({
           <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">투어 상태 안내</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <LegendItem color="bg-primary" label={TOUR_STAGE_LABEL.almostFull} />
-            <LegendItem color="bg-accent-foreground" label={TOUR_STAGE_LABEL.confirmed} />
+            <LegendItem color="bg-primary/65" label={TOUR_STAGE_LABEL.confirmed} />
             <LegendItem color="bg-secondary-foreground" label={TOUR_STAGE_LABEL.recruiting} />
             <LegendItem color="bg-muted-foreground" label={TOUR_STAGE_LABEL.closed} />
           </div>
@@ -393,7 +393,7 @@ function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayBut
   
   let dotColor = "";
   if (almostFull) dotColor = "after:bg-primary";
-  else if (confirmed) dotColor = "after:bg-accent-foreground";
+  else if (confirmed) dotColor = "after:bg-primary/65";
   else if (recruiting) dotColor = "after:bg-secondary-foreground";
   else if (closed) dotColor = "after:bg-muted-foreground";
 
