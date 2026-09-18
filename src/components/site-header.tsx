@@ -49,7 +49,7 @@ export function SiteHeader() {
           </span>
           <span
             className={cn(
-              "origin-left font-display font-bold transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-xl",
+              "origin-left font-display font-normal transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-xl",
               compact ? "scale-[0.96] text-base md:scale-100" : "scale-100 text-2xl",
             )}
           >
