@@ -265,17 +265,7 @@ function TourDetail() {
                     className={`inline-flex items-center gap-1.5 ${almostFull ? "font-semibold text-destructive" : ""}`}
                   >
                     <Users className="h-4 w-4" aria-hidden="true" />
-                    {almostFull ? (
-                      <span>
-                        잔여 {""}
-                        <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>
-                          {tour.remaining_seats}
-                        </span>
-                        석
-                      </span>
-                    ) : (
-                      seatLabel(tour.remaining_seats, tour.status)
-                    )}
+                    {seatLabel(tour.remaining_seats, tour.status)}
                     <span className={almostFull ? "font-normal text-muted-foreground" : ""}>
                       / 총 {tour.total_seats}석
                     </span>
