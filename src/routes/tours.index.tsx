@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { format, isValid, parseISO, startOfDay, startOfMonth } from "date-fns";
 import { ko } from "date-fns/locale";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
-import { CalendarDays, List, SlidersHorizontal, X, MapPin } from "lucide-react";
+import { CalendarDays, List, MapPin, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -18,7 +19,9 @@ import {
 import { TourDatePicker } from "@/components/tour-date-picker";
 import { TourCard } from "@/components/tour-card";
 import { CollapsingTitle } from "@/components/collapsing-title";
-import { PRICE_RANGES, THEMES, toursQuery, type Tour, getTourStatus, type TourStatus } from "@/lib/tours";
+import { allBoardingPointsQuery } from "@/lib/boarding-points";
+import { getTourStage, TOUR_STAGE_LABEL, type TourStage } from "@/lib/tour-stage";
+import { PRICE_RANGES, THEMES, toursQuery, type Tour } from "@/lib/tours";
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({
@@ -26,7 +29,7 @@ const searchSchema = z.object({
   date: fallback(z.string(), "").default(""),
   theme: fallback(z.string(), "").default(""),
   price: fallback(z.string(), "all").default("all"),
-  place: fallback(z.string(), "").default(""),
+  boarding: fallback(z.string(), "all").default("all"),
   view: fallback(z.enum(["list", "calendar"]), "list").default("list"),
 });
 
@@ -47,24 +50,28 @@ export const Route = createFileRoute("/tours/")({
 });
 
 function TourList() {
-  const { q, date, theme, price, view, place } = Route.useSearch();
+  const { q, date, theme, price, view, boarding } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: tours = [], isLoading } = useQuery(toursQuery);
+  const { data: boardingPoints = [], isLoading: boardingPointsLoading } = useQuery(allBoardingPointsQuery);
   const [filterOpen, setFilterOpen] = useState(false);
 
   const range = PRICE_RANGES.find((r) => r.key === price) ?? PRICE_RANGES[0];
   const keyword = q.trim().slice(0, 30).toLowerCase();
 
-  const allBoardingPoints = useMemo(() => {
-    const points = new Set<string>();
-    tours.forEach(t => (t.meeting_points || []).forEach(p => points.add(p)));
-    return [...points].sort();
-  }, [tours]);
+  const boardingOptions = useMemo(
+    () => [...new Set(boardingPoints.map((point) => point.place))].sort((a, b) => a.localeCompare(b, "ko")),
+    [boardingPoints],
+  );
+  const tourIdsAtBoarding = useMemo(
+    () => new Set(boardingPoints.filter((point) => point.place === boarding).map((point) => point.tour_id)),
+    [boarding, boardingPoints],
+  );
 
   const matchingTours = tours.filter((tour) => {
     if (keyword && !`${tour.title} ${tour.region} ${tour.theme}`.toLowerCase().includes(keyword)) return false;
     if (theme && tour.theme !== theme) return false;
-    if (place && !(tour.meeting_points || []).includes(place)) return false;
+    if (boarding !== "all" && !tourIdsAtBoarding.has(tour.id)) return false;
     if ("min" in range && (tour.price < range.min || tour.price > range.max)) return false;
     return true;
   });
@@ -81,7 +88,7 @@ function TourList() {
     ? availableDateStrings.find((tourDate) => tourDate > date && tourDate >= format(new Date(), "yyyy-MM-dd"))
     : nearestUpcomingDate;
 
-  const update = (patch: Partial<{ q: string; date: string; theme: string; price: string; place: string; view: "list" | "calendar" }>) =>
+  const update = (patch: Partial<{ q: string; date: string; theme: string; price: string; boarding: string; view: "list" | "calendar" }>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }) });
 
   useEffect(() => {
@@ -90,7 +97,7 @@ function TourList() {
     }
   }, [view, date, nearestUpcomingDate]);
 
-  const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0) + (place ? 1 : 0);
+  const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0) + (boarding !== "all" ? 1 : 0);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
@@ -124,29 +131,25 @@ function TourList() {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
-          <div className="grid grid-cols-2 rounded-lg bg-secondary p-1" aria-label="보기 방식">
-            <Button
-              type="button"
-              size="sm"
-              variant={view === "list" ? "default" : "ghost"}
-              className="shadow-none"
-              aria-pressed={view === "list"}
-              onClick={() => update({ view: "list" })}
-            >
-              <List aria-hidden="true" />
-              목록형
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={view === "calendar" ? "default" : "ghost"}
-              className="shadow-none"
-              aria-pressed={view === "calendar"}
-              onClick={() => update({ view: "calendar", date: date || nearestUpcomingDate || "" })}
-            >
-              <CalendarDays aria-hidden="true" />
-              달력형
-            </Button>
+          <div className="flex min-w-0 flex-col gap-2 min-[420px]:flex-row min-[420px]:items-center">
+            <div className="grid shrink-0 grid-cols-2 rounded-lg bg-secondary p-1" aria-label="보기 방식">
+              <Button type="button" size="sm" variant={view === "list" ? "default" : "ghost"} className="shadow-none" aria-pressed={view === "list"} onClick={() => update({ view: "list" })}>
+                <List aria-hidden="true" /> 목록형
+              </Button>
+              <Button type="button" size="sm" variant={view === "calendar" ? "default" : "ghost"} className="shadow-none" aria-pressed={view === "calendar"} onClick={() => update({ view: "calendar", date: date || nearestUpcomingDate || "" })}>
+                <CalendarDays aria-hidden="true" /> 달력형
+              </Button>
+            </div>
+            <Select value={boarding} onValueChange={(value) => update({ boarding: value, date: "" })}>
+              <SelectTrigger className="min-w-0 bg-background min-[420px]:w-40" aria-label="탑승지 필터">
+                <MapPin className="mr-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <SelectValue placeholder="탑승지 전체" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">탑승지 전체</SelectItem>
+                {boardingOptions.map((place) => <SelectItem key={place} value={place}>{place}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -158,8 +161,8 @@ function TourList() {
             {price !== "all" && (
               <ActiveFilterChip label={range.label} onRemove={() => update({ price: "all" })} />
             )}
-            {place && (
-              <ActiveFilterChip label={place} onRemove={() => update({ place: "" })} />
+            {boarding !== "all" && (
+              <ActiveFilterChip label={`탑승 ${boarding}`} onRemove={() => update({ boarding: "all", date: "" })} />
             )}
           </ul>
         )}
@@ -190,20 +193,6 @@ function TourList() {
             </section>
 
             <section>
-              <h2 className="text-sm font-semibold">출발지</h2>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <FilterChip active={place === ""} onClick={() => update({ place: "" })}>
-                  전체 출발지
-                </FilterChip>
-                {allBoardingPoints.map((p) => (
-                  <FilterChip key={p} active={place === p} onClick={() => update({ place: p })}>
-                    {p}
-                  </FilterChip>
-                ))}
-              </div>
-            </section>
-
-            <section>
               <h2 className="text-sm font-semibold">가격대</h2>
               <div className="mt-2 flex flex-wrap gap-2">
                 {PRICE_RANGES.map((r) => (
@@ -220,7 +209,7 @@ function TourList() {
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={() => update({ theme: "", price: "all", place: "" })}
+              onClick={() => update({ theme: "", price: "all", boarding: "all", date: "" })}
               disabled={activeCount === 0}
             >
               초기화
@@ -232,7 +221,7 @@ function TourList() {
         </SheetContent>
       </Sheet>
 
-      {isLoading ? (
+      {isLoading || boardingPointsLoading ? (
         <p className="py-20 text-center text-sm text-muted-foreground">투어를 불러오는 중이에요...</p>
       ) : view === "calendar" ? (
         <CalendarTourView
@@ -249,7 +238,7 @@ function TourList() {
           <Button
             variant="outline"
             className="mt-4"
-            onClick={() => navigate({ search: { q: "", date: "", theme: "", price: "all", place: "", view: "list" } })}
+            onClick={() => navigate({ search: { q: "", date: "", theme: "", price: "all", boarding: "all", view: "list" } })}
           >
             필터 초기화
           </Button>
