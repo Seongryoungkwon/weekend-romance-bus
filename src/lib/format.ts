@@ -44,7 +44,6 @@ export function formatDepartureDateTime(isoDate: string, time: string) {
 export function seatLabel(remaining: number, status: string) {
   if (status === "finished") return "종료된 투어";
   if (status === "closed" || remaining === 0) return "마감";
-  if (remaining > 0 && remaining <= 5) return "마감임박";
   return `잔여 ${remaining}석`;
 }
 
