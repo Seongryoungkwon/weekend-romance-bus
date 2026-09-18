@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays } from "lucide-react";
 import type { Tour } from "@/lib/tours";
-import { formatShortDate } from "@/lib/format";
+import { formatShortDate, seatLabel } from "@/lib/format";
 import { getTourStage, TOUR_STAGE_LABEL, type TourStage } from "@/lib/tour-stage";
 
 const STAGE_STYLE: Record<TourStage, string> = {

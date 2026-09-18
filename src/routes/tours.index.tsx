@@ -283,17 +283,17 @@ function CalendarTourView({
   }, [selectedDate]);
 
   const dateStatuses = useMemo(() => {
-    const map = new Map<string, TourStatus>();
+    const map = new Map<string, TourStage>();
+    const priority: Record<TourStage, number> = { almostFull: 4, confirmed: 3, recruiting: 2, closed: 1 };
     allMatchingTours.forEach(tour => {
       const dateStr = tour.depart_date;
-      const status = getTourStatus(tour);
+      const status = getTourStage(tour);
       const existing = map.get(dateStr);
       
       // Status priority: almostFull > confirmed > recruiting > closed
       if (!existing) {
         map.set(dateStr, status);
       } else {
-        const priority = { almostFull: 4, confirmed: 3, recruiting: 2, closed: 1 };
         if (priority[status] > priority[existing]) {
           map.set(dateStr, status);
         }
@@ -303,7 +303,7 @@ function CalendarTourView({
   }, [allMatchingTours]);
 
   const modifiers = useMemo(() => {
-    const groups: Record<string, Date[]> = {
+    const groups: Record<TourStage, Date[]> = {
       almostFull: [],
       confirmed: [],
       recruiting: [],
@@ -343,10 +343,10 @@ function CalendarTourView({
         <div className="mt-4 space-y-2 border-t pt-4 px-2">
           <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">투어 상태 안내</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-            <LegendItem color="bg-destructive" label="마감임박" />
-            <LegendItem color="bg-primary" label="출발확정/유력" />
-            <LegendItem color="bg-secondary-foreground/40" label="모집중" />
-            <LegendItem color="bg-muted-foreground/30" label="마감" />
+            <LegendItem color="bg-primary" label={TOUR_STAGE_LABEL.almostFull} />
+            <LegendItem color="bg-accent-foreground" label={TOUR_STAGE_LABEL.confirmed} />
+            <LegendItem color="bg-secondary-foreground" label={TOUR_STAGE_LABEL.recruiting} />
+            <LegendItem color="bg-muted-foreground" label={TOUR_STAGE_LABEL.closed} />
           </div>
         </div>
       </div>
@@ -360,7 +360,7 @@ function CalendarTourView({
         </div>
         {selectedTours.length > 0 ? (
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {selectedTours.map((tour) => <TourCard key={tour.id} tour={tour} />)}
+            {selectedTours.map((tour) => <TourCard key={tour.id} tour={tour} concealAlmostFullSeats />)}
           </div>
         ) : (
           <div className="mt-4 rounded-2xl bg-card px-5 py-12 text-center shadow-soft">
@@ -392,16 +392,16 @@ function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayBut
   const { almostFull, confirmed, recruiting, closed } = props.modifiers;
   
   let dotColor = "";
-  if (almostFull) dotColor = "bg-destructive";
-  else if (confirmed) dotColor = "bg-primary";
-  else if (recruiting) dotColor = "bg-secondary-foreground/40";
-  else if (closed) dotColor = "bg-muted-foreground/30";
+  if (almostFull) dotColor = "after:bg-primary";
+  else if (confirmed) dotColor = "after:bg-accent-foreground";
+  else if (recruiting) dotColor = "after:bg-secondary-foreground";
+  else if (closed) dotColor = "after:bg-muted-foreground";
 
   return (
     <CalendarDayButton
       {...props}
       className={dotColor
-        ? cn("relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full data-[selected-single=true]:after:bg-primary-foreground", dotColor)
+        ? cn("relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full data-[selected-single=true]:after:ring-1 data-[selected-single=true]:after:ring-primary-foreground", dotColor)
         : undefined}
     />
   );
