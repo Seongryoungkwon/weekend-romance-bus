@@ -3,12 +3,19 @@ import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { format, isValid, parseISO, startOfDay } from "date-fns";
 import { ko } from "date-fns/locale";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
-import { CalendarDays, List, SlidersHorizontal, X } from "lucide-react";
+import { CalendarDays, List, MapPin, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -18,6 +25,8 @@ import {
 import { TourDatePicker } from "@/components/tour-date-picker";
 import { TourCard } from "@/components/tour-card";
 import { CollapsingTitle } from "@/components/collapsing-title";
+import { allBoardingPointsQuery } from "@/lib/boarding-points";
+import { getTourStage, TOUR_STAGE_LABEL, type TourStage } from "@/lib/tour-stage";
 import { PRICE_RANGES, THEMES, toursQuery, type Tour } from "@/lib/tours";
 
 const searchSchema = z.object({
@@ -26,6 +35,7 @@ const searchSchema = z.object({
   theme: fallback(z.string(), "").default(""),
   price: fallback(z.string(), "all").default("all"),
   view: fallback(z.enum(["list", "calendar"]), "list").default("list"),
+  boarding: fallback(z.string(), "all").default("all"),
 });
 
 export const Route = createFileRoute("/tours/")({
@@ -45,18 +55,26 @@ export const Route = createFileRoute("/tours/")({
 });
 
 function TourList() {
-  const { q, date, theme, price, view } = Route.useSearch();
+  const { q, date, theme, price, view, boarding } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: tours = [], isLoading } = useQuery(toursQuery);
+  const { data: boardingPoints = [], isLoading: boardingPointsLoading } = useQuery(allBoardingPointsQuery);
   const [filterOpen, setFilterOpen] = useState(false);
 
   const range = PRICE_RANGES.find((r) => r.key === price) ?? PRICE_RANGES[0];
   const keyword = q.trim().slice(0, 30).toLowerCase();
+  const boardingOptions = [...new Set(boardingPoints.map((point) => point.place))].sort((a, b) =>
+    a.localeCompare(b, "ko"),
+  );
+  const tourIdsAtBoarding = new Set(
+    boardingPoints.filter((point) => point.place === boarding).map((point) => point.tour_id),
+  );
 
   const matchingTours = tours.filter((tour) => {
     if (keyword && !`${tour.title} ${tour.region} ${tour.theme}`.toLowerCase().includes(keyword)) return false;
     if (theme && tour.theme !== theme) return false;
     if ("min" in range && (tour.price < range.min || tour.price > range.max)) return false;
+    if (boarding !== "all" && !tourIdsAtBoarding.has(tour.id)) return false;
     return true;
   });
   const filtered = matchingTours.filter((tour) => !date || tour.depart_date === date);
@@ -69,7 +87,7 @@ function TourList() {
     ? availableDateStrings.find((tourDate) => tourDate > date && tourDate >= format(new Date(), "yyyy-MM-dd"))
     : nearestUpcomingDate;
 
-  const update = (patch: Partial<{ q: string; date: string; theme: string; price: string; view: "list" | "calendar" }>) =>
+  const update = (patch: Partial<{ q: string; date: string; theme: string; price: string; view: "list" | "calendar"; boarding: string }>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }) });
 
   useEffect(() => {
@@ -78,7 +96,7 @@ function TourList() {
     }
   }, [view, date, nearestUpcomingDate]);
 
-  const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0);
+  const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0) + (boarding !== "all" ? 1 : 0);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10">
@@ -112,29 +130,43 @@ function TourList() {
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
-          <div className="grid grid-cols-2 rounded-lg bg-secondary p-1" aria-label="보기 방식">
-            <Button
-              type="button"
-              size="sm"
-              variant={view === "list" ? "default" : "ghost"}
-              className="shadow-none"
-              aria-pressed={view === "list"}
-              onClick={() => update({ view: "list" })}
-            >
-              <List aria-hidden="true" />
-              목록형
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={view === "calendar" ? "default" : "ghost"}
-              className="shadow-none"
-              aria-pressed={view === "calendar"}
-              onClick={() => update({ view: "calendar", date: date || nearestUpcomingDate || "" })}
-            >
-              <CalendarDays aria-hidden="true" />
-              달력형
-            </Button>
+          <div className="flex min-w-0 flex-col gap-2 min-[420px]:flex-row min-[420px]:items-center">
+            <div className="grid shrink-0 grid-cols-2 rounded-lg bg-secondary p-1" aria-label="보기 방식">
+              <Button
+                type="button"
+                size="sm"
+                variant={view === "list" ? "default" : "ghost"}
+                className="shadow-none"
+                aria-pressed={view === "list"}
+                onClick={() => update({ view: "list" })}
+              >
+                <List aria-hidden="true" />
+                목록형
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={view === "calendar" ? "default" : "ghost"}
+                className="shadow-none"
+                aria-pressed={view === "calendar"}
+                onClick={() => update({ view: "calendar", date: date || nearestUpcomingDate || "" })}
+              >
+                <CalendarDays aria-hidden="true" />
+                달력형
+              </Button>
+            </div>
+            <Select value={boarding} onValueChange={(value) => update({ boarding: value, date: "" })}>
+              <SelectTrigger className="min-w-0 bg-background min-[420px]:w-40" aria-label="탑승지 필터">
+                <MapPin className="mr-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <SelectValue placeholder="탑승지 전체" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">탑승지 전체</SelectItem>
+                {boardingOptions.map((place) => (
+                  <SelectItem key={place} value={place}>{place}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -145,6 +177,9 @@ function TourList() {
             )}
             {price !== "all" && (
               <ActiveFilterChip label={range.label} onRemove={() => update({ price: "all" })} />
+            )}
+            {boarding !== "all" && (
+              <ActiveFilterChip label={`탑승 ${boarding}`} onRemove={() => update({ boarding: "all", date: "" })} />
             )}
           </ul>
         )}
@@ -191,7 +226,7 @@ function TourList() {
               type="button"
               variant="outline"
               className="flex-1"
-              onClick={() => update({ theme: "", price: "all" })}
+              onClick={() => update({ theme: "", price: "all", boarding: "all", date: "" })}
               disabled={activeCount === 0}
             >
               초기화
@@ -203,7 +238,7 @@ function TourList() {
         </SheetContent>
       </Sheet>
 
-      {isLoading ? (
+      {isLoading || boardingPointsLoading ? (
         <p className="py-20 text-center text-sm text-muted-foreground">투어를 불러오는 중이에요...</p>
       ) : view === "calendar" ? (
         <CalendarTourView
@@ -220,7 +255,7 @@ function TourList() {
           <Button
             variant="outline"
             className="mt-4"
-            onClick={() => navigate({ search: { q: "", date: "", theme: "", price: "all", view: "list" } })}
+            onClick={() => navigate({ search: { q: "", date: "", theme: "", price: "all", view: "list", boarding: "all" } })}
           >
             필터 초기화
           </Button>
@@ -256,6 +291,12 @@ function CalendarTourView({
   onSelect: (value: string) => void;
 }) {
   const today = startOfDay(new Date());
+  const [month, setMonth] = useState(selectedDate ?? availableDates[0] ?? today);
+  const statusDates = useMemo(() => groupDatesByStage(selectedTours, availableDates), [selectedTours, availableDates]);
+
+  useEffect(() => {
+    if (selectedDate) setMonth(selectedDate);
+  }, [selectedDate]);
   const selectedLabel = selectedDate
     ? format(selectedDate, "M월 d일 EEEE", { locale: ko })
     : "선택한 날짜";
@@ -266,19 +307,25 @@ function CalendarTourView({
         <Calendar
           mode="single"
           selected={selectedDate}
-          defaultMonth={selectedDate ?? availableDates[0] ?? today}
+          month={month}
+          onMonthChange={setMonth}
           onSelect={(value) => value && onSelect(format(value, "yyyy-MM-dd"))}
           locale={ko}
-          modifiers={{ hasTour: availableDates, past: { before: today } }}
+          formatters={{ formatCaption: (value) => format(value, "yyyy년 M월", { locale: ko }) }}
+          modifiers={{ ...statusDates, past: { before: today } }}
           modifiersClassNames={{ past: "opacity-35" }}
           components={{ DayButton: TourCalendarDayButton }}
           className="pointer-events-auto w-full bg-transparent p-1 [--cell-size:clamp(2.15rem,11vw,2.75rem)] sm:p-2"
           classNames={{ root: "w-full", month: "w-full", months: "w-full", day: "aspect-square w-full" }}
         />
-        <div className="flex items-center gap-2 px-2 pb-2 pt-1 text-xs text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-          점이 있는 날짜에 투어가 있어요
-        </div>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1.5 px-2 pb-2 pt-1 text-xs text-muted-foreground" aria-label="투어 상태 범례">
+          {STAGE_ORDER.map((stage) => (
+            <li key={stage} className="flex items-center gap-1.5">
+              <span className={`size-2 rounded-full ${STAGE_DOT_CLASS[stage]}`} aria-hidden="true" />
+              {TOUR_STAGE_LABEL[stage]}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <section className="min-w-0" aria-live="polite">
@@ -290,7 +337,7 @@ function CalendarTourView({
         </div>
         {selectedTours.length > 0 ? (
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {selectedTours.map((tour) => <TourCard key={tour.id} tour={tour} />)}
+            {selectedTours.map((tour) => <TourCard key={tour.id} tour={tour} concealAlmostFullSeats />)}
           </div>
         ) : (
           <div className="mt-4 rounded-2xl bg-card px-5 py-12 text-center shadow-soft">
@@ -310,15 +357,52 @@ function CalendarTourView({
 }
 
 function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
-  const hasTour = Boolean(props.modifiers["hasTour"]);
+  const stage = STAGE_ORDER.find((value) => Boolean(props.modifiers[value]));
   return (
     <CalendarDayButton
       {...props}
-      className={hasTour
-        ? "relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-primary data-[selected-single=true]:after:bg-primary-foreground"
+      className={stage
+        ? `relative after:absolute after:bottom-1 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full ${STAGE_DOT_AFTER_CLASS[stage]}`
         : undefined}
     />
   );
+}
+
+const STAGE_ORDER: TourStage[] = ["almostFull", "confirmed", "recruiting", "closed"];
+
+const STAGE_DOT_CLASS: Record<TourStage, string> = {
+  almostFull: "bg-primary",
+  confirmed: "bg-accent-foreground",
+  recruiting: "bg-secondary-foreground",
+  closed: "bg-muted-foreground",
+};
+
+const STAGE_DOT_AFTER_CLASS: Record<TourStage, string> = {
+  almostFull: "after:bg-primary data-[selected-single=true]:after:ring-1 data-[selected-single=true]:after:ring-primary-foreground",
+  confirmed: "after:bg-accent-foreground",
+  recruiting: "after:bg-secondary-foreground",
+  closed: "after:bg-muted-foreground",
+};
+
+function groupDatesByStage(selectedTours: Tour[], availableDates: Date[]): Record<TourStage, Date[]> {
+  const available = new Set(availableDates.map((date) => format(date, "yyyy-MM-dd")));
+  const stagesByDate = new Map<string, TourStage>();
+
+  for (const tour of selectedTours) {
+    if (!available.has(tour.depart_date)) continue;
+    const stage = getTourStage(tour);
+    const current = stagesByDate.get(tour.depart_date);
+    if (!current || STAGE_ORDER.indexOf(stage) < STAGE_ORDER.indexOf(current)) {
+      stagesByDate.set(tour.depart_date, stage);
+    }
+  }
+
+  const result: Record<TourStage, Date[]> = { confirmed: [], recruiting: [], almostFull: [], closed: [] };
+  for (const date of availableDates) {
+    const stage = stagesByDate.get(format(date, "yyyy-MM-dd"));
+    if (stage) result[stage].push(date);
+  }
+  return result;
 }
 
 function FilterChip({
