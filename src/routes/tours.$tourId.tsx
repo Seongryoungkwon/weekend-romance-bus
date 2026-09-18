@@ -98,7 +98,6 @@ function TourDetail() {
 
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
-  const veryLowSeats = almostFull && tour.remaining_seats <= 3;
   const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
   const gallery = tour.gallery.length > 0 ? tour.gallery : [tour.cover_image];
   const joined = reservedCount(tour);
