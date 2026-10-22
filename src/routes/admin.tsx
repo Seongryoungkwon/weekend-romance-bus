@@ -63,6 +63,7 @@ import {
 } from "@/lib/admin.functions";
 import { rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
 import { ageGroupLabel, genderLabel } from "@/lib/social";
+import { AdminTourCreate } from "@/components/admin-tour-create";
 
 
 
@@ -343,6 +344,8 @@ function AdminPage() {
           {loading ? "불러오는 중..." : "운영 현황 불러오기"}
         </Button>
       </form>
+
+      {tours && <AdminTourCreate code={code} />}
 
       {tours && (
         <section className="mt-8 space-y-4">
