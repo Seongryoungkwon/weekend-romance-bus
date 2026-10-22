@@ -34,7 +34,7 @@ export function AdminTourCreate({ code }: { code: string }) {
       { title, region, price: Number(price), totalSeats: Number(seats), dates, boardingPlaces: points.map((p) => p.place) },
       today,
     );
-    if (errors.length) return toast.error(errors[0]);
+    if (errors.length) { toast.error(errors[0]); return; }
     setSaving(true);
     try {
       const result = await create({
