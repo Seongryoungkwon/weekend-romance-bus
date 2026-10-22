@@ -585,3 +585,68 @@ export const listWaitlistForAdmin = createServerFn({ method: "POST" })
         .map((r) => ({ name: r.name ?? "", phone: r.phone, createdAt: r.created_at })),
     }));
   });
+
+const createToursSchema = codeSchema.extend({
+  title: z.string().trim().min(1).max(100),
+  theme: z.string().trim().min(1).max(30),
+  region: z.string().trim().min(1).max(50),
+  summary: z.string().trim().max(200),
+  price: z.number().int().positive().max(10_000_000),
+  totalSeats: z.number().int().min(1).max(100),
+  minDepartureCount: z.number().int().min(0).max(100),
+  dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(30),
+  points: z
+    .array(
+      z.object({
+        place: z.string().trim().max(100),
+        address: z.string().trim().max(200),
+        departTime: z.string().trim().max(10),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
+/** 관리자 투어 등록 (회차 수만큼 투어 행 생성) */
+export const createToursByAdmin = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => createToursSchema.parse(data))
+  .handler(async ({ data }): Promise<{ id: string; departDate: string }[]> => {
+    assertCode(data.code);
+    const { validateNewTour } = await import("@/lib/tour-create");
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+    const points = data.points.filter((p) => p.place);
+    const errors = validateNewTour(
+      { ...data, boardingPlaces: points.map((p) => p.place) },
+      today,
+    );
+    if (errors.length) throw new Error(errors[0]);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const first = points[0]!;
+    const rows = [...data.dates].sort().map((d) => ({
+      title: data.title,
+      theme: data.theme,
+      region: data.region,
+      summary: data.summary,
+      depart_date: d,
+      meeting_place: first.place,
+      meeting_time: first.departTime,
+      meeting_points: points.map((p) => p.place),
+      price: data.price,
+      total_seats: data.totalSeats,
+      remaining_seats: data.totalSeats,
+      min_departure_count: data.minDepartureCount,
+    }));
+    const { data: created, error } = await supabaseAdmin.from("tours").insert(rows).select("id, depart_date");
+    if (error || !created) throw new Error(error?.message ?? "투어를 저장하지 못했어요.");
+
+    const pointRows = created.flatMap((t) =>
+      points.map((p, i) => ({ tour_id: t.id, sort_order: i, place: p.place, address: p.address, depart_time: p.departTime })),
+    );
+    const { error: pointError } = await supabaseAdmin.from("tour_boarding_points").insert(pointRows);
+    if (pointError) {
+      await supabaseAdmin.from("tours").delete().in("id", created.map((t) => t.id));
+      throw new Error("탑승지를 저장하지 못해 등록을 취소했어요.");
+    }
+    return created.map((t) => ({ id: t.id, departDate: t.depart_date }));
+  });
