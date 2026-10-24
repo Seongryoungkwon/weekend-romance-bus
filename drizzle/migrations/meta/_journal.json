@@ -71,6 +71,13 @@
       "when": 1789261914901,
       "tag": "0009_add_gapyeup_extra_rounds",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792884902455,
+      "tag": "0010_reservation_marketing_consent",
+      "breakpoints": true
     }
   ]
 }
