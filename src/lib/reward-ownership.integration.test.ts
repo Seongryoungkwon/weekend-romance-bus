@@ -10,7 +10,13 @@ it.skipIf(!url || !key)("database rejects another customer's reward and accepts 
   const id = crypto.randomUUID();
   const number = `NBTEST${id.replaceAll("-", "").slice(0, 16).toUpperCase()}`;
   const code = `NBTEST${id.replaceAll("-", "").slice(0, 20).toUpperCase()}`;
-  const tour = "b630e2cf-a3c8-48df-a588-0143c5478710";
+  const tour = crypto.randomUUID();
+  const { error: tourError } = await client.from("tours").insert({
+    id: tour, title: "할인 소유자 검증", theme: "힐링", region: "가평",
+    depart_date: "2099-12-12", meeting_place: "테스트역", price: 50000,
+    total_seats: 40, remaining_seats: 40,
+  });
+  expect(tourError).toBeNull();
   const { error: insertError } = await client.from("reservations").insert({
     id, tour_id: tour, reservation_number: number, customer_name: "테스트",
     phone: "010-3333-4444", traveler_phone: "010-5555-6666",
@@ -40,5 +46,6 @@ it.skipIf(!url || !key)("database rejects another customer's reward and accepts 
   } finally {
     await client.from("reward_codes").delete().eq("code", code);
     await client.from("reservations").delete().eq("id", id);
+    await client.from("tours").delete().eq("id", tour);
   }
 });
