@@ -166,6 +166,7 @@ function MyPage() {
           <Input
             id="reward-reservation-number"
             value={reservationNumber}
+            disabled={loadingRewards}
             maxLength={30}
             placeholder="NB로 시작하는 예약번호"
             autoCapitalize="characters"
@@ -180,6 +181,7 @@ function MyPage() {
             <Input
               id="reward-phone"
               value={phone}
+              disabled={loadingRewards}
               maxLength={20}
               inputMode="tel"
               placeholder="010-1234-5678"
