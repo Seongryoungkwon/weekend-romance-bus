@@ -43,6 +43,8 @@ export const Route = createFileRoute("/tours/")({
         content: "날짜·테마·가격대로 골라보는 주말 당일치기 버스투어 목록. 잔여 좌석을 실시간으로 확인하세요.",
       },
       { property: "og:title", content: "주말 당일버스투어 전체보기 — 낭만버스" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:description", content: "날짜·테마·가격대로 고르는 근교 당일치기 버스투어 목록." },
     ],
   }),

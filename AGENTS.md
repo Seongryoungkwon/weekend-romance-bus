@@ -13,3 +13,5 @@
 - Load public tour data before the detail route head is rendered so crawlers receive tour-specific metadata without client interaction.
 - Create reservations with marketing consent through an atomic service-role-only wrapper of the existing seat-reservation RPC; keep the legacy signature available to preserve deployed callers and use database time for consent evidence.
 - Validate optional marketing consent with the shared boolean schema so omitted input cannot become an opt-in.
+- Gate customer rewards and invite summaries with the shared server-side reservation/contact verifier; normalize phone numbers and mask public reward DTOs while preserving admin-only detail.
+- Enforce reward-code ownership inside the database application function; shareable referral-link codes remain a separate flow.

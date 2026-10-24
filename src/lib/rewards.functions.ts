@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { REWARD_CONFIG, friendlyRewardError } from "@/lib/reward-config";
+import { maskRewardName, normalizePhone, parseRewardIdentity } from "@/lib/reward-identity";
 import {
   RESERVATION_COLUMNS,
   TOUR_COLUMNS,
@@ -26,6 +27,8 @@ export type RewardCode = {
   expired: boolean;
 };
 
+export type MyRewardCode = Omit<RewardCode, "phone">;
+
 /** "5,000원 할인" 또는 "10% 할인" */
 export function rewardDiscountLabel(reward: Pick<RewardCode, "discountPercent" | "discountWon">) {
   return reward.discountWon > 0
@@ -33,13 +36,6 @@ export function rewardDiscountLabel(reward: Pick<RewardCode, "discountPercent" |
     : `${reward.discountPercent}% 할인`;
 }
 
-
-const phoneSchema = z
-  .string()
-  .trim()
-  .min(9)
-  .max(20)
-  .regex(/^[0-9-]+$/, { message: "연락처는 숫자와 - 만 입력할 수 있어요." });
 
 const applySchema = z.object({
   reservationNumber: z.string().trim().min(4).max(30),
@@ -92,10 +88,12 @@ export async function issueRewardCodes() {
   });
 }
 
-/** 연락처로 내 리워드 코드 조회 (지난 투어 참여자 혜택) */
+/** 예약번호와 연락처를 확인한 뒤 해당 연락처의 혜택만 반환합니다. */
 export const listMyRewardCodes = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ phone: phoneSchema }).parse(data))
-  .handler(async ({ data }): Promise<RewardCode[]> => {
+  .inputValidator(parseRewardIdentity)
+  .handler(async ({ data }): Promise<MyRewardCode[]> => {
+    const { verifyRewardIdentity } = await import("@/lib/reward-identity.server");
+    await verifyRewardIdentity(data);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await issueRewardCodes();
     const { issueInviteRewards } = await import("@/lib/referrals.functions");
@@ -105,11 +103,16 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
     const { data: rows, error } = await supabaseAdmin
       .from("reward_codes")
       .select(REWARD_SELECT)
-      .eq("phone", data.phone)
+      .like("phone", `%${data.phone.split("").join("%")}%`)
       .order("issued_at", { ascending: false });
     if (error) throw new Error("혜택을 불러오지 못했어요.");
 
-    return ((rows ?? []) as unknown as RewardRow[]).map(toRewardCode);
+    return ((rows ?? []) as unknown as RewardRow[])
+      .filter((row) => normalizePhone(row.phone) === data.phone)
+      .map((row) => {
+        const { phone: _phone, ...reward } = toRewardCode(row);
+        return { ...reward, customerName: maskRewardName(reward.customerName) };
+      });
   });
 
 /** 예약에 리워드 코드를 적용해 결제 금액을 할인합니다. */

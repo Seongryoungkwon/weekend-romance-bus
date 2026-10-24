@@ -33,6 +33,8 @@ export const Route = createFileRoute("/lookup")({
         content: "예약번호와 연락처만 있으면 회원가입 없이 낭만버스 예약 내역을 확인하고 취소할 수 있어요.",
       },
       { property: "og:title", content: "예약 조회 · 취소 — 낭만버스" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:description", content: "예약번호와 연락처로 예약 내역을 확인하고 취소하세요." },
     ],
   }),

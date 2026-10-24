@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { REWARD_CONFIG } from "@/lib/reward-config";
-import { listMyRewardCodes, rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
+import { listMyRewardCodes, rewardDiscountLabel, type MyRewardCode } from "@/lib/rewards.functions";
+import { parseRewardIdentity } from "@/lib/reward-identity";
 import { InviteCard } from "@/components/invite-card";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
@@ -30,6 +31,8 @@ export const Route = createFileRoute("/mypage")({
       },
       { property: "og:title", content: "마이페이지 — 낭만버스" },
       { property: "og:description", content: "최근 예약 기록과 취소 · 환불 정책을 한곳에서 확인해요." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -40,22 +43,27 @@ function MyPage() {
   const [recent, setRecent] = useState<RecentReservation[]>([]);
   const fetchRewards = useServerFn(listMyRewardCodes);
   const [phone, setPhone] = useState("");
-  const [rewards, setRewards] = useState<RewardCode[] | null>(null);
+  const [reservationNumber, setReservationNumber] = useState("");
+  const [verifiedIdentity, setVerifiedIdentity] = useState<{ reservationNumber: string; phone: string } | null>(null);
+  const [rewards, setRewards] = useState<MyRewardCode[] | null>(null);
   const [loadingRewards, setLoadingRewards] = useState(false);
 
   useEffect(() => {
-    setRecent(loadRecentReservations());
+    const records = loadRecentReservations();
+    setRecent(records);
+    setReservationNumber(records[0]?.reservationNumber ?? "");
   }, []);
 
   async function handleRewards(e: React.FormEvent) {
     e.preventDefault();
-    if (!/^[0-9-]{9,20}$/.test(phone.trim())) {
-      toast.error("연락처를 숫자로 정확히 입력해 주세요.");
-      return;
-    }
+    setRewards(null);
+    setVerifiedIdentity(null);
     setLoadingRewards(true);
     try {
-      setRewards(await fetchRewards({ data: { phone: phone.trim() } }));
+      const identity = parseRewardIdentity({ reservationNumber, phone });
+      const result = await fetchRewards({ data: identity });
+      setRewards(result);
+      setVerifiedIdentity(identity);
     } catch (error) {
       setRewards(null);
       toast.error(error instanceof Error ? error.message : "혜택을 불러오지 못했어요.");
@@ -154,15 +162,34 @@ function MyPage() {
         </p>
 
         <form onSubmit={handleRewards} className="mt-4 space-y-2">
+          <Label htmlFor="reward-reservation-number">예약번호</Label>
+          <Input
+            id="reward-reservation-number"
+            value={reservationNumber}
+            disabled={loadingRewards}
+            maxLength={30}
+            placeholder="NB로 시작하는 예약번호"
+            autoCapitalize="characters"
+            onChange={(e) => {
+              setReservationNumber(e.target.value.toUpperCase());
+              setRewards(null);
+              setVerifiedIdentity(null);
+            }}
+          />
           <Label htmlFor="reward-phone">예약 시 입력한 연락처</Label>
           <div className="flex gap-2">
             <Input
               id="reward-phone"
               value={phone}
+              disabled={loadingRewards}
               maxLength={20}
               inputMode="tel"
               placeholder="010-1234-5678"
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                setRewards(null);
+                setVerifiedIdentity(null);
+              }}
             />
             <Button type="submit" variant="outline" disabled={loadingRewards}>
               {loadingRewards ? "확인 중..." : "확인"}
@@ -206,9 +233,9 @@ function MyPage() {
         )}
       </section>
 
-      {rewards && /^[0-9-]{9,20}$/.test(phone.trim()) && (
+      {verifiedIdentity && (
         <div className="mt-6">
-          <InviteCard phone={phone.trim()} />
+          <InviteCard key={`${verifiedIdentity.reservationNumber}:${verifiedIdentity.phone}`} {...verifiedIdentity} />
         </div>
       )}
 

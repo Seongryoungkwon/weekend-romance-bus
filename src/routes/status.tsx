@@ -27,6 +27,8 @@ export const Route = createFileRoute("/status")({
         content: "예약번호와 연락처 뒷 4자리만 넣으면 내 투어가 출발확정인지 실시간으로 확인할 수 있어요.",
       },
       { property: "og:title", content: "투어 출발상태 조회 — 낭만버스" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:description", content: "출발확정 · 출발대기 · 마감 상태를 예약번호로 바로 확인하세요." },
       { name: "robots", content: "noindex" },
     ],
