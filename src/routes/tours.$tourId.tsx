@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, Clock, MapPin, Minus, Plus, Users, X } from "lucide-react";
@@ -22,7 +22,7 @@ import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 import { BoardingPointsCard } from "@/components/boarding-points-card";
-import { ShareButton } from "@/components/share-button";
+import { TourShareSheet } from "@/components/tour-share-sheet";
 import { WishlistButton } from "@/components/wishlist-button";
 import { WaitlistCard } from "@/components/waitlist-card";
 import { SocialProofToast } from "@/components/social-proof-toast";
@@ -30,16 +30,32 @@ import { SocialProofToast } from "@/components/social-proof-toast";
 
 
 export const Route = createFileRoute("/tours/$tourId")({
-  head: () => ({
-    meta: [
-      { title: "투어 상세 — 낭만버스" },
-      { name: "description", content: "코스 시간표, 포함 사항, 잔여 좌석을 확인하고 바로 예약하세요." },
-      { property: "og:title", content: "투어 상세 — 낭만버스" },
-      { property: "og:description", content: "코스 시간표와 잔여 좌석을 확인하고 바로 예약하는 주말 당일버스투어." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(tourQuery(params.tourId)),
+  head: ({ loaderData: tour, params }) => {
+    const title = tour ? `${tour.title} — 낭만버스` : "투어를 찾을 수 없어요 — 낭만버스";
+    const description = tour ? `${formatShortDate(tour.depart_date)} 출발 · ${tour.summary}` : "낭만버스의 다른 주말 투어를 확인해 주세요.";
+    const url = `https://weekend-romance-bus.lovable.app/tours/${encodeURIComponent(params.tourId)}`;
+    const localCovers = ["tour-gapyeong.jpg", "tour-ganghwa.jpg", "tour-yangpyeong.jpg", "tour-paju.jpg", "hero-bus.jpg"];
+    const filename = tour?.cover_image.replace(/^\/images\//, "");
+    const image = filename && localCovers.includes(filename)
+      ? `https://weekend-romance-bus.lovable.app/images/share/${filename}`
+      : tour?.cover_image.startsWith("https://") ? tour.cover_image : undefined;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
+  errorComponent: () => <p role="alert" className="py-24 text-center text-muted-foreground">투어 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>,
+  notFoundComponent: () => <p className="py-24 text-center text-muted-foreground">투어를 찾을 수 없어요.</p>,
   component: TourDetail,
 });
 
@@ -48,7 +64,7 @@ function TourDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const submitReservation = useServerFn(createReservation);
-  const { data: tour, isLoading } = useQuery(tourQuery(tourId));
+  const { data: tour } = useSuspenseQuery(tourQuery(tourId));
   const { data: stops } = useQuery(tourStopsQuery(tourId));
   const { data: rounds } = useQuery({
     ...tourRoundsQuery(tour?.title ?? ""),
@@ -80,10 +96,6 @@ function TourDetail() {
   useEffect(() => {
     if (!boardingPoint && options.length > 0) setBoardingPoint(options[0] as string);
   }, [options, boardingPoint]);
-
-  if (isLoading) {
-    return <p className="py-24 text-center text-sm text-muted-foreground">투어 정보를 불러오는 중이에요...</p>;
-  }
 
   if (!tour) {
     return (
@@ -240,7 +252,7 @@ function TourDetail() {
             </div>
             <h1 className="mt-3 min-w-0 text-2xl font-bold sm:text-3xl">{tour.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <ShareButton title={`${tour.title} — 낭만버스`} text={tour.summary} />
+              <TourShareSheet title={tour.title} departDate={tour.depart_date} summary={tour.summary} />
               <WishlistButton tourId={tour.id} tourTitle={tour.title} variant="labeled" />
             </div>
             <p className="mt-3 text-muted-foreground">{tour.summary}</p>
