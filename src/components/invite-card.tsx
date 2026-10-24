@@ -8,15 +8,16 @@ import { buildInviteUrl } from "@/lib/referral-link";
 import { getInviteSummary, type InviteSummary } from "@/lib/referrals.functions";
 import { formatPrice } from "@/lib/format";
 
-/** 내 초대 링크 공유 카드 (연락처 기준) */
-export function InviteCard({ phone, name = "" }: { phone: string; name?: string }) {
+/** 예약번호와 연락처로 확인된 내 초대 링크 공유 카드 */
+export function InviteCard({ reservationNumber, phone }: { reservationNumber: string; phone: string }) {
   const fetchSummary = useServerFn(getInviteSummary);
   const [summary, setSummary] = useState<InviteSummary | null>(null);
 
   useEffect(() => {
     let alive = true;
-    if (!/^[0-9-]{9,20}$/.test(phone)) return;
-    fetchSummary({ data: { phone, name } })
+    setSummary(null);
+    if (!reservationNumber || !phone) return;
+    fetchSummary({ data: { reservationNumber, phone } })
       .then((result) => {
         if (alive) setSummary(result);
       })
@@ -26,7 +27,7 @@ export function InviteCard({ phone, name = "" }: { phone: string; name?: string 
     return () => {
       alive = false;
     };
-  }, [phone, name, fetchSummary]);
+  }, [reservationNumber, phone, fetchSummary]);
 
   if (!summary?.code) return null;
 

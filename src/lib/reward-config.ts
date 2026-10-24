@@ -10,6 +10,7 @@ export const REWARD_CONFIG = {
 } as const;
 
 export const REWARD_ERRORS: Record<string, string> = {
+  REWARD_CODE_OWNER_MISMATCH: "이 할인코드는 발급받은 분의 예약에만 사용할 수 있어요.",
   REWARD_CODE_NOT_FOUND: "그런 할인 코드가 없어요. 코드를 다시 확인해 주세요.",
   REWARD_CODE_USED: "이미 사용된 할인 코드예요.",
   REWARD_CODE_EXPIRED: "유효기간이 지난 할인 코드예요.",
