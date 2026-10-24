@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep pre-booking tour sharing in a dedicated sheet component, independent of referral and reward flows, so sharing never requires customer identity.
+- Load public tour data before the detail route head is rendered so crawlers receive tour-specific metadata without client interaction.
