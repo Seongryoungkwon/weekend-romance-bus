@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -74,6 +75,8 @@ export const Route = createFileRoute("/admin")({
       { name: "description", content: "최소출발인원 미달 투어를 확인하고 전액 환불로 투어를 취소합니다." },
       { property: "og:title", content: "운영 관리 — 낭만버스" },
       { property: "og:description", content: "최소출발인원 미달 투어 현황 관리 화면이에요." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminPage,
@@ -624,6 +627,9 @@ function AdminPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold">
                       {row.customerName}님 · {row.headcount}명 · 예약 {row.reservationNumber}
+                      <Badge variant={row.marketingConsent ? "secondary" : "outline"} className="ml-2">
+                        {row.marketingConsent ? "수신동의" : "수신 미동의"}
+                      </Badge>
                     </span>
                     <span className="rounded-full bg-secondary px-3 py-1 text-xs">
                       {row.status === "cancelled" ? "취소" : row.paymentStatus === "paid" ? "결제완료" : "미결제"}
@@ -785,6 +791,9 @@ function AdminPage() {
                         <li key={r.reservationNumber} className="flex flex-wrap items-center justify-between gap-2">
                           <span>
                             {r.customerName}님 · {r.headcount}명 · {r.phone}
+                            <Badge variant={r.marketingConsent ? "secondary" : "outline"} className="ml-2">
+                              {r.marketingConsent ? "수신동의" : "수신 미동의"}
+                            </Badge>
                             {r.travelerPhone && (
                               <span className="ml-1.5 rounded-full bg-secondary px-2 py-0.5 text-xs">
                                 탑승자: {r.travelerName || "이름 미입력"} / {r.travelerPhone}

@@ -11,6 +11,7 @@ import {
   type TourRow,
 } from "@/lib/reservation-detail";
 import { quoteRefund } from "@/lib/refund-policy";
+import { marketingConsentSchema } from "@/lib/marketing-consent";
 
 export type { ReservationDetail } from "@/lib/reservation-detail";
 
@@ -33,6 +34,7 @@ const createSchema = z.object({
   boardingPoint: z.string().trim().min(1).max(120),
   note: z.string().trim().max(300).optional().default(""),
   policyAgreed: z.literal(true, { message: "취소 · 환불 정책에 동의해 주세요." }),
+  marketingConsent: marketingConsentSchema,
   referralCode: z.string().trim().max(40).optional().default(""),
   // 소셜/혼행 전용 회차에서만 받는 익명 집계용 항목 (선택 입력)
   ageGroup: z.enum(["", "10s", "20s", "30s", "40s", "50s", "60s+"]).optional().default(""),
@@ -56,13 +58,14 @@ export const createReservation = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ReservationDetail> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: created, error } = await supabaseAdmin.rpc("create_reservation", {
+    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_with_marketing", {
       p_tour_id: data.tourId,
       p_name: data.name,
       p_phone: data.phone,
       p_headcount: data.headcount,
       p_boarding_point: data.boardingPoint,
       p_note: data.note ?? "",
+      p_marketing_consent: data.marketingConsent,
     });
 
     if (error) throw new Error(friendly(error.message));

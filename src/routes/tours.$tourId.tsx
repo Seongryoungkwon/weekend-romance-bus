@@ -6,6 +6,7 @@ import { CalendarDays, Check, Clock, MapPin, Minus, Plus, Users, X } from "lucid
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { reservedCount, stopTimeLabel, tourQuery, tourRoundsQuery, tourStopsQuery } from "@/lib/tours";
@@ -72,6 +73,7 @@ function TourDetail() {
   });
 
   const [policyAgreed, setPolicyAgreed] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [headcount, setHeadcount] = useState(1);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -169,6 +171,7 @@ function TourDetail() {
           boardingPoint,
           note: note.trim(),
           policyAgreed: true,
+          marketingConsent,
           referralCode: getStoredReferral(),
           ageGroup: (tour.is_social ? ageGroup : "") as "" | "10s" | "20s" | "30s" | "40s" | "50s" | "60s+",
           gender: (tour.is_social ? gender : "") as "" | "male" | "female" | "na",
@@ -598,6 +601,24 @@ function TourDetail() {
 
 
             <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
+
+            <div className="border-t border-border pt-4">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="marketing-consent"
+                  checked={marketingConsent}
+                  onCheckedChange={(checked) => setMarketingConsent(checked === true)}
+                  aria-describedby="marketing-consent-notice"
+                  className="mt-1 shrink-0"
+                />
+                <Label htmlFor="marketing-consent" className="block cursor-pointer text-sm leading-relaxed">
+                  [선택] 신규 투어 소식과 할인 혜택을 문자·카카오톡으로 받을게요
+                </Label>
+              </div>
+              <p id="marketing-consent-notice" className="mt-2 pl-7 text-xs leading-relaxed text-muted-foreground">
+                동의하지 않아도 예약할 수 있어요. 언제든 수신을 거부할 수 있어요.
+              </p>
+            </div>
 
             <div className="flex items-center justify-between border-t border-border pt-4">
               <span className="text-sm text-muted-foreground">총 결제 예정 금액</span>

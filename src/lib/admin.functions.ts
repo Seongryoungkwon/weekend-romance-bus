@@ -327,6 +327,7 @@ export const updateTourSocial = createServerFn({ method: "POST" })
   });
 
 export type AdminSocialReservation = {
+  marketingConsent: boolean;
   tourTitle: string;
   reservationNumber: string;
   customerName: string;
@@ -357,7 +358,7 @@ export const listSocialReservations = createServerFn({ method: "POST" })
     const { data: rows, error } = await supabaseAdmin
       .from("reservations")
       .select(
-        "tour_id, reservation_number, customer_name, traveler_name, traveler_phone, headcount, age_group, gender, status, payment_status",
+        "tour_id, reservation_number, customer_name, traveler_name, traveler_phone, headcount, age_group, gender, status, payment_status, marketing_consent",
       )
       .in("tour_id", ids)
       .order("created_at", { ascending: false });
@@ -365,6 +366,7 @@ export const listSocialReservations = createServerFn({ method: "POST" })
 
     return (rows ?? []).map((r) => ({
       tourTitle: titleById.get(r.tour_id) ?? "",
+      marketingConsent: r.marketing_consent,
       reservationNumber: r.reservation_number,
       customerName: r.customer_name,
       travelerName: r.traveler_name ?? "",
@@ -471,6 +473,7 @@ export const saveBoardingPoints = createServerFn({ method: "POST" })
   });
 
 export type TomorrowReservation = {
+  marketingConsent: boolean;
   reservationNumber: string;
   customerName: string;
   phone: string;
@@ -513,7 +516,7 @@ export const listTomorrowTours = createServerFn({ method: "POST" })
     const { data: rows, error: resError } = await supabaseAdmin
       .from("reservations")
       .select(
-        "tour_id, reservation_number, customer_name, phone, traveler_name, traveler_phone, headcount, boarding_point, payment_status, status",
+        "tour_id, reservation_number, customer_name, phone, traveler_name, traveler_phone, headcount, boarding_point, payment_status, status, marketing_consent",
       )
       .in("tour_id", ids)
       .neq("status", "cancelled")
@@ -535,6 +538,7 @@ export const listTomorrowTours = createServerFn({ method: "POST" })
           travelerName: r.traveler_name ?? "",
           travelerPhone: r.traveler_phone ?? "",
           notifyPhone: getNotifyPhone(r),
+          marketingConsent: r.marketing_consent,
           headcount: r.headcount,
           boardingPoint: r.boarding_point,
           paymentStatus: r.payment_status,
