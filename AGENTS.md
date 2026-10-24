@@ -11,3 +11,5 @@
 
 - Keep pre-booking tour sharing in a dedicated sheet component, independent of referral and reward flows, so sharing never requires customer identity.
 - Load public tour data before the detail route head is rendered so crawlers receive tour-specific metadata without client interaction.
+- Create reservations with marketing consent through an atomic service-role-only wrapper of the existing seat-reservation RPC; keep the legacy signature available to preserve deployed callers and use database time for consent evidence.
+- Validate optional marketing consent with the shared boolean schema so omitted input cannot become an opt-in.
