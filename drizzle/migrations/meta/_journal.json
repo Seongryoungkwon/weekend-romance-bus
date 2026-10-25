@@ -85,6 +85,13 @@
       "when": 1792885575383,
       "tag": "0011_enforce_reward_code_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792971131163,
+      "tag": "0012_secure_random_reservation_numbers",
+      "breakpoints": true
     }
   ]
 }
