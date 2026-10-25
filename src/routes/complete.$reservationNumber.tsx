@@ -41,7 +41,7 @@ function CompletePage() {
 
         <div className="mt-6 rounded-2xl bg-secondary px-6 py-5">
           <p className="text-xs text-muted-foreground">예약번호</p>
-          <p className="mt-1 font-display text-2xl font-bold tracking-wider">{reservationNumber}</p>
+          <p className="mt-1 font-display text-2xl font-bold tracking-wider">{formatReservationNumber(reservationNumber)}</p>
         </div>
 
         {reservation?.tour ? (
