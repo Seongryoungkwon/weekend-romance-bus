@@ -6,6 +6,7 @@ import { formatFullDate, formatPrice } from "@/lib/format";
 import { OpenChatCard } from "@/components/open-chat-card";
 import { InviteCard } from "@/components/invite-card";
 import { PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
+import { formatReservationNumber } from "@/lib/reservation-number";
 
 import type { ReservationDetail } from "@/lib/reservations.functions";
 
