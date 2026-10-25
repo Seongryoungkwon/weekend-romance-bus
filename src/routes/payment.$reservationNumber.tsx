@@ -173,7 +173,7 @@ function PaymentPage() {
               <span>{formatPrice(intent.subtotal)}</span>
             </div>
             <div className="flex items-center justify-between text-sm text-primary">
-              <span>재참여 할인 ({intent.discountCode})</span>
+              <span>할인 적용</span>
               <span>-{formatPrice(intent.discountAmount)}</span>
             </div>
           </>

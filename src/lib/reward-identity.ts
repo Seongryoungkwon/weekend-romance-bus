@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeReservationNumber } from "@/lib/reservation-number";
 
 export const IDENTITY_ERROR = "예약번호와 연락처를 다시 확인해 주세요.";
 
@@ -23,7 +24,7 @@ export function maskRewardName(name: string): string {
 }
 
 const identitySchema = z.object({
-  reservationNumber: z.string().trim().min(4).max(30).transform((value) => value.toUpperCase()),
+  reservationNumber: z.string().trim().min(4).max(40).transform(normalizeReservationNumber),
   phone: z.string().trim().max(30).regex(/^[\d\s-]+$/)
     .transform(normalizePhone).refine((value) => value.length >= 9 && value.length <= 15),
 });

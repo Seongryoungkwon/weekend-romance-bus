@@ -710,6 +710,7 @@ export type Database = {
         }
       }
       expire_unpaid_reservations: { Args: never; Returns: number }
+      generate_reservation_number: { Args: never; Returns: string }
       get_or_create_referral_code: {
         Args: { p_name: string; p_phone: string }
         Returns: string

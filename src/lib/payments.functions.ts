@@ -10,14 +10,17 @@ import {
   type ReservationRow,
   type TourRow,
 } from "@/lib/reservation-detail";
+import { normalizeReservationNumber } from "@/lib/reservation-number";
+
+const PAID_LOOKUP_ERROR = "결제 내역은 예약 조회에서 확인해 주세요.";
 
 const numberSchema = z.object({
-  reservationNumber: z.string().trim().min(4).max(30),
+  reservationNumber: z.string().trim().min(4).max(40).transform(normalizeReservationNumber),
 });
 
 const confirmSchema = z.object({
   paymentKey: z.string().trim().min(1).max(200),
-  orderId: z.string().trim().min(4).max(64),
+  orderId: z.string().trim().min(4).max(64).transform(normalizeReservationNumber),
   amount: z.number().int().min(0),
 });
 
@@ -31,7 +34,6 @@ export type PaymentIntent = {
   holdExpiresAt: string | null;
   coverImage: string;
   departDate: string | null;
-  discountCode: string;
   discountAmount: number;
   subtotal: number;
 };
@@ -43,11 +45,11 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.rpc("expire_unpaid_reservations");
 
-    const reservationNumber = data.reservationNumber.toUpperCase();
+    const reservationNumber = data.reservationNumber;
     const { data: row } = await supabaseAdmin
       .from("reservations")
       .select(
-        "reservation_number, headcount, total_price, status, payment_status, hold_expires_at, discount_code, discount_amount, tour_id",
+        "reservation_number, headcount, total_price, status, payment_status, hold_expires_at, discount_amount, tour_id",
       )
       .eq("reservation_number", reservationNumber)
       .maybeSingle();
@@ -70,7 +72,6 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
       holdExpiresAt: row.hold_expires_at ?? null,
       coverImage: tour?.cover_image ?? "",
       departDate: tour?.depart_date ?? null,
-      discountCode: row.discount_code ?? "",
       discountAmount: row.discount_amount ?? 0,
       subtotal: row.total_price + (row.discount_amount ?? 0),
     };
@@ -84,11 +85,11 @@ export const confirmPayment = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => confirmSchema.parse(data))
   .handler(async ({ data }): Promise<ReservationDetail> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const reservationNumber = data.orderId.toUpperCase();
+    const reservationNumber = data.orderId;
 
     const { data: reservation } = await supabaseAdmin
       .from("reservations")
-      .select("reservation_number, total_price, status, payment_status")
+      .select("reservation_number, total_price, status, payment_status, payment_key")
       .eq("reservation_number", reservationNumber)
       .maybeSingle();
 
@@ -100,7 +101,12 @@ export const confirmPayment = createServerFn({ method: "POST" })
       throw new Error(RESERVATION_ERRORS["AMOUNT_MISMATCH"] as string);
     }
 
-    if (reservation.payment_status !== "paid") {
+    if (reservation.payment_status === "paid") {
+      // 이미 결제된 예약은 실제 결제 때 발급된 paymentKey를 아는 경우에만 정보를 돌려줍니다.
+      if (!reservation.payment_key || reservation.payment_key !== data.paymentKey) {
+        throw new Error(PAID_LOOKUP_ERROR);
+      }
+    } else {
       const { confirmTossPayment } = await import("@/lib/toss.server");
       const payment = await confirmTossPayment({
         paymentKey: data.paymentKey,

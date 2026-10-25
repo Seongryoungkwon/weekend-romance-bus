@@ -12,6 +12,7 @@ import {
 } from "@/lib/reservation-detail";
 import { quoteRefund } from "@/lib/refund-policy";
 import { marketingConsentSchema } from "@/lib/marketing-consent";
+import { normalizeReservationNumber } from "@/lib/reservation-number";
 
 export type { ReservationDetail } from "@/lib/reservation-detail";
 
@@ -49,7 +50,7 @@ const createSchema = z.object({
 
 
 const lookupSchema = z.object({
-  reservationNumber: z.string().trim().min(4).max(30),
+  reservationNumber: z.string().trim().min(4).max(40).transform(normalizeReservationNumber),
   phone: phoneSchema,
 });
 
@@ -123,7 +124,7 @@ export const lookupReservation = createServerFn({ method: "POST" })
     const { data: row, error } = await supabaseAdmin
       .from("reservations")
       .select(RESERVATION_COLUMNS)
-      .eq("reservation_number", data.reservationNumber.toUpperCase())
+      .eq("reservation_number", data.reservationNumber)
       .eq("phone", data.phone)
       .maybeSingle();
 
@@ -143,7 +144,7 @@ export const cancelReservation = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => lookupSchema.parse(data))
   .handler(async ({ data }): Promise<ReservationDetail> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const reservationNumber = data.reservationNumber.toUpperCase();
+    const reservationNumber = data.reservationNumber;
 
     const { data: existing } = await supabaseAdmin
       .from("reservations")

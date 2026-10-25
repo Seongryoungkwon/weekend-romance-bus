@@ -91,7 +91,7 @@ function StatusPage() {
             value={reservationNumber}
             maxLength={30}
             onChange={(e) => setReservationNumber(e.target.value.toUpperCase())}
-            placeholder="NB2609120001"
+            placeholder="NB-K7Q2-M9XA"
           />
         </div>
         <div>
