@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { normalizeReservationNumber } from "@/lib/reservation-number";
 
 export type DepartureStage = "confirmed" | "waiting" | "closed";
 
@@ -27,7 +28,7 @@ export const DEPARTURE_STAGE_MESSAGE: Record<DepartureStage, string> = {
 };
 
 const schema = z.object({
-  reservationNumber: z.string().trim().min(4).max(30),
+  reservationNumber: z.string().trim().min(4).max(40).transform(normalizeReservationNumber),
   // 최소한의 본인확인: 예약 시 입력한 연락처 뒷 4자리
   phoneLast4: z
     .string()
@@ -44,7 +45,7 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
     const { data: row, error } = await supabaseAdmin
       .from("reservations")
       .select("reservation_number, phone, tour_id")
-      .eq("reservation_number", data.reservationNumber.toUpperCase())
+      .eq("reservation_number", data.reservationNumber)
       .maybeSingle();
 
     if (error) throw new Error(error.message);

@@ -25,13 +25,14 @@ export const joinWaitlist = createServerFn({ method: "POST" })
       .eq("phone", data.phone)
       .maybeSingle();
     if (findError) throw new Error(findError.message);
-    if (existing) throw new Error("이미 이 투어의 빈자리 알림을 신청한 연락처예요.");
+    // 이미 신청한 연락처인지는 밖에서 알 수 없게, 새 신청과 같은 응답을 돌려줍니다.
+    if (existing) return { ok: true };
 
     const { error } = await supabaseAdmin
       .from("waitlist_notifications")
       .insert({ tour_id: data.tourId, name: data.name, phone: data.phone });
     if (error) {
-      if (error.code === "23505") throw new Error("이미 이 투어의 빈자리 알림을 신청한 연락처예요.");
+      if (error.code === "23505") return { ok: true };
       if (error.code === "23503") throw new Error("투어 정보를 찾을 수 없어요.");
       throw new Error(error.message);
     }
