@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { REWARD_CONFIG, friendlyRewardError } from "@/lib/reward-config";
-import { maskRewardName, normalizePhone, parseRewardIdentity } from "@/lib/reward-identity";
+import { maskRewardName, parseRewardIdentity } from "@/lib/reward-identity";
 import {
   RESERVATION_COLUMNS,
   TOUR_COLUMNS,
