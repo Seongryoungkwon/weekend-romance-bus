@@ -92,6 +92,41 @@
       "when": 1792971131163,
       "tag": "0012_secure_random_reservation_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793109096284,
+      "tag": "0013_fix_generate_reservation_number",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793109121628,
+      "tag": "0014_temp_grant_reservation_number_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793109138528,
+      "tag": "0015_temp_grant_reservation_number_check_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793109159464,
+      "tag": "0016_temp_grant_reservation_number_check_readonly",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793109176275,
+      "tag": "0017_revoke_temp_reservation_number_grants",
+      "breakpoints": true
     }
   ]
 }
