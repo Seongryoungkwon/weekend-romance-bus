@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.generate_reservation_number() FROM anon, authenticated, supabase_read_only_user;

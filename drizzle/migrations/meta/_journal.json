@@ -120,6 +120,13 @@
       "when": 1793109159464,
       "tag": "0016_temp_grant_reservation_number_check_readonly",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793109176275,
+      "tag": "0017_revoke_temp_reservation_number_grants",
+      "breakpoints": true
     }
   ]
 }
