@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.generate_reservation_number() TO supabase_read_only_user;
