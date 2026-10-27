@@ -34,7 +34,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { formatFullDate, formatPrice } from "@/lib/format";
+import { formatFullDate, formatPhone, formatPrice } from "@/lib/format";
 import {
   cancelTourByAdmin,
   listReferralsForAdmin,
@@ -237,8 +237,8 @@ function AdminPage() {
     const text = tour.reservations
       .map((r) =>
         r.travelerPhone
-          ? `${r.customerName} ${r.phone} / 탑승자 ${r.travelerName || "이름없음"} ${r.travelerPhone}`
-          : `${r.customerName} ${r.phone}`,
+          ? `${r.customerName} ${formatPhone(r.phone)} / 탑승자 ${r.travelerName || "이름없음"} ${formatPhone(r.travelerPhone)}`
+          : `${r.customerName} ${formatPhone(r.phone)}`,
       )
       .join("\n");
     try {
@@ -250,7 +250,7 @@ function AdminPage() {
   }
 
   async function copyWaitlist(tour: AdminWaitlistTour) {
-    const text = tour.entries.map((w) => `${w.name || "이름없음"} ${w.phone}`).join("\n");
+    const text = tour.entries.map((w) => `${w.name || "이름없음"} ${formatPhone(w.phone)}`).join("\n");
     try {
       await navigator.clipboard.writeText(text);
       toast.success(`대기자 ${tour.entries.length}건을 복사했어요.`);
@@ -460,7 +460,7 @@ function AdminPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {reward.customerName || "이름 미등록"}님 · {reward.phone} · {rewardDiscountLabel(reward)} ·{" "}
+                    {reward.customerName || "이름 미등록"}님 · {formatPhone(reward.phone)} · {rewardDiscountLabel(reward)} ·{" "}
                     {reward.kind === "invite" ? "친구 초대" : `${reward.sourceTourTitle} 참여`} ·{" "}
                     {formatFullDate(reward.expiresAt.slice(0, 10))}까지
                   </p>
@@ -790,7 +790,7 @@ function AdminPage() {
                       {tour.reservations.map((r) => (
                         <li key={r.reservationNumber} className="flex flex-wrap items-center justify-between gap-2">
                           <span>
-                            {r.customerName}님 · {r.headcount}명 · {r.phone}
+                            {r.customerName}님 · {r.headcount}명 · {formatPhone(r.phone)}
                             <Badge variant={r.marketingConsent ? "secondary" : "outline"} className="ml-2">
                               {r.marketingConsent ? "수신동의" : "수신 미동의"}
                             </Badge>
@@ -844,7 +844,7 @@ function AdminPage() {
                   {tour.entries.map((w, i) => (
                     <li key={`${w.phone}-${i}`} className="flex flex-wrap items-center justify-between gap-2">
                       <span>
-                        {i + 1}. {w.name || "이름 미입력"} · {w.phone}
+                        {i + 1}. {w.name || "이름 미입력"} · {formatPhone(w.phone)}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {formatFullDate(w.createdAt.slice(0, 10))} 신청
