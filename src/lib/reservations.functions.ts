@@ -21,7 +21,9 @@ const phoneSchema = z
   .trim()
   .min(9, { message: "연락처를 정확히 입력해 주세요." })
   .max(20, { message: "연락처가 너무 깁니다." })
-  .regex(/^[0-9-]+$/, { message: "연락처는 숫자와 - 만 입력할 수 있어요." });
+  .regex(/^[0-9-]+$/, { message: "연락처는 숫자와 - 만 입력할 수 있어요." })
+  // DB에는 항상 숫자만 저장·비교합니다 (하이픈 포함/미포함 입력 모두 동일하게 동작).
+  .transform((value) => value.replace(/[^0-9]/g, ""));
 
 const createSchema = z.object({
   tourId: z.string().uuid(),

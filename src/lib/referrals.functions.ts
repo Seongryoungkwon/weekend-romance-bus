@@ -28,14 +28,9 @@ export const getInviteSummary = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await issueInviteRewards();
 
-    const phonePattern = `%${data.phone.split("").join("%")}%`;
-    const { data: links, error: linkError } = await supabaseAdmin
-      .from("referral_links").select("phone").like("phone", phonePattern);
-    if (linkError) throw new Error("초대 현황을 불러오지 못했어요.");
-    const existingPhone = links?.find((link) => normalizePhone(link.phone) === data.phone)?.phone;
-
+    // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.
     const { data: code, error } = await supabaseAdmin.rpc("get_or_create_referral_code", {
-      p_phone: existingPhone ?? data.phone,
+      p_phone: data.phone,
       p_name: normalizePhone(reservation.phone) === data.phone
         ? reservation.customer_name : reservation.traveler_name ?? "",
     });
@@ -44,17 +39,17 @@ export const getInviteSummary = createServerFn({ method: "POST" })
     const { data: referralRows, error: referralError } = await supabaseAdmin
       .from("referrals")
       .select("referrer_phone, rewarded_at")
-      .like("referrer_phone", phonePattern);
+      .eq("referrer_phone", data.phone);
 
     const { data: rewardRows, error: rewardError } = await supabaseAdmin
       .from("reward_codes")
       .select("phone, discount_won")
-      .like("phone", phonePattern)
+      .eq("phone", data.phone)
       .eq("kind", "invite");
 
     if (referralError || rewardError) throw new Error("초대 현황을 불러오지 못했어요.");
-    const referrals = (referralRows ?? []).filter((row) => normalizePhone(row.referrer_phone) === data.phone);
-    const rewards = (rewardRows ?? []).filter((row) => normalizePhone(row.phone) === data.phone);
+    const referrals = referralRows ?? [];
+    const rewards = rewardRows ?? [];
 
     return {
       code: (code as unknown as string) ?? "",

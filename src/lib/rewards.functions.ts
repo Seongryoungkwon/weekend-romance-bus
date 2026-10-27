@@ -100,15 +100,15 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
     await issueInviteRewards();
 
 
+    // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.
     const { data: rows, error } = await supabaseAdmin
       .from("reward_codes")
       .select(REWARD_SELECT)
-      .like("phone", `%${data.phone.split("").join("%")}%`)
+      .eq("phone", data.phone)
       .order("issued_at", { ascending: false });
     if (error) throw new Error("혜택을 불러오지 못했어요.");
 
     return ((rows ?? []) as unknown as RewardRow[])
-      .filter((row) => normalizePhone(row.phone) === data.phone)
       .map((row) => {
         const { phone: _phone, ...reward } = toRewardCode(row);
         return { ...reward, customerName: maskRewardName(reward.customerName) };
