@@ -808,6 +808,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      normalize_phone: { Args: { p_phone: string }; Returns: string }
       record_referral: {
         Args: { p_code: string; p_reservation_number: string }
         Returns: undefined

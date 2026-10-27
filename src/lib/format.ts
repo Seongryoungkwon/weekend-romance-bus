@@ -10,6 +10,14 @@ export function formatPrice(value: number) {
   return `${value.toLocaleString("ko-KR")}원`;
 }
 
+/** 숫자만 저장된 연락처를 "010-1234-5678" 형태로 표시합니다. */
+export function formatPhone(phone: string | null | undefined) {
+  const digits = (phone ?? "").replace(/[^0-9]/g, "");
+  if (digits.length === 11) return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return digits;
+}
+
 export function formatDate(isoDate: string) {
   const { m, d, weekday } = parts(isoDate);
   return `${m}월 ${d}일 (${weekday})`;

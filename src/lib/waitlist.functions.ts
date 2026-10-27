@@ -9,7 +9,9 @@ const joinSchema = z.object({
     .trim()
     .min(9, { message: "연락처를 정확히 입력해 주세요." })
     .max(20, { message: "연락처가 너무 깁니다." })
-    .regex(/^[0-9-]+$/, { message: "연락처는 숫자와 - 만 입력할 수 있어요." }),
+    .regex(/^[0-9-]+$/, { message: "연락처는 숫자와 - 만 입력할 수 있어요." })
+    // DB에는 항상 숫자만 저장·비교합니다.
+    .transform((value) => value.replace(/[^0-9]/g, "")),
 });
 
 /** 빈자리 알림 신청 (비회원 · 연락처 기준, 중복 신청 차단) */
