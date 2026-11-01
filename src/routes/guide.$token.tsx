@@ -59,7 +59,7 @@ function GuidePage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <div className="mx-auto max-w-2xl px-4 py-6">
       <p className="mb-3 text-sm text-muted-foreground">낭만버스 · 가이드/기사님 전용</p>
       {error ? (
         <p className="rounded-2xl border border-border bg-card p-6 text-center">{error}</p>
@@ -73,6 +73,6 @@ function GuidePage() {
           </Button>
         </>
       )}
-    </main>
+    </div>
   );
 }
