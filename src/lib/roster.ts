@@ -1,0 +1,82 @@
+/** 탑승자 명단 — 정렬·집계·CSV 생성 (순수 함수) */
+export type RosterRow = {
+  id: string;
+  reservationNumber: string;
+  travelerName: string;
+  travelerPhone: string;
+  customerName: string;
+  customerPhone: string;
+  headcount: number;
+  boardingPoint: string;
+  note: string;
+  checkedIn: boolean;
+};
+
+export type RosterStop = { place: string; departTime: string; sortOrder: number };
+
+export type RosterGroup = {
+  place: string;
+  departTime: string;
+  rows: RosterRow[];
+  totalHeadcount: number;
+  checkedHeadcount: number;
+};
+
+/** 승차지 운행 순서대로 묶고, 각 그룹 안은 탑승자 이름순. 등록되지 않은 승차지는 맨 뒤. */
+export function groupRoster(rows: RosterRow[], stops: RosterStop[]): RosterGroup[] {
+  const ordered = [...stops].sort((a, b) => a.sortOrder - b.sortOrder);
+  const groups = new Map<string, RosterGroup>();
+  for (const s of ordered) {
+    groups.set(s.place, { place: s.place, departTime: s.departTime, rows: [], totalHeadcount: 0, checkedHeadcount: 0 });
+  }
+  for (const r of rows) {
+    let g = groups.get(r.boardingPoint);
+    if (!g) {
+      g = { place: r.boardingPoint, departTime: "", rows: [], totalHeadcount: 0, checkedHeadcount: 0 };
+      groups.set(r.boardingPoint, g);
+    }
+    g.rows.push(r);
+    g.totalHeadcount += r.headcount;
+    if (r.checkedIn) g.checkedHeadcount += r.headcount;
+  }
+  const result = [...groups.values()].filter((g) => g.rows.length > 0);
+  for (const g of result) g.rows.sort((a, b) => a.travelerName.localeCompare(b.travelerName, "ko"));
+  return result;
+}
+
+function csvCell(value: string | number) {
+  let s = String(value);
+  // 엑셀 수식 주입 방지
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function phoneText(p: string) {
+  const d = p.replace(/[^0-9]/g, "");
+  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  return d;
+}
+
+export const ROSTER_CSV_HEADER = ["순번", "승차지", "출발시간", "탑승자명", "탑승자 연락처", "예약자명", "예약자 연락처", "인원", "예약번호", "탑승확인", "요청사항"];
+
+/** UTF-8 BOM 포함 CSV (엑셀에서 한글이 깨지지 않음) */
+export function buildRosterCsv(groups: RosterGroup[]): string {
+  const lines = [ROSTER_CSV_HEADER.map(csvCell).join(",")];
+  let n = 0;
+  for (const g of groups) {
+    for (const r of g.rows) {
+      n += 1;
+      lines.push(
+        [n, g.place, g.departTime, r.travelerName, phoneText(r.travelerPhone), r.customerName, phoneText(r.customerPhone), r.headcount, r.reservationNumber, r.checkedIn ? "O" : "", r.note]
+          .map(csvCell)
+          .join(","),
+      );
+    }
+  }
+  return "\uFEFF" + lines.join("\r\n");
+}
+
+export function rosterFileName(departDate: string, title: string) {
+  return `${departDate}_${title.replace(/[\\/:*?"<>|\s]+/g, "_")}_탑승자명단.csv`;
+}

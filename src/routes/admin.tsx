@@ -65,6 +65,7 @@ import {
 import { rewardDiscountLabel, type RewardCode } from "@/lib/rewards.functions";
 import { ageGroupLabel, genderLabel } from "@/lib/social";
 import { AdminTourCreate } from "@/components/admin-tour-create";
+import { AdminRoster } from "@/components/admin-roster";
 
 
 
@@ -348,6 +349,7 @@ function AdminPage() {
         </Button>
       </form>
 
+      {tours && <AdminRoster code={code} />}
       {tours && <AdminTourCreate code={code} />}
 
       {tours && (

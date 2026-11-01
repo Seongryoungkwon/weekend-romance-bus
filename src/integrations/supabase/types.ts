@@ -127,6 +127,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -157,6 +158,7 @@ export type Database = {
           boarding_point: string
           cancel_reason?: string
           cancelled_at?: string | null
+          checked_in_at?: string | null
           created_at?: string
           customer_name: string
           discount_amount?: number
@@ -187,6 +189,7 @@ export type Database = {
           boarding_point?: string
           cancel_reason?: string
           cancelled_at?: string | null
+          checked_in_at?: string | null
           created_at?: string
           customer_name?: string
           discount_amount?: number
@@ -311,6 +314,32 @@ export type Database = {
             foreignKeyName: "tour_boarding_points_tour_id_fkey"
             columns: ["tour_id"]
             isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_guide_links: {
+        Row: {
+          created_at: string
+          token: string
+          tour_id: string
+        }
+        Insert: {
+          created_at?: string
+          token: string
+          tour_id: string
+        }
+        Update: {
+          created_at?: string
+          token?: string
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_guide_links_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: true
             referencedRelation: "tours"
             referencedColumns: ["id"]
           },
@@ -500,6 +529,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -539,6 +569,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -584,6 +615,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -630,6 +662,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -677,6 +710,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -737,6 +771,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
@@ -776,6 +811,7 @@ export type Database = {
           boarding_point: string
           cancel_reason: string
           cancelled_at: string | null
+          checked_in_at: string | null
           created_at: string
           customer_name: string
           discount_amount: number
