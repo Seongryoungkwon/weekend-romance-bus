@@ -654,3 +654,85 @@ export const createToursByAdmin = createServerFn({ method: "POST" })
     }
     return created.map((t) => ({ id: t.id, departDate: t.depart_date }));
   });
+
+export type AdminEditableTour = {
+  id: string;
+  title: string;
+  departDate: string;
+  price: number;
+  totalSeats: number;
+  remainingSeats: number;
+  minDepartureCount: number;
+  status: string;
+};
+
+/** 수정 가능한 투어 목록 (취소·종료 제외) */
+export const listToursForEdit = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .handler(async ({ data }): Promise<AdminEditableTour[]> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("tours")
+      .select("id, title, depart_date, price, total_seats, remaining_seats, min_departure_count, status")
+      .in("status", ["open", "closed"])
+      .order("depart_date", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (rows ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      departDate: t.depart_date,
+      price: t.price,
+      totalSeats: t.total_seats,
+      remainingSeats: t.remaining_seats,
+      minDepartureCount: t.min_departure_count,
+      status: t.status,
+    }));
+  });
+
+/** 투어 핵심 정보 수정 · 조기 마감 / 재오픈 */
+export const updateTourByAdmin = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    codeSchema
+      .extend({
+        tourId: z.string().uuid(),
+        title: z.string().trim().min(1).max(100),
+        price: z.number().int(),
+        totalSeats: z.number().int(),
+        departDate: z.string(),
+        minDepartureCount: z.number().int(),
+        status: z.enum(["open", "closed"]),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }): Promise<AdminEditableTour> => {
+    assertCode(data.code);
+    const { validateTourEdit, bookedSeats } = await import("@/lib/tour-edit");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: cur, error: curErr } = await supabaseAdmin
+      .from("tours").select("total_seats, remaining_seats").eq("id", data.tourId).single();
+    if (curErr || !cur) throw new Error("투어를 찾을 수 없어요.");
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+    const errors = validateTourEdit(data, bookedSeats(cur.total_seats, cur.remaining_seats), today);
+    if (errors.length) throw new Error(errors[0]);
+    const { data: t, error } = await supabaseAdmin.rpc("admin_update_tour", {
+      p_tour_id: data.tourId,
+      p_title: data.title,
+      p_price: data.price,
+      p_total_seats: data.totalSeats,
+      p_depart_date: data.departDate,
+      p_min_departure_count: data.minDepartureCount,
+      p_status: data.status,
+    });
+    if (error || !t) {
+      const msg = error?.message ?? "";
+      if (msg.includes("SEATS_BELOW_BOOKED")) throw new Error("방금 예약이 들어와 좌석수를 그만큼 줄일 수 없어요. 새로고침해 주세요.");
+      if (msg.includes("TOUR_LOCKED")) throw new Error("취소·종료된 투어는 수정할 수 없어요.");
+      throw new Error("투어를 저장하지 못했어요.");
+    }
+    return {
+      id: t.id, title: t.title, departDate: t.depart_date, price: t.price,
+      totalSeats: t.total_seats, remainingSeats: t.remaining_seats,
+      minDepartureCount: t.min_departure_count, status: t.status,
+    };
+  });

@@ -141,6 +141,13 @@
       "when": 1793564474127,
       "tag": "0019_guide_roster",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1793747413191,
+      "tag": "0020_admin_update_tour",
+      "breakpoints": true
     }
   ]
 }

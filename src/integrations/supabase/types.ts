@@ -522,6 +522,54 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_update_tour: {
+        Args: {
+          p_depart_date: string
+          p_min_departure_count: number
+          p_price: number
+          p_status: Database["public"]["Enums"]["tour_status"]
+          p_title: string
+          p_total_seats: number
+          p_tour_id: string
+        }
+        Returns: {
+          course_description: string
+          cover_image: string
+          created_at: string
+          depart_date: string
+          dismissal_place: string
+          dismissal_time: string
+          excluded: string[]
+          gallery: string[]
+          id: string
+          included: string[]
+          is_social: boolean
+          is_special: boolean
+          itinerary: Json
+          list_price: number
+          meeting_place: string
+          meeting_points: string[]
+          meeting_time: string
+          min_departure_count: number
+          open_chat_url: string
+          price: number
+          region: string
+          remaining_seats: number
+          special_ends_at: string | null
+          special_limit_count: number | null
+          status: Database["public"]["Enums"]["tour_status"]
+          summary: string
+          theme: string
+          title: string
+          total_seats: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tours"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       apply_reward_code: {
         Args: { p_code: string; p_reservation_number: string }
         Returns: {
