@@ -16,3 +16,4 @@
 - Gate customer rewards and invite summaries with the shared server-side reservation/contact verifier; normalize phone numbers and mask public reward DTOs while preserving admin-only detail.
 - Enforce reward-code ownership inside the database application function; shareable referral-link codes remain a separate flow.
 - Guide/driver rosters are served only through per-tour random link tokens (tour_guide_links, service-role only) that expire the day after departure; why: field staff need access without the admin code.
+- Seat assignment lives in reservation_seats (service-role only, unique per tour+seat); booking goes through create_reservation_with_seats, which prices seat surcharges in the database, and a status trigger frees seats on any cancellation; why: price and double-booking must be enforced server-side for every cancel path.
