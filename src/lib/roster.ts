@@ -10,6 +10,8 @@ export type RosterRow = {
   boardingPoint: string;
   note: string;
   checkedIn: boolean;
+  /** 지정석 투어의 좌석 번호 (자유석이면 빈 배열) */
+  seats?: number[];
 };
 
 export type RosterStop = { place: string; departTime: string; sortOrder: number };
@@ -58,7 +60,7 @@ function phoneText(p: string) {
   return d;
 }
 
-export const ROSTER_CSV_HEADER = ["순번", "승차지", "출발시간", "탑승자명", "탑승자 연락처", "예약자명", "예약자 연락처", "인원", "예약번호", "탑승확인", "요청사항"];
+export const ROSTER_CSV_HEADER = ["순번", "승차지", "출발시간", "탑승자명", "탑승자 연락처", "예약자명", "예약자 연락처", "인원", "좌석", "예약번호", "탑승확인", "요청사항"];
 
 /** UTF-8 BOM 포함 CSV (엑셀에서 한글이 깨지지 않음) */
 export function buildRosterCsv(groups: RosterGroup[]): string {
@@ -68,7 +70,7 @@ export function buildRosterCsv(groups: RosterGroup[]): string {
     for (const r of g.rows) {
       n += 1;
       lines.push(
-        [n, g.place, g.departTime, r.travelerName, phoneText(r.travelerPhone), r.customerName, phoneText(r.customerPhone), r.headcount, r.reservationNumber, r.checkedIn ? "O" : "", r.note]
+        [n, g.place, g.departTime, r.travelerName, phoneText(r.travelerPhone), r.customerName, phoneText(r.customerPhone), r.headcount, (r.seats ?? []).map((x) => `${x}번`).join(" "), r.reservationNumber, r.checkedIn ? "O" : "", r.note]
           .map(csvCell)
           .join(","),
       );

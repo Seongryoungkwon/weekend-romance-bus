@@ -121,6 +121,48 @@ export type Database = {
         }
         Relationships: []
       }
+      reservation_seats: {
+        Row: {
+          created_at: string
+          id: string
+          reservation_id: string
+          seat_no: number
+          surcharge: number
+          tour_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reservation_id: string
+          seat_no: number
+          surcharge?: number
+          tour_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reservation_id?: string
+          seat_no?: number
+          surcharge?: number
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservation_seats_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservation_seats_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reservations: {
         Row: {
           age_group: string
@@ -147,6 +189,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -178,6 +221,7 @@ export type Database = {
           refund_amount?: number
           refund_rate?: number
           reservation_number: string
+          seat_surcharge?: number
           status?: Database["public"]["Enums"]["reservation_status"]
           total_price?: number
           tour_id: string
@@ -209,6 +253,7 @@ export type Database = {
           refund_amount?: number
           refund_rate?: number
           reservation_number?: string
+          seat_surcharge?: number
           status?: Database["public"]["Enums"]["reservation_status"]
           total_price?: number
           tour_id?: string
@@ -413,6 +458,9 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_layout: string
+          seat_surcharge_front: number
+          seat_surcharge_single: number
           special_ends_at: string | null
           special_limit_count: number | null
           status: Database["public"]["Enums"]["tour_status"]
@@ -444,6 +492,9 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_layout?: string
+          seat_surcharge_front?: number
+          seat_surcharge_single?: number
           special_ends_at?: string | null
           special_limit_count?: number | null
           status?: Database["public"]["Enums"]["tour_status"]
@@ -475,6 +526,9 @@ export type Database = {
           price?: number
           region?: string
           remaining_seats?: number
+          seat_layout?: string
+          seat_surcharge_front?: number
+          seat_surcharge_single?: number
           special_ends_at?: string | null
           special_limit_count?: number | null
           status?: Database["public"]["Enums"]["tour_status"]
@@ -522,6 +576,58 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_move_seat: {
+        Args: { p_from: number; p_reservation_id: string; p_to: number }
+        Returns: undefined
+      }
+      admin_set_seat_layout: {
+        Args: {
+          p_front: number
+          p_layout: string
+          p_single: number
+          p_tour_id: string
+        }
+        Returns: {
+          course_description: string
+          cover_image: string
+          created_at: string
+          depart_date: string
+          dismissal_place: string
+          dismissal_time: string
+          excluded: string[]
+          gallery: string[]
+          id: string
+          included: string[]
+          is_social: boolean
+          is_special: boolean
+          itinerary: Json
+          list_price: number
+          meeting_place: string
+          meeting_points: string[]
+          meeting_time: string
+          min_departure_count: number
+          open_chat_url: string
+          price: number
+          region: string
+          remaining_seats: number
+          seat_layout: string
+          seat_surcharge_front: number
+          seat_surcharge_single: number
+          special_ends_at: string | null
+          special_limit_count: number | null
+          status: Database["public"]["Enums"]["tour_status"]
+          summary: string
+          theme: string
+          title: string
+          total_seats: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tours"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_update_tour: {
         Args: {
           p_depart_date: string
@@ -555,6 +661,9 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_layout: string
+          seat_surcharge_front: number
+          seat_surcharge_single: number
           special_ends_at: string | null
           special_limit_count: number | null
           status: Database["public"]["Enums"]["tour_status"]
@@ -597,6 +706,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -637,6 +747,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -683,6 +794,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -730,6 +842,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -778,6 +891,57 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_reservation_with_seats: {
+        Args: {
+          p_boarding_point: string
+          p_headcount: number
+          p_marketing_consent: boolean
+          p_name: string
+          p_note: string
+          p_phone: string
+          p_seats: number[]
+          p_tour_id: string
+        }
+        Returns: {
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -839,6 +1003,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -879,6 +1044,7 @@ export type Database = {
           refund_amount: number
           refund_rate: number
           reservation_number: string
+          seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
           total_price: number
           tour_id: string
@@ -904,6 +1070,13 @@ export type Database = {
       release_reward_code: {
         Args: { p_reservation_number: string }
         Returns: undefined
+      }
+      seat_surcharge_for: {
+        Args: {
+          p_seat: number
+          p_tour: Database["public"]["Tables"]["tours"]["Row"]
+        }
+        Returns: number
       }
       social_tour_stats: { Args: { p_tour_id: string }; Returns: Json }
     }

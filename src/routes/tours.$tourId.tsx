@@ -27,6 +27,9 @@ import { TourShareSheet } from "@/components/tour-share-sheet";
 import { WishlistButton } from "@/components/wishlist-button";
 import { WaitlistCard } from "@/components/waitlist-card";
 import { SocialProofToast } from "@/components/social-proof-toast";
+import { SeatMap } from "@/components/seat-map";
+import { getTakenSeats } from "@/lib/seats.functions";
+import { seatsLabel, toggleSeat, totalSeatSurcharge } from "@/lib/seat-map";
 
 
 
@@ -86,6 +89,24 @@ function TourDetail() {
   const [travelerPhone, setTravelerPhone] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [seats, setSeats] = useState<number[]>([]);
+  const fetchTakenSeats = useServerFn(getTakenSeats);
+  const seatMode = tour?.seat_layout === "premium28";
+  const { data: takenSeatsData, refetch: refetchSeats } = useQuery({
+    queryKey: ["taken-seats", tourId],
+    queryFn: () => fetchTakenSeats({ data: { tourId } }),
+    enabled: seatMode,
+    refetchInterval: 30_000,
+  });
+  const takenSeats = useMemo(() => takenSeatsData ?? [], [takenSeatsData]);
+  useEffect(() => {
+    // 인원을 줄이면 넘치는 좌석 선택을 정리하고, 남이 먼저 가져간 좌석은 해제합니다.
+    setSeats((prev) => {
+      const next = prev.filter((s) => !takenSeats.includes(s)).slice(0, headcount);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [headcount, takenSeats]);
+  const surchargeTotal = seatMode ? totalSeatSurcharge(seats, tour?.seat_surcharge_front ?? 0, tour?.seat_surcharge_single ?? 0) : 0;
   const [activePhoto, setActivePhoto] = useState(0);
 
   const { data: boardingPoints } = useQuery(boardingPointsQuery(tourId));
@@ -155,6 +176,10 @@ function TourDetail() {
       toast.error("탑승자 대표 연락처를 숫자로 정확히 입력해 주세요.");
       return;
     }
+    if (seatMode && seats.length !== headcount) {
+      toast.error(`좌석을 ${headcount}개 골라 주세요. (지금 ${seats.length}개)`);
+      return;
+    }
     if (!policyAgreed) {
       toast.error("취소 · 환불 정책에 동의해 주세요.");
       return;
@@ -177,6 +202,7 @@ function TourDetail() {
           gender: (tour.is_social ? gender : "") as "" | "male" | "female" | "na",
           travelerName: travelerDiffers ? travelerName.trim() : "",
           travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
+          seats: seatMode ? seats : [],
 
 
         },
@@ -192,6 +218,7 @@ function TourDetail() {
       navigate({ to: "/payment/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "예약에 실패했어요.");
+      if (seatMode) void refetchSeats();
     } finally {
       setSubmitting(false);
     }
@@ -474,6 +501,28 @@ function TourDetail() {
               </p>
             </div>
 
+            {seatMode && (
+              <div>
+                <Label>좌석 선택</Label>
+                <p className="mb-2 mt-1 text-sm text-muted-foreground">
+                  인원수만큼 원하는 자리를 눌러 주세요. ({seats.length}/{headcount})
+                </p>
+                <SeatMap
+                  taken={takenSeats}
+                  selected={seats}
+                  front={tour.seat_surcharge_front}
+                  single={tour.seat_surcharge_single}
+                  onSeatClick={(seat) => setSeats((prev) => toggleSeat(prev, seat, headcount, takenSeats))}
+                />
+                {seats.length > 0 && (
+                  <p className="mt-2 text-sm font-medium">
+                    선택한 좌석: {seatsLabel(seats)}
+                    {surchargeTotal > 0 && <span className="text-muted-foreground"> · 좌석 추가요금 {formatPrice(surchargeTotal)}</span>}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div>
               <Label htmlFor="name">예약자명</Label>
               <Input id="name" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="홍길동" />
@@ -622,10 +671,10 @@ function TourDetail() {
 
             <div className="flex items-center justify-between border-t border-border pt-4">
               <span className="text-sm text-muted-foreground">총 결제 예정 금액</span>
-              <span className="text-xl font-bold">{formatPrice(tour.price * headcount)}</span>
+              <span className="text-xl font-bold">{formatPrice(tour.price * headcount + surchargeTotal)}</span>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed}>
+            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed || (seatMode && seats.length !== headcount)}>
               {soldOut ? "예약 마감된 투어예요" : submitting ? "좌석 확보 중..." : "결제하기"}
             </Button>
             <p className="text-center text-xs text-muted-foreground">

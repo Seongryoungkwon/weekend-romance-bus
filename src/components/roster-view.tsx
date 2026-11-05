@@ -83,6 +83,7 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">
                     {r.travelerName} <span className="text-sm text-muted-foreground">· {r.headcount}명</span>
+                    {r.seats && r.seats.length > 0 && <span className="ml-1 rounded bg-primary/10 px-1.5 py-0.5 text-sm font-semibold text-primary">좌석 {r.seats.join(", ")}번</span>}
                   </p>
                   {r.customerName !== r.travelerName && (
                     <p className="text-xs text-muted-foreground">예약자 {r.customerName}</p>

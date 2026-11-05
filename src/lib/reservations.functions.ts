@@ -45,6 +45,8 @@ const createSchema = z.object({
   // 예약자와 실제 탑승 대표자가 다른 경우에만 입력됩니다 (안내 문자 발송용, 본인확인에는 사용하지 않음).
   travelerName: z.string().trim().max(30).optional().default(""),
   travelerPhone: z.union([phoneSchema, z.literal("")]).optional().default(""),
+  // 지정석 투어에서만 사용 (자유석이면 빈 배열). 추가요금은 DB에서 계산합니다.
+  seats: z.array(z.number().int().min(1).max(28)).max(20).optional().default([]),
 });
 
 
@@ -61,7 +63,7 @@ export const createReservation = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ReservationDetail> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_with_marketing", {
+    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_with_seats", {
       p_tour_id: data.tourId,
       p_name: data.name,
       p_phone: data.phone,
@@ -69,6 +71,7 @@ export const createReservation = createServerFn({ method: "POST" })
       p_boarding_point: data.boardingPoint,
       p_note: data.note ?? "",
       p_marketing_consent: data.marketingConsent,
+      p_seats: data.seats ?? [],
     });
 
     if (error) throw new Error(friendly(error.message));

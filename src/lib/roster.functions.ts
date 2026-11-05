@@ -42,6 +42,12 @@ async function loadRoster(tourId: string): Promise<RosterData | null> {
     db.from("tour_boarding_points").select("place, depart_time, sort_order").eq("tour_id", tourId),
   ]);
   if (error) throw new Error(error.message);
+  const ids = (rows ?? []).map((r) => r.id);
+  const { data: seatRows } = ids.length
+    ? await db.from("reservation_seats").select("reservation_id, seat_no").in("reservation_id", ids)
+    : { data: [] as { reservation_id: string; seat_no: number }[] };
+  const seatsBy = new Map<string, number[]>();
+  for (const s of seatRows ?? []) seatsBy.set(s.reservation_id, [...(seatsBy.get(s.reservation_id) ?? []), s.seat_no].sort((a, b) => a - b));
   return {
     tourId: tour.id,
     title: tour.title,
@@ -58,6 +64,7 @@ async function loadRoster(tourId: string): Promise<RosterData | null> {
       boardingPoint: r.boarding_point,
       note: r.note ?? "",
       checkedIn: Boolean(r.checked_in_at),
+      seats: seatsBy.get(r.id) ?? [],
     })),
   };
 }

@@ -67,6 +67,7 @@ import { ageGroupLabel, genderLabel } from "@/lib/social";
 import { AdminTourCreate } from "@/components/admin-tour-create";
 import { AdminRoster } from "@/components/admin-roster";
 import { AdminTourEdit } from "@/components/admin-tour-edit";
+import { AdminSeatLayout } from "@/components/admin-seat-layout";
 
 
 
@@ -353,6 +354,7 @@ function AdminPage() {
       {tours && <AdminRoster code={code} />}
       {tours && <AdminTourCreate code={code} />}
       {tours && <AdminTourEdit code={code} />}
+      {tours && <AdminSeatLayout code={code} />}
 
       {tours && (
         <section className="mt-8 space-y-4">

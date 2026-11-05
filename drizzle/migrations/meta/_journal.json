@@ -148,6 +148,13 @@
       "when": 1793747413191,
       "tag": "0020_admin_update_tour",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1793836830024,
+      "tag": "0021_bus_seat_selection",
+      "breakpoints": true
     }
   ]
 }
