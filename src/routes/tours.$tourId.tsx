@@ -29,6 +29,8 @@ import { WaitlistCard } from "@/components/waitlist-card";
 import { SocialProofToast } from "@/components/social-proof-toast";
 import { SeatMap } from "@/components/seat-map";
 import { getTakenSeats } from "@/lib/seats.functions";
+import { logFunnelEvent } from "@/lib/funnel.functions";
+import { funnelSessionId } from "@/lib/funnel";
 import { seatsLabel, toggleSeat, totalSeatSurcharge } from "@/lib/seat-map";
 
 
@@ -106,6 +108,16 @@ function TourDetail() {
       return next.length === prev.length ? prev : next;
     });
   }, [headcount, takenSeats]);
+  const logFunnel = useServerFn(logFunnelEvent);
+  const trackFunnel = (step: "seat_select_start" | "seat_select_complete" | "reservation_submitted", reservationNumber?: string) => {
+    if (!tour) return;
+    window.__lovableEvents?.track?.(`project.${step}`, { seat_layout: tour.seat_layout });
+    void logFunnel({ data: { sessionId: funnelSessionId(), tourId: tour.id, step, reservationNumber } }).catch(() => {});
+  };
+  useEffect(() => {
+    if (seatMode && headcount > 0 && seats.length === headcount) trackFunnel("seat_select_complete");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seatMode, seats.length, headcount]);
   const surchargeTotal = seatMode ? totalSeatSurcharge(seats, tour?.seat_surcharge_front ?? 0, tour?.seat_surcharge_single ?? 0) : 0;
   const [activePhoto, setActivePhoto] = useState(0);
 
@@ -207,6 +219,7 @@ function TourDetail() {
 
         },
       });
+      if (seatMode) trackFunnel("reservation_submitted", reservation.reservationNumber);
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
       saveRecentReservation({
         reservationNumber: reservation.reservationNumber,
@@ -512,7 +525,10 @@ function TourDetail() {
                   selected={seats}
                   front={tour.seat_surcharge_front}
                   single={tour.seat_surcharge_single}
-                  onSeatClick={(seat) => setSeats((prev) => toggleSeat(prev, seat, headcount, takenSeats))}
+                  onSeatClick={(seat) => {
+                    if (seats.length === 0) trackFunnel("seat_select_start");
+                    setSeats((prev) => toggleSeat(prev, seat, headcount, takenSeats));
+                  }}
                 />
                 {seats.length > 0 && (
                   <p className="mt-2 text-sm font-medium">

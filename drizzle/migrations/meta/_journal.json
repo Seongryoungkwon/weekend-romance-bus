@@ -155,6 +155,13 @@
       "when": 1793836830024,
       "tag": "0021_bus_seat_selection",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794003303849,
+      "tag": "0022_funnel_events",
+      "breakpoints": true
     }
   ]
 }

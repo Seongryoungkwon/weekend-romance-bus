@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.reservation_submitted": {
+      "event_schema_version": 1,
+      "description": "좌석 지정 투어 예약 접수가 완료됐다.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seat_layout": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "project.seat_select_complete": {
+      "event_schema_version": 1,
+      "description": "인원수만큼 좌석 선택을 마쳤다.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seat_layout": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "project.seat_select_start": {
+      "event_schema_version": 1,
+      "description": "좌석 지정 투어에서 첫 좌석을 눌렀다.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "seat_layout": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

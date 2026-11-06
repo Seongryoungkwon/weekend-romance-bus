@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      funnel_events: {
+        Row: {
+          created_at: string
+          id: string
+          reservation_number: string | null
+          session_id: string
+          step: string
+          tour_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reservation_number?: string | null
+          session_id: string
+          step: string
+          tour_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reservation_number?: string | null
+          session_id?: string
+          step?: string
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_events_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number

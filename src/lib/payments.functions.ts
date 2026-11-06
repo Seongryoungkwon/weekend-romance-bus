@@ -131,6 +131,23 @@ export const confirmPayment = createServerFn({ method: "POST" })
       const { issueInviteRewards } = await import("@/lib/referrals.functions");
       await issueInviteRewards();
 
+      // 좌석 선택 퍼널: 예약 접수 이벤트가 있는 세션에 결제 완료를 기록합니다.
+      const { data: submitted } = await supabaseAdmin
+        .from("funnel_events")
+        .select("session_id, tour_id")
+        .eq("reservation_number", reservationNumber)
+        .eq("step", "reservation_submitted")
+        .limit(1)
+        .maybeSingle();
+      if (submitted) {
+        await supabaseAdmin.from("funnel_events").insert({
+          session_id: submitted.session_id,
+          tour_id: submitted.tour_id,
+          step: "payment_completed",
+          reservation_number: reservationNumber,
+        });
+      }
+
     }
 
     const { data: row } = await supabaseAdmin
