@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatFullDate } from "@/lib/format";
+import { useQuery } from "@tanstack/react-query";
+import { boardingLabel, boardingPointsQuery } from "@/lib/boarding-points";
+import { BoardingFindGuide } from "@/components/boarding-find-guide";
 import {
   DEPARTURE_STAGE_LABEL,
   DEPARTURE_STAGE_MESSAGE,
@@ -127,6 +130,8 @@ function StatusPage() {
         </div>
       )}
 
+      {result && <FindMyBus tourId={result.tourId} boardingPoint={result.boardingPoint} />}
+
       <p className="mt-8 text-center text-sm text-muted-foreground">
         예약 내용을 바꾸거나 취소하려면{" "}
         <Link to="/lookup" className="font-medium text-primary">
@@ -135,5 +140,21 @@ function StatusPage() {
         에서 확인해 주세요.
       </p>
     </div>
+  );
+}
+
+function FindMyBus({ tourId, boardingPoint }: { tourId: string; boardingPoint: string }) {
+  const { data: points } = useQuery(boardingPointsQuery(tourId));
+  const mine = (points ?? []).find((p) => boardingLabel(p) === boardingPoint || p.place === boardingPoint);
+  if (!mine) return null;
+  return (
+    <section className="mt-6 rounded-2xl bg-card p-6 shadow-soft">
+      <h2 className="text-lg font-bold">당일 버스 찾는 법</h2>
+      <p className="mt-1 text-base font-medium">
+        {mine.place} {mine.depart_time && `· ${mine.depart_time} 출발`}
+      </p>
+      {mine.address && <p className="text-sm text-muted-foreground">{mine.address}</p>}
+      <BoardingFindGuide point={mine} alwaysShowSign />
+    </section>
   );
 }

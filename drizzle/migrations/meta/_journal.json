@@ -162,6 +162,20 @@
       "when": 1794003303849,
       "tag": "0022_funnel_events",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794485474166,
+      "tag": "0023_walking_boarding_guide_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794485488875,
+      "tag": "0024_tour_reviews_public_columns",
+      "breakpoints": true
     }
   ]
 }

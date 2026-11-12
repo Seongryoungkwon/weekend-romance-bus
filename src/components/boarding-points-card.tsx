@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, MapPin } from "lucide-react";
 import { kakaoMapUrl, naverMapUrl, type BoardingPoint } from "@/lib/boarding-points";
 import { MEETING_NOTICE } from "@/lib/refund-policy";
+import { BoardingFindGuide } from "@/components/boarding-find-guide";
 
 function MapButtons({ point }: { point: BoardingPoint }) {
   return (
@@ -65,6 +66,7 @@ export function BoardingPointsCard({
           <p className="mt-1 text-sm text-muted-foreground">{first.place}</p>
           {first.address && <p className="text-xs text-muted-foreground">{first.address}</p>}
           <MapButtons point={first} />
+          <BoardingFindGuide point={first} />
         </>
       ) : (
         <>
@@ -89,6 +91,7 @@ export function BoardingPointsCard({
                 <p className="mt-1 font-medium">{point.place}</p>
                 {point.address && <p className="text-xs text-muted-foreground">{point.address}</p>}
                 <MapButtons point={point} />
+                <BoardingFindGuide point={point} />
               </li>
             ))}
           </ol>

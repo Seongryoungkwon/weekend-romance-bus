@@ -6,6 +6,8 @@ export type DepartureStage = "confirmed" | "waiting" | "closed";
 
 export type DepartureStatus = {
   reservationNumber: string;
+  tourId: string;
+  boardingPoint: string;
   tourTitle: string;
   departDate: string;
   meetingTime: string;
@@ -44,7 +46,7 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
 
     const { data: row, error } = await supabaseAdmin
       .from("reservations")
-      .select("reservation_number, phone, tour_id")
+      .select("reservation_number, phone, tour_id, boarding_point")
       .eq("reservation_number", data.reservationNumber)
       .maybeSingle();
 
@@ -71,6 +73,8 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
 
     return {
       reservationNumber: row.reservation_number,
+      tourId: row.tour_id,
+      boardingPoint: row.boarding_point,
       tourTitle: tour.title,
       departDate: tour.depart_date,
       meetingTime: tour.meeting_time ?? "",

@@ -227,6 +227,8 @@ function AdminPage() {
             place: p.place.trim(),
             address: p.address.trim(),
             departTime: p.departTime.trim(),
+            photoUrl: p.photoUrl.trim(),
+            findTip: p.findTip.trim(),
           })),
         },
       });
@@ -716,6 +718,30 @@ function AdminPage() {
                         }
                       />
                     </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Input
+                        value={point.photoUrl}
+                        maxLength={500}
+                        placeholder="현장 사진 주소 (https://...)"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, photoUrl: e.target.value } : p)),
+                          )
+                        }
+                      />
+                      <Input
+                        value={point.findTip}
+                        maxLength={200}
+                        placeholder="버스 찾는 법 (예: 6번 출구 나와 편의점 앞)"
+                        onChange={(e) =>
+                          patchPoints(
+                            tour.id,
+                            list.map((p, i) => (i === index ? { ...p, findTip: e.target.value } : p)),
+                          )
+                        }
+                      />
+                    </div>
                     <div className="flex gap-2">
                       <Button
                         type="button"
@@ -753,7 +779,7 @@ function AdminPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => patchPoints(tour.id, [...list, { place: "", address: "", departTime: "" }])}
+                    onClick={() => patchPoints(tour.id, [...list, { place: "", address: "", departTime: "", photoUrl: "", findTip: "" }])}
                   >
                     승차지점 추가
                   </Button>

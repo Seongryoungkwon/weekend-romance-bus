@@ -379,7 +379,7 @@ export const listSocialReservations = createServerFn({ method: "POST" })
     }));
   });
 
-export type AdminBoardingPoint = { place: string; address: string; departTime: string };
+export type AdminBoardingPoint = { place: string; address: string; departTime: string; photoUrl: string; findTip: string };
 
 export type AdminTourBoarding = {
   id: string;
@@ -404,14 +404,14 @@ export const listToursForBoarding = createServerFn({ method: "POST" })
 
     const { data: points, error: pointError } = await supabaseAdmin
       .from("tour_boarding_points")
-      .select("tour_id, sort_order, place, address, depart_time")
+      .select("tour_id, sort_order, place, address, depart_time, photo_url, find_tip")
       .order("sort_order", { ascending: true });
     if (pointError) throw new Error(pointError.message);
 
     const byTour = new Map<string, AdminBoardingPoint[]>();
     for (const p of points ?? []) {
       const list = byTour.get(p.tour_id) ?? [];
-      list.push({ place: p.place, address: p.address ?? "", departTime: p.depart_time ?? "" });
+      list.push({ place: p.place, address: p.address ?? "", departTime: p.depart_time ?? "", photoUrl: p.photo_url ?? "", findTip: p.find_tip ?? "" });
       byTour.set(p.tour_id, list);
     }
 
@@ -437,6 +437,8 @@ export const saveBoardingPoints = createServerFn({ method: "POST" })
               place: z.string().trim().min(1).max(100),
               address: z.string().trim().max(200),
               departTime: z.string().trim().max(10),
+              photoUrl: z.union([z.literal(""), z.string().trim().url().max(500).refine((u) => u.startsWith("https://"), "사진 주소는 https로 시작해야 해요.")]).default(""),
+              findTip: z.string().trim().max(200).default(""),
             }),
           )
           .max(20),
@@ -456,6 +458,8 @@ export const saveBoardingPoints = createServerFn({ method: "POST" })
           place: p.place,
           address: p.address,
           depart_time: p.departTime,
+          photo_url: p.photoUrl,
+          find_tip: p.findTip,
         })),
       );
       if (error) throw new Error(error.message);
@@ -664,6 +668,9 @@ export type AdminEditableTour = {
   remainingSeats: number;
   minDepartureCount: number;
   status: string;
+  walkingLevel?: string;
+  walkingDistance?: string;
+  walkingNote?: string;
 };
 
 /** 수정 가능한 투어 목록 (취소·종료 제외) */
@@ -674,7 +681,7 @@ export const listToursForEdit = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("tours")
-      .select("id, title, depart_date, price, total_seats, remaining_seats, min_departure_count, status")
+      .select("id, title, depart_date, price, total_seats, remaining_seats, min_departure_count, status, walking_level, walking_distance, walking_note")
       .in("status", ["open", "closed"])
       .order("depart_date", { ascending: true });
     if (error) throw new Error(error.message);
@@ -687,6 +694,9 @@ export const listToursForEdit = createServerFn({ method: "POST" })
       remainingSeats: t.remaining_seats,
       minDepartureCount: t.min_departure_count,
       status: t.status,
+      walkingLevel: t.walking_level,
+      walkingDistance: t.walking_distance,
+      walkingNote: t.walking_note,
     }));
   });
 
@@ -735,4 +745,27 @@ export const updateTourByAdmin = createServerFn({ method: "POST" })
       totalSeats: t.total_seats, remainingSeats: t.remaining_seats,
       minDepartureCount: t.min_departure_count, status: t.status,
     };
+  });
+
+/** 체력 부담 안내(걷기 정도·거리·메모) 저장 */
+export const saveWalkingInfoByAdmin = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    codeSchema
+      .extend({
+        tourId: z.string().uuid(),
+        walkingLevel: z.enum(["", "easy", "moderate", "active"]),
+        walkingDistance: z.string().trim().max(40),
+        walkingNote: z.string().trim().max(200),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    assertCode(data.code);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("tours")
+      .update({ walking_level: data.walkingLevel, walking_distance: data.walkingDistance, walking_note: data.walkingNote })
+      .eq("id", data.tourId);
+    if (error) throw new Error("체력 부담 안내를 저장하지 못했어요.");
+    return { ok: true };
   });

@@ -7,6 +7,8 @@ export type BoardingPoint = {
   place: string;
   address: string;
   depart_time: string;
+  photo_url: string;
+  find_tip: string;
 };
 
 /** 출발 전 이용안내 문자 정책 문구 */
@@ -19,7 +21,7 @@ export const boardingPointsQuery = (tourId: string) =>
     queryFn: async (): Promise<BoardingPoint[]> => {
       const { data, error } = await supabase
         .from("tour_boarding_points")
-        .select("id, sort_order, place, address, depart_time")
+        .select("id, sort_order, place, address, depart_time, photo_url, find_tip")
         .eq("tour_id", tourId)
         .order("sort_order", { ascending: true });
       if (error) throw new Error(error.message);
@@ -34,7 +36,7 @@ export const allBoardingPointsQuery = queryOptions({
   queryFn: async (): Promise<TourBoardingPoint[]> => {
     const { data, error } = await supabase
       .from("tour_boarding_points")
-      .select("id, tour_id, sort_order, place, address, depart_time")
+      .select("id, tour_id, sort_order, place, address, depart_time, photo_url, find_tip")
       .order("place", { ascending: true });
     if (error) throw new Error(error.message);
     return (data ?? []) as TourBoardingPoint[];

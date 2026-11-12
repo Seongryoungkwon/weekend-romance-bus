@@ -23,6 +23,8 @@ import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 import { BoardingPointsCard } from "@/components/boarding-points-card";
+import { WalkingInfoCard } from "@/components/walking-info-card";
+import { TourReviewsSection } from "@/components/tour-reviews-section";
 import { TourShareSheet } from "@/components/tour-share-sheet";
 import { WishlistButton } from "@/components/wishlist-button";
 import { WaitlistCard } from "@/components/waitlist-card";
@@ -391,6 +393,8 @@ function TourDetail() {
 
 
 
+          <WalkingInfoCard level={tour.walking_level} distance={tour.walking_distance} note={tour.walking_note} />
+
           <section className="grid gap-4 sm:grid-cols-2">
             <BoardingPointsCard
               points={boardingPoints ?? []}
@@ -411,6 +415,8 @@ function TourDetail() {
           </section>
 
           <p className="rounded-2xl bg-secondary p-4 text-sm text-muted-foreground">{PRE_DEPARTURE_NOTICE}</p>
+
+          <TourReviewsSection tourTitle={tour.title} />
 
           <section className="rounded-2xl bg-card p-6 shadow-soft">
             <h2 className="text-xl font-bold">코스 타임라인</h2>

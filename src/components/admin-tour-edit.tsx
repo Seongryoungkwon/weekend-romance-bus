@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatShortDate, formatPrice } from "@/lib/format";
-import { listToursForEdit, updateTourByAdmin, type AdminEditableTour } from "@/lib/admin.functions";
+import { listToursForEdit, saveWalkingInfoByAdmin, updateTourByAdmin, type AdminEditableTour } from "@/lib/admin.functions";
+import { WALKING_LEVEL_LABEL, WALKING_LEVELS } from "@/lib/reviews";
 import { bookedSeats } from "@/lib/tour-edit";
 
 type Draft = { title: string; price: string; totalSeats: string; departDate: string; minDepartureCount: string };
@@ -156,10 +157,61 @@ export function AdminTourEdit({ code }: { code: string }) {
                   </Button>
                 )}
               </div>
+
+              <WalkingEditor key={tour.id} code={code} tour={tour} />
             </>
           )}
         </div>
       )}
     </section>
+  );
+}
+
+function WalkingEditor({ code, tour }: { code: string; tour: AdminEditableTour }) {
+  const saveFn = useServerFn(saveWalkingInfoByAdmin);
+  const [level, setLevel] = useState(tour.walkingLevel ?? "");
+  const [distance, setDistance] = useState(tour.walkingDistance ?? "");
+  const [note, setNote] = useState(tour.walkingNote ?? "");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    try {
+      await saveFn({
+        data: { code, tourId: tour.id, walkingLevel: level as "" | "easy" | "moderate" | "active", walkingDistance: distance, walkingNote: note },
+      });
+      toast.success("체력 부담 안내를 저장했어요.");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl bg-secondary p-4">
+      <h3 className="font-bold">체력 부담 안내</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
+          <Label htmlFor="walk-level">걷기 정도</Label>
+          <select id="walk-level" value={level} onChange={(e) => setLevel(e.target.value)}
+            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base">
+            <option value="">표시 안 함</option>
+            {WALKING_LEVELS.map((l) => (
+              <option key={l} value={l}>{WALKING_LEVEL_LABEL[l]}</option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="walk-distance">총 걷는 거리</Label>
+          <Input id="walk-distance" maxLength={40} value={distance} onChange={(e) => setDistance(e.target.value)} placeholder="약 2km" />
+        </div>
+        <div className="space-y-1 sm:col-span-2">
+          <Label htmlFor="walk-note">추가 안내</Label>
+          <Input id="walk-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="계단 없음 · 휠체어 이동 가능 구간 많음" />
+        </div>
+      </div>
+      <Button variant="outline" className="h-12" disabled={saving} onClick={save}>체력 부담 안내 저장</Button>
+    </div>
   );
 }

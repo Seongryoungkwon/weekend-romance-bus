@@ -366,7 +366,9 @@ export type Database = {
           address: string
           created_at: string
           depart_time: string
+          find_tip: string
           id: string
+          photo_url: string
           place: string
           sort_order: number
           tour_id: string
@@ -375,7 +377,9 @@ export type Database = {
           address?: string
           created_at?: string
           depart_time?: string
+          find_tip?: string
           id?: string
+          photo_url?: string
           place: string
           sort_order?: number
           tour_id: string
@@ -384,7 +388,9 @@ export type Database = {
           address?: string
           created_at?: string
           depart_time?: string
+          find_tip?: string
           id?: string
+          photo_url?: string
           place?: string
           sort_order?: number
           tour_id?: string
@@ -420,6 +426,54 @@ export type Database = {
             foreignKeyName: "tour_guide_links_tour_id_fkey"
             columns: ["tour_id"]
             isOneToOne: true
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tour_reviews: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          is_hidden: boolean
+          rating: number
+          reservation_id: string
+          reviewer_name: string
+          tour_id: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          rating: number
+          reservation_id: string
+          reviewer_name?: string
+          tour_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          rating?: number
+          reservation_id?: string
+          reviewer_name?: string
+          tour_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_reviews_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tour_reviews_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: false
             referencedRelation: "tours"
             referencedColumns: ["id"]
           },
@@ -503,6 +557,9 @@ export type Database = {
           theme: string
           title: string
           total_seats: number
+          walking_distance: string
+          walking_level: string
+          walking_note: string
         }
         Insert: {
           course_description?: string
@@ -537,6 +594,9 @@ export type Database = {
           theme: string
           title: string
           total_seats: number
+          walking_distance?: string
+          walking_level?: string
+          walking_note?: string
         }
         Update: {
           course_description?: string
@@ -571,6 +631,9 @@ export type Database = {
           theme?: string
           title?: string
           total_seats?: number
+          walking_distance?: string
+          walking_level?: string
+          walking_note?: string
         }
         Relationships: []
       }
@@ -655,6 +718,9 @@ export type Database = {
           theme: string
           title: string
           total_seats: number
+          walking_distance: string
+          walking_level: string
+          walking_note: string
         }
         SetofOptions: {
           from: "*"
@@ -706,6 +772,9 @@ export type Database = {
           theme: string
           title: string
           total_seats: number
+          walking_distance: string
+          walking_level: string
+          walking_note: string
         }
         SetofOptions: {
           from: "*"
