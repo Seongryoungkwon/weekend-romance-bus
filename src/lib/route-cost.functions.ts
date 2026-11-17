@@ -29,7 +29,7 @@ export const calcBusRoute = createServerFn({ method: "POST" })
         if (!d) return { ok: false, error: `"${q}" 장소를 찾지 못했어요. 더 정확히 적어 주세요.` };
         pts.push({ x: d.x, y: d.y, name: q, resolved: d.place_name });
       }
-      const o = pts[0], dst = pts[pts.length - 1], way = pts.slice(1, -1);
+      const o = pts[0]!, dst = pts[pts.length - 1]!, way = pts.slice(1, -1);
       const u = new URL("https://apis-navi.kakaomobility.com/v1/directions");
       u.searchParams.set("origin", `${o.x},${o.y}`);
       u.searchParams.set("destination", `${dst.x},${dst.y}`);

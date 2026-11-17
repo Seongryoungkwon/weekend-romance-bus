@@ -79,7 +79,7 @@ export function AdminBusCost({ adminCode }: { adminCode: string }) {
               </div>
             ))}
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" className="h-12" disabled={places.length >= 7} onClick={() => setPlaces([...places.slice(0, -1), "", places[places.length - 1]])}><Plus className="h-4 w-4" /> 경유지 추가</Button>
+              <Button type="button" variant="outline" className="h-12" disabled={places.length >= 7} onClick={() => setPlaces([...places.slice(0, -1), "", places[places.length - 1] ?? ""])}><Plus className="h-4 w-4" /> 경유지 추가</Button>
               <Button type="button" className="h-12" disabled={busy} onClick={runRoute}>{busy ? "계산 중…" : "거리·통행료 계산해서 반영"}</Button>
             </div>
             {routeMsg && <p className="text-sm text-muted-foreground" aria-live="polite">{routeMsg}</p>}
