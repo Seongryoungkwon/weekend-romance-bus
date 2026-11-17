@@ -9,7 +9,7 @@ import { SeatMap } from "@/components/seat-map";
 import { formatShortDate } from "@/lib/format";
 import { listToursForEdit, type AdminEditableTour } from "@/lib/admin.functions";
 import { getSeatsForAdmin, moveSeatByAdmin, setSeatLayoutByAdmin, type AdminSeatInfo } from "@/lib/seats.functions";
-import { SEAT_LAYOUT_LABEL, type SeatLayout } from "@/lib/seat-map";
+import { isAssignedSeatLayout, SEAT_LAYOUT_LABEL, type SeatLayout } from "@/lib/seat-map";
 
 export function AdminSeatLayout({ code }: { code: string }) {
   const listFn = useServerFn(listToursForEdit);
@@ -41,7 +41,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
       const next = await getFn({ data: { code, tourId: id } });
       setInfo(next);
       setLayout(next.layout as SeatLayout);
-      if (next.layout === "premium28") {
+      if (isAssignedSeatLayout(next.layout)) {
         setFront(String(next.front));
         setSingle(String(next.single));
       }
@@ -121,14 +121,14 @@ export function AdminSeatLayout({ code }: { code: string }) {
         <>
           <fieldset className="space-y-3">
             <legend className="text-base font-semibold">버스 형태</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(["free", "premium28"] as SeatLayout[]).map((l) => (
-                <Button key={l} type="button" variant={layout === l ? "default" : "outline"} className="h-14" onClick={() => setLayout(l)}>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {(["free", "premium28", "premium28_21"] as SeatLayout[]).map((l) => (
+                <Button key={l} type="button" variant={layout === l ? "default" : "outline"} className="h-auto min-h-14 whitespace-normal py-2 text-sm" onClick={() => setLayout(l)}>
                   {SEAT_LAYOUT_LABEL[l]}
                 </Button>
               ))}
             </div>
-            {layout === "premium28" && (
+            {isAssignedSeatLayout(layout) && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="sur-front">맨 앞줄 추가요금(원)</Label>
@@ -140,15 +140,15 @@ export function AdminSeatLayout({ code }: { code: string }) {
                 </div>
               </div>
             )}
-            <p className="text-sm text-muted-foreground">
-              우등으로 바꾸면 좌석 수가 28석으로 맞춰져요. 이미 예약이 있는 회차는 형태를 바꿀 수 없고, 추가요금만 바꿀 수 있어요(이미 결제한 분 요금은 그대로예요).
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              1+2는 왼쪽 운전석 쪽이 1인석, 2+1은 왼쪽 운전석 쪽이 2인석이에요. 우등은 28석으로 맞춰지며, 이미 예약이 있는 회차는 형태를 바꿀 수 없고 추가요금만 바꿀 수 있어요.
             </p>
             <Button type="button" className="h-14 w-full" disabled={busy} onClick={saveLayout}>
               저장하기
             </Button>
           </fieldset>
 
-          {info.layout === "premium28" && (
+          {isAssignedSeatLayout(info.layout) && (
             <div className="space-y-2">
               <p className="text-base font-semibold">좌석 현황</p>
               <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -161,6 +161,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
                 selected={moving ? [moving] : []}
                 front={info.front}
                 single={info.single}
+                layout={isAssignedSeatLayout(info.layout) ? info.layout : "premium28"}
                 takenClickable
                 onSeatClick={onSeat}
                 labelFor={(seat) => {

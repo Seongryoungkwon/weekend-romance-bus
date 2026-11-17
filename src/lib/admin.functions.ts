@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fullRefund } from "@/lib/refund-policy";
 import { getNotifyPhone } from "@/lib/notify-phone";
+import { seatCountForLayout } from "@/lib/seat-map";
 
 const codeSchema = z.object({ code: z.string().trim().min(4).max(100) });
 const cancelTourSchema = codeSchema.extend({ tourId: z.string().uuid() });
@@ -602,6 +603,9 @@ const createToursSchema = codeSchema.extend({
   price: z.number().int().positive().max(10_000_000),
   totalSeats: z.number().int().min(1).max(100),
   minDepartureCount: z.number().int().min(0).max(100),
+  seatLayout: z.enum(["free", "premium28", "premium28_21"]),
+  seatSurchargeFront: z.number().int().min(0).max(100000),
+  seatSurchargeSingle: z.number().int().min(0).max(100000),
   dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(30),
   points: z
     .array(
@@ -623,8 +627,9 @@ export const createToursByAdmin = createServerFn({ method: "POST" })
     const { validateNewTour } = await import("@/lib/tour-create");
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
     const points = data.points.filter((p) => p.place);
+    const totalSeats = seatCountForLayout(data.seatLayout, data.totalSeats);
     const errors = validateNewTour(
-      { ...data, boardingPlaces: points.map((p) => p.place) },
+      { ...data, totalSeats, boardingPlaces: points.map((p) => p.place) },
       today,
     );
     if (errors.length) throw new Error(errors[0]);
@@ -641,9 +646,12 @@ export const createToursByAdmin = createServerFn({ method: "POST" })
       meeting_time: first.departTime,
       meeting_points: points.map((p) => p.place),
       price: data.price,
-      total_seats: data.totalSeats,
-      remaining_seats: data.totalSeats,
+      total_seats: totalSeats,
+      remaining_seats: totalSeats,
       min_departure_count: data.minDepartureCount,
+      seat_layout: data.seatLayout,
+      seat_surcharge_front: data.seatSurchargeFront,
+      seat_surcharge_single: data.seatSurchargeSingle,
     }));
     const { data: created, error } = await supabaseAdmin.from("tours").insert(rows).select("id, depart_date");
     if (error || !created) throw new Error(error?.message ?? "투어를 저장하지 못했어요.");

@@ -33,7 +33,8 @@ import { SeatMap } from "@/components/seat-map";
 import { getTakenSeats } from "@/lib/seats.functions";
 import { logFunnelEvent } from "@/lib/funnel.functions";
 import { funnelSessionId } from "@/lib/funnel";
-import { seatsLabel, toggleSeat, totalSeatSurcharge } from "@/lib/seat-map";
+import { isAssignedSeatLayout, seatsLabel, toggleSeat, totalSeatSurcharge } from "@/lib/seat-map";
+import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 
 
 
@@ -86,8 +87,8 @@ function TourDetail() {
   const [phone, setPhone] = useState("");
   const [boardingPoint, setBoardingPoint] = useState("");
   const [note, setNote] = useState("");
-  const [ageGroup, setAgeGroup] = useState("");
-  const [gender, setGender] = useState("");
+  const [ageGroup, setAgeGroup] = useState<AgeGroup | "">("");
+  const [gender, setGender] = useState<Gender | "">("");
   const [travelerDiffers, setTravelerDiffers] = useState(false);
   const [travelerName, setTravelerName] = useState("");
   const [travelerPhone, setTravelerPhone] = useState("");
@@ -95,7 +96,8 @@ function TourDetail() {
   const [submitting, setSubmitting] = useState(false);
   const [seats, setSeats] = useState<number[]>([]);
   const fetchTakenSeats = useServerFn(getTakenSeats);
-  const seatMode = tour?.seat_layout === "premium28";
+  const assignedLayout = tour && isAssignedSeatLayout(tour.seat_layout) ? tour.seat_layout : null;
+  const seatMode = assignedLayout !== null;
   const { data: takenSeatsData, refetch: refetchSeats } = useQuery({
     queryKey: ["taken-seats", tourId],
     queryFn: () => fetchTakenSeats({ data: { tourId } }),
@@ -120,7 +122,9 @@ function TourDetail() {
     if (seatMode && headcount > 0 && seats.length === headcount) trackFunnel("seat_select_complete");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatMode, seats.length, headcount]);
-  const surchargeTotal = seatMode ? totalSeatSurcharge(seats, tour?.seat_surcharge_front ?? 0, tour?.seat_surcharge_single ?? 0) : 0;
+  const surchargeTotal = seatMode
+    ? totalSeatSurcharge(seats, tour?.seat_surcharge_front ?? 0, tour?.seat_surcharge_single ?? 0, assignedLayout ?? "premium28")
+    : 0;
   const [activePhoto, setActivePhoto] = useState(0);
 
   const { data: boardingPoints } = useQuery(boardingPointsQuery(tourId));
@@ -186,6 +190,14 @@ function TourDetail() {
       toast.error("탑승 위치를 선택해 주세요.");
       return;
     }
+    if (!ageGroup) {
+      toast.error("나이대를 선택해 주세요.");
+      return;
+    }
+    if (!gender) {
+      toast.error("성별을 선택해 주세요.");
+      return;
+    }
     if (travelerDiffers && !/^[0-9-]{9,20}$/.test(travelerPhone.trim())) {
       toast.error("탑승자 대표 연락처를 숫자로 정확히 입력해 주세요.");
       return;
@@ -212,8 +224,8 @@ function TourDetail() {
           policyAgreed: true,
           marketingConsent,
           referralCode: getStoredReferral(),
-          ageGroup: (tour.is_social ? ageGroup : "") as "" | "10s" | "20s" | "30s" | "40s" | "50s" | "60s+",
-          gender: (tour.is_social ? gender : "") as "" | "male" | "female" | "na",
+          ageGroup,
+          gender,
           travelerName: travelerDiffers ? travelerName.trim() : "",
           travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
           seats: seatMode ? seats : [],
@@ -531,6 +543,7 @@ function TourDetail() {
                   selected={seats}
                   front={tour.seat_surcharge_front}
                   single={tour.seat_surcharge_single}
+                  layout={assignedLayout ?? "premium28"}
                   onSeatClick={(seat) => {
                     if (seats.length === 0) trackFunnel("seat_select_start");
                     setSeats((prev) => toggleSeat(prev, seat, headcount, takenSeats));
@@ -633,41 +646,43 @@ function TourDetail() {
               />
             </div>
 
-            {tour.is_social && (
-              <div className="space-y-3 rounded-2xl bg-secondary p-4">
-                <p className="text-xs leading-relaxed text-muted-foreground">{SOCIAL_NOTICE}</p>
-                <div>
-                  <Label htmlFor="age-group">나이대 (선택)</Label>
-                  <select
-                    id="age-group"
-                    value={ageGroup}
-                    onChange={(e) => setAgeGroup(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    {AGE_GROUPS.map((item) => (
-                      <option key={item.value || "none"} value={item.value}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <Label htmlFor="gender">성별 (선택)</Label>
-                  <select
-                    id="gender"
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    {GENDERS.map((item) => (
-                      <option key={item.value || "none"} value={item.value}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="space-y-3 rounded-2xl bg-secondary p-4">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {tour.is_social ? SOCIAL_NOTICE : "예약 정보 확인과 투어 운영을 위해 사용해요. 나이대와 성별을 모두 선택해 주세요."}
+              </p>
+              <div>
+                <Label htmlFor="age-group">나이대 (필수)</Label>
+                <select
+                  id="age-group"
+                  required
+                  value={ageGroup}
+                  onChange={(e) => setAgeGroup(e.target.value as AgeGroup | "")}
+                  className="mt-1 h-12 w-full rounded-md border border-input bg-background px-3 text-base"
+                >
+                  {AGE_GROUPS.map((item) => (
+                    <option key={item.value || "none"} value={item.value} disabled={!item.value}>
+                      {item.value ? item.label : "선택해 주세요"}
+                    </option>
+                  ))}
+                </select>
               </div>
-            )}
+              <div>
+                <Label htmlFor="gender">성별 (필수)</Label>
+                <select
+                  id="gender"
+                  required
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as Gender | "")}
+                  className="mt-1 h-12 w-full rounded-md border border-input bg-background px-3 text-base"
+                >
+                  {GENDERS.map((item) => (
+                    <option key={item.value || "none"} value={item.value} disabled={!item.value}>
+                      {item.value ? item.label : "선택해 주세요"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
 
 
@@ -696,7 +711,7 @@ function TourDetail() {
               <span className="text-xl font-bold">{formatPrice(tour.price * headcount + surchargeTotal)}</span>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed || (seatMode && seats.length !== headcount)}>
+            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed || !ageGroup || !gender || (seatMode && seats.length !== headcount)}>
               {soldOut ? "예약 마감된 투어예요" : submitting ? "좌석 확보 중..." : "결제하기"}
             </Button>
             <p className="text-center text-xs text-muted-foreground">

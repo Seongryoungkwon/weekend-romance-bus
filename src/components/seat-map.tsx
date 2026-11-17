@@ -1,4 +1,4 @@
-import { premium28Rows, isFrontSeat, isSingleSeat, seatSurcharge } from "@/lib/seat-map";
+import { premium28Rows, isFrontSeat, isSingleSeat, seatSurcharge, type AssignedSeatLayout } from "@/lib/seat-map";
 import { formatPrice } from "@/lib/format";
 
 type Props = {
@@ -7,27 +7,28 @@ type Props = {
   front: number;
   single: number;
   onSeatClick: (seat: number) => void;
+  layout?: AssignedSeatLayout;
   /** 관리자 화면: 팔린 좌석도 누를 수 있게 */
   takenClickable?: boolean;
   labelFor?: (seat: number) => string | undefined;
 };
 
-export function SeatMap({ taken, selected, front, single, onSeatClick, takenClickable, labelFor }: Props) {
+export function SeatMap({ taken, selected, front, single, onSeatClick, layout = "premium28", takenClickable, labelFor }: Props) {
   return (
     <div className="rounded-xl border border-border bg-secondary/40 p-3">
       <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-        <span>앞 (운전석)</span>
-        <span>출입문 →</span>
+        <span>앞 · 왼쪽 운전석</span>
+        <span>오른쪽 출입문 →</span>
       </div>
       <div className="mx-auto grid max-w-xs gap-2">
-        {premium28Rows().map((row, i) => (
+        {premium28Rows(layout).map((row, i) => (
           <div key={i} className="grid grid-cols-4 gap-2">
             {row.map((seat, j) => {
               if (seat === null) return <div key={`a${j}`} aria-hidden="true" />;
               const isTaken = taken.includes(seat);
               const isSel = selected.includes(seat);
-              const extra = seatSurcharge(seat, front, single);
-              const kind = [isFrontSeat(seat) && "앞좌석", isSingleSeat(seat) && "1인석"].filter(Boolean).join("·");
+              const extra = seatSurcharge(seat, front, single, layout);
+              const kind = [isFrontSeat(seat) && "앞좌석", isSingleSeat(seat, layout) && "1인석"].filter(Boolean).join("·");
               const label = labelFor?.(seat);
               return (
                 <button

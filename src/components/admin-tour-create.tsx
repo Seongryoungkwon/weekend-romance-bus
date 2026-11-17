@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { createToursByAdmin } from "@/lib/admin.functions";
 import { validateNewTour } from "@/lib/tour-create";
 import { THEMES } from "@/lib/tours";
+import { isAssignedSeatLayout, SEAT_LAYOUT_LABEL, seatCountForLayout, type SeatLayout } from "@/lib/seat-map";
 
 type Point = { place: string; address: string; departTime: string };
 const emptyPoint = (): Point => ({ place: "", address: "", departTime: "" });
@@ -22,6 +23,9 @@ export function AdminTourCreate({ code }: { code: string }) {
   const [price, setPrice] = useState("");
   const [seats, setSeats] = useState("40");
   const [minCount, setMinCount] = useState("10");
+  const [seatLayout, setSeatLayout] = useState<SeatLayout>("free");
+  const [seatSurchargeFront, setSeatSurchargeFront] = useState("0");
+  const [seatSurchargeSingle, setSeatSurchargeSingle] = useState("0");
   const [dates, setDates] = useState<string[]>([""]);
   const [points, setPoints] = useState<Point[]>([emptyPoint()]);
   const [saving, setSaving] = useState(false);
@@ -30,8 +34,9 @@ export function AdminTourCreate({ code }: { code: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+    const totalSeats = seatCountForLayout(seatLayout, Number(seats));
     const errors = validateNewTour(
-      { title, region, price: Number(price), totalSeats: Number(seats), dates, boardingPlaces: points.map((p) => p.place) },
+      { title, region, price: Number(price), totalSeats, dates, boardingPlaces: points.map((p) => p.place) },
       today,
     );
     if (errors.length) { toast.error(errors[0]); return; }
@@ -40,7 +45,10 @@ export function AdminTourCreate({ code }: { code: string }) {
       const result = await create({
         data: {
           code: code.trim(), title, theme, region, summary,
-          price: Number(price), totalSeats: Number(seats), minDepartureCount: Number(minCount) || 0,
+          price: Number(price), totalSeats, minDepartureCount: Number(minCount) || 0,
+          seatLayout,
+          seatSurchargeFront: Number(seatSurchargeFront) || 0,
+          seatSurchargeSingle: Number(seatSurchargeSingle) || 0,
           dates: dates.filter(Boolean), points,
         },
       });
@@ -73,9 +81,40 @@ export function AdminTourCreate({ code }: { code: string }) {
         <div><Label htmlFor="nt-summary">한 줄 소개</Label><Input id="nt-summary" className={field} value={summary} maxLength={200} onChange={(e) => setSummary(e.target.value)} /></div>
         <div className="grid gap-4 sm:grid-cols-3">
           <div><Label htmlFor="nt-price">가격(원)</Label><Input id="nt-price" className={field} type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} /></div>
-          <div><Label htmlFor="nt-seats">좌석수</Label><Input id="nt-seats" className={field} type="number" inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} /></div>
+          <div>
+            <Label htmlFor="nt-seats">좌석수</Label>
+            <Input id="nt-seats" className={field} type="number" inputMode="numeric" value={isAssignedSeatLayout(seatLayout) ? "28" : seats} disabled={isAssignedSeatLayout(seatLayout)} onChange={(e) => setSeats(e.target.value)} />
+          </div>
           <div><Label htmlFor="nt-min">최소 출발 인원</Label><Input id="nt-min" className={field} type="number" inputMode="numeric" value={minCount} onChange={(e) => setMinCount(e.target.value)} /></div>
         </div>
+
+        <fieldset className="space-y-3 rounded-xl border border-border p-4">
+          <legend className="px-1 text-base font-semibold">버스 좌석 배치</legend>
+          <Label htmlFor="nt-seat-layout">운전석 기준 좌석 방향</Label>
+          <select
+            id="nt-seat-layout"
+            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base"
+            value={seatLayout}
+            onChange={(e) => {
+              const next = e.target.value as SeatLayout;
+              setSeatLayout(next);
+              if (isAssignedSeatLayout(next)) setSeats("28");
+            }}
+          >
+            {(Object.keys(SEAT_LAYOUT_LABEL) as SeatLayout[]).map((layout) => (
+              <option key={layout} value={layout}>{SEAT_LAYOUT_LABEL[layout]}</option>
+            ))}
+          </select>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            1+2는 왼쪽 운전석 쪽이 1인석, 2+1은 왼쪽 운전석 쪽이 2인석이에요. 우등버스는 28석으로 등록돼요.
+          </p>
+          {isAssignedSeatLayout(seatLayout) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div><Label htmlFor="nt-front-surcharge">맨 앞줄 추가요금(원)</Label><Input id="nt-front-surcharge" className={field} inputMode="numeric" value={seatSurchargeFront} onChange={(e) => setSeatSurchargeFront(e.target.value.replace(/[^0-9]/g, ""))} /></div>
+              <div><Label htmlFor="nt-single-surcharge">1인석 추가요금(원)</Label><Input id="nt-single-surcharge" className={field} inputMode="numeric" value={seatSurchargeSingle} onChange={(e) => setSeatSurchargeSingle(e.target.value.replace(/[^0-9]/g, ""))} /></div>
+            </div>
+          )}
+        </fieldset>
 
         <div className="space-y-2">
           <Label>출발일 (회차)</Label>

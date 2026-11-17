@@ -176,6 +176,13 @@
       "when": 1794485488875,
       "tag": "0024_tour_reviews_public_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794890084401,
+      "tag": "0025_add_bus_direction_and_required_demographics",
+      "breakpoints": true
     }
   ]
 }

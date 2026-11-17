@@ -135,6 +135,8 @@ export const RESERVATION_ERRORS: Record<string, string> = {
   RESERVATION_CANCELLED: "이 예약은 이미 취소되어 결제를 완료할 수 없어요.",
   AMOUNT_MISMATCH: "결제 금액이 예약 금액과 달라요. 고객센터로 문의해 주세요.",
   INVALID_HEADCOUNT: "인원 수를 다시 확인해 주세요.",
+  AGE_GROUP_REQUIRED: "나이대를 선택해 주세요.",
+  GENDER_REQUIRED: "성별을 선택해 주세요.",
 };
 
 export function friendlyReservationError(message: string) {

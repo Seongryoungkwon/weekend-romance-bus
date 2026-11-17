@@ -81,7 +81,7 @@ export const setSeatLayoutByAdmin = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     codeTour
       .extend({
-        layout: z.enum(["free", "premium28"]),
+        layout: z.enum(["free", "premium28", "premium28_21"]),
         front: z.number().int().min(0).max(100000),
         single: z.number().int().min(0).max(100000),
       })
