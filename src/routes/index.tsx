@@ -24,6 +24,9 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(toursQuery);
+  },
   component: Home,
 });
 

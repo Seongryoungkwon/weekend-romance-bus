@@ -48,6 +48,10 @@ export const Route = createFileRoute("/tours/")({
       { property: "og:description", content: "날짜·테마·가격대로 고르는 근교 당일치기 버스투어 목록." },
     ],
   }),
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(toursQuery);
+    void context.queryClient.prefetchQuery(allBoardingPointsQuery);
+  },
   component: TourList,
 });
 
