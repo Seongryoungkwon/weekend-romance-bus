@@ -356,7 +356,7 @@ function AdminPage() {
       </form>
 
       {tours && <AdminRoster code={code} />}
-      {tours && <AdminBusCost />}
+      {tours && <AdminBusCost adminCode={code} />}
       {tours && <AdminTourCreate code={code} />}
       {tours && <AdminTourEdit code={code} />}
       {tours && <AdminSeatLayout code={code} />}

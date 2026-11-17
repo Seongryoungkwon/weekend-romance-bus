@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { calcBusRoute } from "@/lib/route-cost.functions";
 import { Calculator, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,8 +12,25 @@ type Leg = { name: string; km: string };
 const num = (v: string) => v.replace(/[^0-9.]/g, "");
 
 /** 관리자용 버스 운행 원가 간이 계산기 (예상치) */
-export function AdminBusCost() {
+export function AdminBusCost({ adminCode }: { adminCode: string }) {
   const [open, setOpen] = useState(false);
+  const calc = useServerFn(calcBusRoute);
+  const [places, setPlaces] = useState<string[]>(["잠실역", "가평 자라섬"]);
+  const [busy, setBusy] = useState(false);
+  const [routeMsg, setRouteMsg] = useState<string | null>(null);
+  async function runRoute() {
+    const list = places.map((p) => p.trim()).filter(Boolean);
+    if (list.length < 2) { setRouteMsg("출발지와 목적지를 넣어 주세요."); return; }
+    setBusy(true); setRouteMsg(null);
+    try {
+      const r = await calc({ data: { code: adminCode, places: list } });
+      if (!r.ok) { setRouteMsg(r.error); return; }
+      setLegs([{ name: r.legs.map((l) => l.name).join(" → "), km: String(r.oneWayKm) }]);
+      setToll(String(r.tollOneWay));
+      setRoundTrip(true);
+      setRouteMsg(`편도 ${r.oneWayKm}km, 대형차 통행료 편도 ${r.tollOneWay.toLocaleString("ko-KR")}원을 반영했어요. (${r.legs.map((l) => l.resolved).join(" → ")})`);
+    } catch { setRouteMsg("경로 계산 중 문제가 생겼어요."); } finally { setBusy(false); }
+  }
   const [legs, setLegs] = useState<Leg[]>([
     { name: "첫 승차지 → 다음 승차지", km: "10" },
     { name: "마지막 승차지 → 목적지", km: "90" },
@@ -49,6 +68,22 @@ export function AdminBusCost() {
           <p className="text-sm leading-relaxed text-muted-foreground">
             경유하는 승차지를 순서대로 모두 넣어 주세요. 거리·통행료는 지도 앱(대형 승합 기준)에서 확인한 값을 넣으면 예상 원가를 알려드려요.
           </p>
+          <div className="space-y-2 rounded-xl border border-border p-4">
+            <Label>경로 자동 계산 (대형 버스 기준)</Label>
+            {places.map((p, i) => (
+              <div key={i} className="flex gap-2">
+                <Input aria-label={i === 0 ? "출발지" : i === places.length - 1 ? "목적지" : `경유지 ${i}`} placeholder={i === 0 ? "출발지" : i === places.length - 1 ? "목적지" : `경유지 ${i}`} className="h-12 text-base" value={p} onChange={(e) => setPlaces(places.map((x, j) => (j === i ? e.target.value : x)))} />
+                {i > 0 && i < places.length - 1 && (
+                  <Button type="button" variant="ghost" size="icon" className="h-12 w-12" aria-label="경유지 삭제" onClick={() => setPlaces(places.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                )}
+              </div>
+            ))}
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" className="h-12" disabled={places.length >= 7} onClick={() => setPlaces([...places.slice(0, -1), "", places[places.length - 1]])}><Plus className="h-4 w-4" /> 경유지 추가</Button>
+              <Button type="button" className="h-12" disabled={busy} onClick={runRoute}>{busy ? "계산 중…" : "거리·통행료 계산해서 반영"}</Button>
+            </div>
+            {routeMsg && <p className="text-sm text-muted-foreground" aria-live="polite">{routeMsg}</p>}
+          </div>
           <div className="space-y-2">
             <Label>편도 구간 거리 (km)</Label>
             {legs.map((l, i) => (
