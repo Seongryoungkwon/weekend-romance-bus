@@ -43,6 +43,11 @@ export function isFrontSeat(seat: number) {
   return seat >= 1 && seat <= 3;
 }
 
+/** 맨 뒷줄(25~28번) — 할인 좌석 */
+export function isRearSeat(seat: number) {
+  return seat >= 25 && seat <= 28;
+}
+
 export function isSingleSeat(seat: number, layout: AssignedSeatLayout = "premium28") {
   if (seat < 1 || seat > 24) return false;
   return layout === "premium28_21" ? seat % 3 === 0 : seat % 3 === 1;
@@ -53,7 +58,9 @@ export function seatSurcharge(
   front: number,
   single: number,
   layout: AssignedSeatLayout = "premium28",
+  rear = 0,
 ) {
+  if (isRearSeat(seat)) return rear > 0 ? -rear : 0;
   if (seat < 1 || seat > 24) return 0;
   return (isFrontSeat(seat) ? front : 0) + (isSingleSeat(seat, layout) ? single : 0);
 }
@@ -63,8 +70,9 @@ export function totalSeatSurcharge(
   front: number,
   single: number,
   layout: AssignedSeatLayout = "premium28",
+  rear = 0,
 ) {
-  return seats.reduce((sum, s) => sum + seatSurcharge(s, front, single, layout), 0);
+  return seats.reduce((sum, s) => sum + seatSurcharge(s, front, single, layout, rear), 0);
 }
 
 /** 좌석 하나를 누를 때: 이미 고른 좌석이면 해제, 아니면 인원수 안에서만 추가 */

@@ -4,6 +4,8 @@ import { z } from "zod";
 const SEAT_ERRORS: Record<string, string> = {
   LAYOUT_LOCKED: "이미 예약이 있는 회차는 버스 형태를 바꿀 수 없어요.",
   INVALID_LAYOUT: "버스 형태를 다시 선택해 주세요.",
+  REAR_TOO_LARGE: "맨 뒷줄 할인금은 투어 요금보다 작아야 해요.",
+  INVALID_CHILD_PRICE: "어린이 요금은 성인 요금 이하로 입력해 주세요.",
   INVALID_SURCHARGE: "추가요금은 0원~100,000원 사이로 입력해 주세요.",
   SEAT_TAKEN: "이미 다른 분이 앉은 좌석이에요.",
   INVALID_SEAT: "선택할 수 없는 좌석이에요.",
@@ -42,6 +44,9 @@ export type AdminSeatInfo = {
   layout: string;
   front: number;
   single: number;
+  rear: number;
+  childPrice: number | null;
+  price: number;
   seats: { seat: number; reservationId: string; reservationNumber: string; name: string; paid: boolean }[];
 };
 
@@ -52,7 +57,7 @@ export const getSeatsForAdmin = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: tour } = await db
       .from("tours")
-      .select("seat_layout, seat_surcharge_front, seat_surcharge_single")
+      .select("seat_layout, seat_surcharge_front, seat_surcharge_single, seat_discount_rear, child_price, price")
       .eq("id", data.tourId)
       .maybeSingle();
     if (!tour) throw new Error(SEAT_ERRORS["TOUR_NOT_FOUND"]);
@@ -64,6 +69,9 @@ export const getSeatsForAdmin = createServerFn({ method: "POST" })
       layout: tour.seat_layout,
       front: tour.seat_surcharge_front,
       single: tour.seat_surcharge_single,
+      rear: tour.seat_discount_rear,
+      childPrice: tour.child_price,
+      price: tour.price,
       seats: (rows ?? []).map((r) => {
         const res = r.reservations as { reservation_number: string; customer_name: string; traveler_name: string | null; payment_status: string } | null;
         return {
@@ -84,6 +92,8 @@ export const setSeatLayoutByAdmin = createServerFn({ method: "POST" })
         layout: z.enum(["free", "premium28", "premium28_21"]),
         front: z.number().int().min(0).max(100000),
         single: z.number().int().min(0).max(100000),
+        rear: z.number().int().min(0).max(100000).optional().default(0),
+        childPrice: z.number().int().min(1).max(10_000_000).nullable().optional().default(null),
       })
       .parse(d),
   )
@@ -95,8 +105,14 @@ export const setSeatLayoutByAdmin = createServerFn({ method: "POST" })
       p_layout: data.layout,
       p_front: data.front,
       p_single: data.single,
+      p_rear: data.rear ?? 0,
     });
     if (error) throw new Error(friendly(error.message));
+    const { error: childError } = await db.rpc("admin_set_child_price", {
+      p_tour_id: data.tourId,
+      p_child_price: data.childPrice ?? null,
+    } as never);
+    if (childError) throw new Error(friendly(childError.message));
     return { ok: true as const };
   });
 

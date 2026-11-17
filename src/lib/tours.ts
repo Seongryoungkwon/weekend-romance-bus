@@ -47,6 +47,8 @@ export type Tour = {
   seat_layout: string;
   seat_surcharge_front: number;
   seat_surcharge_single: number;
+  seat_discount_rear: number;
+  child_price: number | null;
   walking_level: string;
   walking_distance: string;
   walking_note: string;

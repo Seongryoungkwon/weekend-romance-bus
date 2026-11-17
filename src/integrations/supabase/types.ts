@@ -205,6 +205,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -237,6 +239,8 @@ export type Database = {
           cancel_reason?: string
           cancelled_at?: string | null
           checked_in_at?: string | null
+          child_count?: number
+          child_discount?: number
           created_at?: string
           customer_name: string
           discount_amount?: number
@@ -269,6 +273,8 @@ export type Database = {
           cancel_reason?: string
           cancelled_at?: string | null
           checked_in_at?: string | null
+          child_count?: number
+          child_discount?: number
           created_at?: string
           customer_name?: string
           discount_amount?: number
@@ -525,6 +531,7 @@ export type Database = {
       }
       tours: {
         Row: {
+          child_price: number | null
           course_description: string
           cover_image: string
           created_at: string
@@ -547,6 +554,7 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_discount_rear: number
           seat_layout: string
           seat_surcharge_front: number
           seat_surcharge_single: number
@@ -562,6 +570,7 @@ export type Database = {
           walking_note: string
         }
         Insert: {
+          child_price?: number | null
           course_description?: string
           cover_image?: string
           created_at?: string
@@ -584,6 +593,7 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_discount_rear?: number
           seat_layout?: string
           seat_surcharge_front?: number
           seat_surcharge_single?: number
@@ -599,6 +609,7 @@ export type Database = {
           walking_note?: string
         }
         Update: {
+          child_price?: number | null
           course_description?: string
           cover_image?: string
           created_at?: string
@@ -621,6 +632,7 @@ export type Database = {
           price?: number
           region?: string
           remaining_seats?: number
+          seat_discount_rear?: number
           seat_layout?: string
           seat_surcharge_front?: number
           seat_surcharge_single?: number
@@ -678,14 +690,10 @@ export type Database = {
         Args: { p_from: number; p_reservation_id: string; p_to: number }
         Returns: undefined
       }
-      admin_set_seat_layout: {
-        Args: {
-          p_front: number
-          p_layout: string
-          p_single: number
-          p_tour_id: string
-        }
+      admin_set_child_price: {
+        Args: { p_child_price: number; p_tour_id: string }
         Returns: {
+          child_price: number | null
           course_description: string
           cover_image: string
           created_at: string
@@ -708,6 +716,7 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_discount_rear: number
           seat_layout: string
           seat_surcharge_front: number
           seat_surcharge_single: number
@@ -729,6 +738,114 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_set_seat_layout:
+        | {
+            Args: {
+              p_front: number
+              p_layout: string
+              p_single: number
+              p_tour_id: string
+            }
+            Returns: {
+              child_price: number | null
+              course_description: string
+              cover_image: string
+              created_at: string
+              depart_date: string
+              dismissal_place: string
+              dismissal_time: string
+              excluded: string[]
+              gallery: string[]
+              id: string
+              included: string[]
+              is_social: boolean
+              is_special: boolean
+              itinerary: Json
+              list_price: number
+              meeting_place: string
+              meeting_points: string[]
+              meeting_time: string
+              min_departure_count: number
+              open_chat_url: string
+              price: number
+              region: string
+              remaining_seats: number
+              seat_discount_rear: number
+              seat_layout: string
+              seat_surcharge_front: number
+              seat_surcharge_single: number
+              special_ends_at: string | null
+              special_limit_count: number | null
+              status: Database["public"]["Enums"]["tour_status"]
+              summary: string
+              theme: string
+              title: string
+              total_seats: number
+              walking_distance: string
+              walking_level: string
+              walking_note: string
+            }
+            SetofOptions: {
+              from: "*"
+              to: "tours"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+        | {
+            Args: {
+              p_front: number
+              p_layout: string
+              p_rear: number
+              p_single: number
+              p_tour_id: string
+            }
+            Returns: {
+              child_price: number | null
+              course_description: string
+              cover_image: string
+              created_at: string
+              depart_date: string
+              dismissal_place: string
+              dismissal_time: string
+              excluded: string[]
+              gallery: string[]
+              id: string
+              included: string[]
+              is_social: boolean
+              is_special: boolean
+              itinerary: Json
+              list_price: number
+              meeting_place: string
+              meeting_points: string[]
+              meeting_time: string
+              min_departure_count: number
+              open_chat_url: string
+              price: number
+              region: string
+              remaining_seats: number
+              seat_discount_rear: number
+              seat_layout: string
+              seat_surcharge_front: number
+              seat_surcharge_single: number
+              special_ends_at: string | null
+              special_limit_count: number | null
+              status: Database["public"]["Enums"]["tour_status"]
+              summary: string
+              theme: string
+              title: string
+              total_seats: number
+              walking_distance: string
+              walking_level: string
+              walking_note: string
+            }
+            SetofOptions: {
+              from: "*"
+              to: "tours"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
       admin_update_tour: {
         Args: {
           p_depart_date: string
@@ -740,6 +857,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          child_price: number | null
           course_description: string
           cover_image: string
           created_at: string
@@ -762,6 +880,7 @@ export type Database = {
           price: number
           region: string
           remaining_seats: number
+          seat_discount_rear: number
           seat_layout: string
           seat_surcharge_front: number
           seat_surcharge_single: number
@@ -791,6 +910,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -832,6 +953,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -879,6 +1002,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -927,6 +1052,116 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_reservation_full: {
+        Args: {
+          p_age_group: string
+          p_boarding_point: string
+          p_child_count: number
+          p_gender: string
+          p_headcount: number
+          p_marketing_consent: boolean
+          p_name: string
+          p_note: string
+          p_phone: string
+          p_seats: number[]
+          p_tour_id: string
+        }
+        Returns: {
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          child_count: number
+          child_discount: number
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_reservation_with_children: {
+        Args: {
+          p_boarding_point: string
+          p_child_count: number
+          p_headcount: number
+          p_marketing_consent: boolean
+          p_name: string
+          p_note: string
+          p_phone: string
+          p_seats: number[]
+          p_tour_id: string
+        }
+        Returns: {
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -979,6 +1214,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -1028,6 +1265,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -1078,6 +1317,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -1140,6 +1381,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number
@@ -1181,6 +1424,8 @@ export type Database = {
           cancel_reason: string
           cancelled_at: string | null
           checked_in_at: string | null
+          child_count: number
+          child_discount: number
           created_at: string
           customer_name: string
           discount_amount: number

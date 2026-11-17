@@ -26,6 +26,8 @@ export function AdminTourCreate({ code }: { code: string }) {
   const [seatLayout, setSeatLayout] = useState<SeatLayout>("free");
   const [seatSurchargeFront, setSeatSurchargeFront] = useState("0");
   const [seatSurchargeSingle, setSeatSurchargeSingle] = useState("0");
+  const [seatDiscountRear, setSeatDiscountRear] = useState("0");
+  const [childPrice, setChildPrice] = useState("");
   const [dates, setDates] = useState<string[]>([""]);
   const [points, setPoints] = useState<Point[]>([emptyPoint()]);
   const [saving, setSaving] = useState(false);
@@ -49,6 +51,8 @@ export function AdminTourCreate({ code }: { code: string }) {
           seatLayout,
           seatSurchargeFront: Number(seatSurchargeFront) || 0,
           seatSurchargeSingle: Number(seatSurchargeSingle) || 0,
+          seatDiscountRear: isAssignedSeatLayout(seatLayout) ? Number(seatDiscountRear) || 0 : 0,
+          childPrice: childPrice ? Number(childPrice) : null,
           dates: dates.filter(Boolean), points,
         },
       });
@@ -112,8 +116,10 @@ export function AdminTourCreate({ code }: { code: string }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div><Label htmlFor="nt-front-surcharge">맨 앞줄 추가요금(원)</Label><Input id="nt-front-surcharge" className={field} inputMode="numeric" value={seatSurchargeFront} onChange={(e) => setSeatSurchargeFront(e.target.value.replace(/[^0-9]/g, ""))} /></div>
               <div><Label htmlFor="nt-single-surcharge">1인석 추가요금(원)</Label><Input id="nt-single-surcharge" className={field} inputMode="numeric" value={seatSurchargeSingle} onChange={(e) => setSeatSurchargeSingle(e.target.value.replace(/[^0-9]/g, ""))} /></div>
+              <div className="sm:col-span-2"><Label htmlFor="nt-rear-discount">맨 뒷줄(25~28번) 할인금(원)</Label><Input id="nt-rear-discount" className={field} inputMode="numeric" value={seatDiscountRear} onChange={(e) => setSeatDiscountRear(e.target.value.replace(/[^0-9]/g, ""))} /></div>
             </div>
           )}
+          <div><Label htmlFor="nt-child-price">어린이 요금(원, 선택)</Label><Input id="nt-child-price" className={field} inputMode="numeric" placeholder="비우면 어린이 요금 없음" value={childPrice} onChange={(e) => setChildPrice(e.target.value.replace(/[^0-9]/g, ""))} /></div>
         </fieldset>
 
         <div className="space-y-2">

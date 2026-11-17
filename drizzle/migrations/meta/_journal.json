@@ -183,6 +183,20 @@
       "when": 1794890084401,
       "tag": "0025_add_bus_direction_and_required_demographics",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794890775899,
+      "tag": "0026_rear_discount_child_price",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794890846918,
+      "tag": "0027_reservation_with_children_demographics",
+      "breakpoints": true
     }
   ]
 }

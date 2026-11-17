@@ -606,6 +606,8 @@ const createToursSchema = codeSchema.extend({
   seatLayout: z.enum(["free", "premium28", "premium28_21"]),
   seatSurchargeFront: z.number().int().min(0).max(100000),
   seatSurchargeSingle: z.number().int().min(0).max(100000),
+  seatDiscountRear: z.number().int().min(0).max(100000).optional().default(0),
+  childPrice: z.number().int().min(1).max(10_000_000).nullable().optional().default(null),
   dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(30),
   points: z
     .array(
@@ -633,6 +635,8 @@ export const createToursByAdmin = createServerFn({ method: "POST" })
       today,
     );
     if (errors.length) throw new Error(errors[0]);
+    if ((data.seatDiscountRear ?? 0) >= Math.min(data.price, data.childPrice ?? data.price)) throw new Error("맨 뒷줄 할인금은 투어 요금보다 작아야 해요.");
+    if (data.childPrice != null && data.childPrice > data.price) throw new Error("어린이 요금은 성인 요금 이하로 입력해 주세요.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const first = points[0]!;
@@ -652,6 +656,8 @@ export const createToursByAdmin = createServerFn({ method: "POST" })
       seat_layout: data.seatLayout,
       seat_surcharge_front: data.seatSurchargeFront,
       seat_surcharge_single: data.seatSurchargeSingle,
+      seat_discount_rear: data.seatDiscountRear ?? 0,
+      child_price: data.childPrice ?? null,
     }));
     const { data: created, error } = await supabaseAdmin.from("tours").insert(rows).select("id, depart_date");
     if (error || !created) throw new Error(error?.message ?? "투어를 저장하지 못했어요.");

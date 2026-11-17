@@ -126,6 +126,8 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
 export const RESERVATION_ERRORS: Record<string, string> = {
   NOT_ENOUGH_SEATS: "잔여 좌석이 부족해요. 인원을 줄이거나 다른 투어를 확인해 주세요.",
   SEAT_TAKEN: "방금 다른 분이 선택한 좌석이 있어요. 좌석을 다시 골라 주세요.",
+  INVALID_CHILD_COUNT: "어린이 인원을 다시 확인해 주세요. 성인 1명 이상이 함께 타야 해요.",
+  CHILD_NOT_ALLOWED: "이 투어는 어린이 요금이 없어요. 성인으로 예약해 주세요.",
   SEAT_COUNT_MISMATCH: "인원수만큼 좌석을 골라 주세요.",
   INVALID_SEAT: "선택할 수 없는 좌석이에요.",
   SEATS_NOT_ALLOWED: "이 투어는 자유석이에요.",

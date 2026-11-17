@@ -33,7 +33,8 @@ import { SeatMap } from "@/components/seat-map";
 import { getTakenSeats } from "@/lib/seats.functions";
 import { logFunnelEvent } from "@/lib/funnel.functions";
 import { funnelSessionId } from "@/lib/funnel";
-import { isAssignedSeatLayout, seatsLabel, toggleSeat, totalSeatSurcharge } from "@/lib/seat-map";
+import { isAssignedSeatLayout, seatsLabel, toggleSeat } from "@/lib/seat-map";
+import { priceBreakdown } from "@/lib/price-breakdown";
 import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 
 
@@ -83,6 +84,10 @@ function TourDetail() {
   const [policyAgreed, setPolicyAgreed] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [headcount, setHeadcount] = useState(1);
+  const [children, setChildren] = useState(0);
+  useEffect(() => {
+    if (children >= headcount) setChildren(Math.max(0, headcount - 1));
+  }, [headcount, children]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [boardingPoint, setBoardingPoint] = useState("");
@@ -122,9 +127,19 @@ function TourDetail() {
     if (seatMode && headcount > 0 && seats.length === headcount) trackFunnel("seat_select_complete");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatMode, seats.length, headcount]);
-  const surchargeTotal = seatMode
-    ? totalSeatSurcharge(seats, tour?.seat_surcharge_front ?? 0, tour?.seat_surcharge_single ?? 0, assignedLayout ?? "premium28")
-    : 0;
+  const childAllowed = tour?.child_price != null;
+  const childCount = childAllowed ? children : 0;
+  const breakdown = priceBreakdown({
+    price: tour?.price ?? 0,
+    childPrice: tour?.child_price ?? null,
+    adults: headcount - childCount,
+    children: childCount,
+    seats,
+    layout: assignedLayout,
+    front: tour?.seat_surcharge_front ?? 0,
+    single: tour?.seat_surcharge_single ?? 0,
+    rear: tour?.seat_discount_rear ?? 0,
+  });
   const [activePhoto, setActivePhoto] = useState(0);
 
   const { data: boardingPoints } = useQuery(boardingPointsQuery(tourId));
@@ -229,6 +244,7 @@ function TourDetail() {
           travelerName: travelerDiffers ? travelerName.trim() : "",
           travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
           seats: seatMode ? seats : [],
+          childCount,
 
 
         },
@@ -530,6 +546,25 @@ function TourDetail() {
                 <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>{tour.remaining_seats}</span>
                 석이에요.
               </p>
+              {childAllowed && (
+                <div className="mt-3 rounded-xl bg-secondary px-3 py-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-base font-medium">그중 어린이</span>
+                    <div className="flex items-center gap-1">
+                      <Button type="button" variant="ghost" size="icon" disabled={children <= 0} onClick={() => setChildren((n) => Math.max(0, n - 1))} aria-label="어린이 줄이기">
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                      <span className="w-10 text-center text-lg font-semibold">{children}명</span>
+                      <Button type="button" variant="ghost" size="icon" disabled={children >= headcount - 1} onClick={() => setChildren((n) => Math.min(headcount - 1, n + 1))} aria-label="어린이 늘리기">
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    어린이(만 12세 이하) 1인 {formatPrice(tour.child_price ?? 0)}. 아이도 법에 따라 좌석 1개가 필요하고, 성인 1명 이상이 함께 타야 해요. 당일 나이 확인 서류(등본 등)를 챙겨 주세요.
+                  </p>
+                </div>
+              )}
             </div>
 
             {seatMode && (
@@ -543,6 +578,7 @@ function TourDetail() {
                   selected={seats}
                   front={tour.seat_surcharge_front}
                   single={tour.seat_surcharge_single}
+                  rear={tour.seat_discount_rear}
                   layout={assignedLayout ?? "premium28"}
                   onSeatClick={(seat) => {
                     if (seats.length === 0) trackFunnel("seat_select_start");
@@ -552,7 +588,6 @@ function TourDetail() {
                 {seats.length > 0 && (
                   <p className="mt-2 text-sm font-medium">
                     선택한 좌석: {seatsLabel(seats)}
-                    {surchargeTotal > 0 && <span className="text-muted-foreground"> · 좌석 추가요금 {formatPrice(surchargeTotal)}</span>}
                   </p>
                 )}
               </div>
@@ -706,9 +741,26 @@ function TourDetail() {
               </p>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border pt-4">
-              <span className="text-sm text-muted-foreground">총 결제 예정 금액</span>
-              <span className="text-xl font-bold">{formatPrice(tour.price * headcount + surchargeTotal)}</span>
+            <div className="border-t border-border pt-4" aria-live="polite">
+              <p className="mb-2 text-sm font-semibold">예상 결제 금액</p>
+              <ul className="space-y-1.5 text-sm">
+                {breakdown.lines.map((line) => (
+                  <li key={line.label} className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground">{line.label}</span>
+                    <span className={line.amount < 0 ? "font-medium text-primary" : "font-medium"}>
+                      {line.amount < 0 ? `-${formatPrice(-line.amount)}` : line.amount > 0 && line.label.includes("좌석") ? `+${formatPrice(line.amount)}` : formatPrice(line.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {seatMode && seats.length < headcount && (
+                <p className="mt-2 text-xs text-muted-foreground">좌석을 고르면 좌석별 추가요금·할인이 바로 반영돼요.</p>
+              )}
+              <div className="mt-3 flex items-center justify-between border-t border-dashed border-border pt-3">
+                <span className="text-base font-semibold">총 결제 예정 금액</span>
+                <span className="text-xl font-bold">{formatPrice(breakdown.total)}</span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">할인 코드는 결제 화면에서 추가로 적용돼요.</p>
             </div>
 
             <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed || !ageGroup || !gender || (seatMode && seats.length !== headcount)}>

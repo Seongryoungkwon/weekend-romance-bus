@@ -22,6 +22,8 @@ export function AdminSeatLayout({ code }: { code: string }) {
   const [layout, setLayout] = useState<SeatLayout>("free");
   const [front, setFront] = useState("5000");
   const [single, setSingle] = useState("3000");
+  const [rear, setRear] = useState("0");
+  const [childPrice, setChildPrice] = useState("");
   const [moving, setMoving] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -41,6 +43,8 @@ export function AdminSeatLayout({ code }: { code: string }) {
       const next = await getFn({ data: { code, tourId: id } });
       setInfo(next);
       setLayout(next.layout as SeatLayout);
+      setRear(String(next.rear));
+      setChildPrice(next.childPrice ? String(next.childPrice) : "");
       if (isAssignedSeatLayout(next.layout)) {
         setFront(String(next.front));
         setSingle(String(next.single));
@@ -53,8 +57,8 @@ export function AdminSeatLayout({ code }: { code: string }) {
   async function saveLayout() {
     setBusy(true);
     try {
-      await setFn({ data: { code, tourId, layout, front: Number(front) || 0, single: Number(single) || 0 } });
-      toast.success("버스 형태를 저장했어요.");
+      await setFn({ data: { code, tourId, layout, front: Number(front) || 0, single: Number(single) || 0, rear: isAssignedSeatLayout(layout) ? Number(rear) || 0 : 0, childPrice: childPrice ? Number(childPrice) : null } });
+      toast.success("좌석과 요금 설정을 저장했어요.");
       await load(tourId);
     } catch (e) {
       toast.error((e as Error).message);
@@ -92,7 +96,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
     <section className="mt-8 space-y-4 rounded-2xl bg-card p-5 shadow-soft">
       <h2 className="flex items-center gap-2 text-xl font-bold">
         <Armchair className="h-5 w-5 text-primary" aria-hidden="true" />
-        좌석 배치 · 좌석 변경
+        좌석 배치 · 좌석별 요금
       </h2>
       {!tours ? (
         <Button type="button" variant="outline" className="h-14 w-full" onClick={loadTours}>
@@ -138,8 +142,16 @@ export function AdminSeatLayout({ code }: { code: string }) {
                   <Label htmlFor="sur-single">1인석 추가요금(원)</Label>
                   <Input id="sur-single" inputMode="numeric" value={single} onChange={(e) => setSingle(e.target.value.replace(/[^0-9]/g, ""))} />
                 </div>
+                <div className="col-span-2">
+                  <Label htmlFor="sur-rear">맨 뒷줄(25~28번) 할인금(원)</Label>
+                  <Input id="sur-rear" inputMode="numeric" value={rear} onChange={(e) => setRear(e.target.value.replace(/[^0-9]/g, ""))} />
+                </div>
               </div>
             )}
+            <div>
+              <Label htmlFor="child-price">어린이 요금(원, 선택)</Label>
+              <Input id="child-price" inputMode="numeric" placeholder={`비우면 어린이 요금 없음 · 성인 ${info.price.toLocaleString("ko-KR")}원`} value={childPrice} onChange={(e) => setChildPrice(e.target.value.replace(/[^0-9]/g, ""))} />
+            </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
               1+2는 왼쪽 운전석 쪽이 1인석, 2+1은 왼쪽 운전석 쪽이 2인석이에요. 우등은 28석으로 맞춰지며, 이미 예약이 있는 회차는 형태를 바꿀 수 없고 추가요금만 바꿀 수 있어요.
             </p>
@@ -161,6 +173,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
                 selected={moving ? [moving] : []}
                 front={info.front}
                 single={info.single}
+                rear={info.rear}
                 layout={isAssignedSeatLayout(info.layout) ? info.layout : "premium28"}
                 takenClickable
                 onSeatClick={onSeat}

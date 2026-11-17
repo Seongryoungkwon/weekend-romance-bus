@@ -69,6 +69,7 @@ import { AdminRoster } from "@/components/admin-roster";
 import { AdminTourEdit } from "@/components/admin-tour-edit";
 import { AdminSeatLayout } from "@/components/admin-seat-layout";
 import { AdminFunnel } from "@/components/admin-funnel";
+import { AdminBusCost } from "@/components/admin-bus-cost";
 
 
 
@@ -355,6 +356,7 @@ function AdminPage() {
       </form>
 
       {tours && <AdminRoster code={code} />}
+      {tours && <AdminBusCost />}
       {tours && <AdminTourCreate code={code} />}
       {tours && <AdminTourEdit code={code} />}
       {tours && <AdminSeatLayout code={code} />}

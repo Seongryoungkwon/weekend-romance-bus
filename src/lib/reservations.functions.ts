@@ -48,6 +48,8 @@ const createSchema = z.object({
   travelerPhone: z.union([phoneSchema, z.literal("")]).optional().default(""),
   // 지정석 투어에서만 사용 (자유석이면 빈 배열). 추가요금은 DB에서 계산합니다.
   seats: z.array(z.number().int().min(1).max(28)).max(20).optional().default([]),
+  // 전체 인원(headcount) 중 어린이 수. 요금은 DB에서 계산합니다.
+  childCount: z.number().int().min(0).max(19).optional().default(0),
 });
 
 
@@ -64,7 +66,7 @@ export const createReservation = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ReservationDetail> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_with_demographics", {
+    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_full", {
       p_tour_id: data.tourId,
       p_name: data.name,
       p_phone: data.phone,
@@ -75,6 +77,7 @@ export const createReservation = createServerFn({ method: "POST" })
       p_seats: data.seats ?? [],
       p_age_group: data.ageGroup,
       p_gender: data.gender,
+      p_child_count: data.childCount ?? 0,
     });
 
     if (error) throw new Error(friendly(error.message));

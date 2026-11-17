@@ -59,3 +59,9 @@ describe("28인승 우등 좌석", () => {
     expect(toggleSeat([2], 2, 2, [])).toEqual([]);
   });
 });
+
+describe("맨 뒷줄 할인", () => {
+  it("25~28번은 설정한 할인금만큼 빠짐", () => {
+    expect(seatSurcharge(28, 5000, 3000, "premium28", 4000)).toBe(-4000);
+  });
+});
