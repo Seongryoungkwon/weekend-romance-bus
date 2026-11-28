@@ -3,6 +3,7 @@ import { z } from "zod";
 import { fullRefund } from "@/lib/refund-policy";
 import { getNotifyPhone } from "@/lib/notify-phone";
 import { seatCountForLayout } from "@/lib/seat-map";
+import { assertAdminCode } from "@/lib/admin-code.server";
 
 const codeSchema = z.object({ code: z.string().trim().min(4).max(100) });
 const cancelTourSchema = codeSchema.extend({ tourId: z.string().uuid() });
@@ -21,11 +22,7 @@ export type UnderMinimumTour = {
   paidReservations: number;
 };
 
-function assertCode(code: string) {
-  const expected = process.env["ADMIN_ACCESS_CODE"];
-  if (!expected) throw new Error("관리자 접속 코드가 설정되지 않았어요.");
-  if (code !== expected) throw new Error("관리자 접속 코드가 올바르지 않아요.");
-}
+const assertCode = assertAdminCode;
 
 /** 예약 인원이 최소출발인원 미만인 투어 목록 */
 export const listUnderMinimumTours = createServerFn({ method: "POST" })

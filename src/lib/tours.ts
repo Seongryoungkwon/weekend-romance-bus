@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { coverOrDefault } from "@/lib/tour-content";
 
 export type ItineraryStop = { time: string; title: string };
 
@@ -60,7 +61,9 @@ const COLUMNS = "*";
 
 function normalize(row: Record<string, unknown>): Tour {
   const itinerary = Array.isArray(row["itinerary"]) ? (row["itinerary"] as ItineraryStop[]) : [];
-  return { ...(row as unknown as Tour), itinerary };
+  const tour = row as unknown as Tour;
+  // 대표사진이 비어 있는 투어는 깨진 이미지 대신 기본 이미지를 보여줍니다.
+  return { ...tour, itinerary, cover_image: coverOrDefault(tour.cover_image), gallery: (tour.gallery ?? []).filter(Boolean) };
 }
 
 export const toursQuery = queryOptions({

@@ -1,3 +1,4 @@
+import { coverOrDefault } from "@/lib/tour-content";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
@@ -70,7 +71,7 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
       status: row.status,
       paymentStatus: row.payment_status,
       holdExpiresAt: row.hold_expires_at ?? null,
-      coverImage: tour?.cover_image ?? "",
+      coverImage: coverOrDefault(tour?.cover_image),
       departDate: tour?.depart_date ?? null,
       discountAmount: row.discount_amount ?? 0,
       subtotal: row.total_price + (row.discount_amount ?? 0),

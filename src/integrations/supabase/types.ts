@@ -690,6 +690,21 @@ export type Database = {
         Args: { p_from: number; p_reservation_id: string; p_to: number }
         Returns: undefined
       }
+      admin_save_tour_content: {
+        Args: {
+          p_dismissal_place: string
+          p_dismissal_time: string
+          p_excluded: string[]
+          p_gallery: string[]
+          p_included: string[]
+          p_region: string
+          p_stops: Json
+          p_summary: string
+          p_theme: string
+          p_title: string
+        }
+        Returns: number
+      }
       admin_set_child_price: {
         Args: { p_child_price: number; p_tour_id: string }
         Returns: {

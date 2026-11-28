@@ -14,7 +14,7 @@ import { isAssignedSeatLayout, SEAT_LAYOUT_LABEL, seatCountForLayout, type SeatL
 type Point = { place: string; address: string; departTime: string };
 const emptyPoint = (): Point => ({ place: "", address: "", departTime: "" });
 
-export function AdminTourCreate({ code }: { code: string }) {
+export function AdminTourCreate({ code, onCreated }: { code: string; onCreated?: (title: string) => void }) {
   const create = useServerFn(createToursByAdmin);
   const [title, setTitle] = useState("");
   const [theme, setTheme] = useState<string>(THEMES[0]);
@@ -57,7 +57,9 @@ export function AdminTourCreate({ code }: { code: string }) {
         },
       });
       setCreated(result);
-      toast.success(`${result.length}개 회차가 등록됐어요.`);
+      // 방금 만든 투어의 콘텐츠(사진·코스) 편집 화면으로 바로 이어집니다.
+      onCreated?.(title.trim());
+      toast.success(`${result.length}개 회차가 등록됐어요. 이어서 사진과 코스를 입력해 주세요.`);
       setTitle(""); setRegion(""); setSummary(""); setPrice(""); setDates([""]); setPoints([emptyPoint()]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "등록하지 못했어요.");
@@ -154,7 +156,7 @@ export function AdminTourCreate({ code }: { code: string }) {
 
         {created.length > 0 && (
           <div className="rounded-xl bg-secondary p-4 text-sm">
-            <p className="font-medium">{created.length}개 회차가 등록됐어요.</p>
+            <p className="font-medium">{created.length}개 회차가 등록됐어요. 아래 &lsquo;투어 콘텐츠 관리&rsquo;에서 사진과 코스를 이어서 입력해 주세요.</p>
             <ul className="mt-2 space-y-1">
               {created.map((t) => (
                 <li key={t.id}><Link to="/tours/$tourId" params={{ tourId: t.id }} className="text-primary underline">{t.departDate} 상세 보기</Link></li>

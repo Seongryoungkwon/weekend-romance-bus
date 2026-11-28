@@ -70,6 +70,8 @@ import { AdminTourEdit } from "@/components/admin-tour-edit";
 import { AdminSeatLayout } from "@/components/admin-seat-layout";
 import { AdminFunnel } from "@/components/admin-funnel";
 import { AdminBusCost } from "@/components/admin-bus-cost";
+import { AdminTourContent } from "@/components/admin-tour-content";
+import { AdminPhotoField } from "@/components/admin-photo-field";
 
 
 
@@ -143,6 +145,8 @@ function AdminPage() {
   const [boardingDraft, setBoardingDraft] = useState<Record<string, AdminBoardingPoint[]>>({});
   const [tomorrow, setTomorrow] = useState<TomorrowTour[] | null>(null);
   const [waitlist, setWaitlist] = useState<AdminWaitlistTour[] | null>(null);
+  // 새 투어 등록 직후 해당 투어의 콘텐츠 편집 화면을 바로 엽니다.
+  const [contentFocus, setContentFocus] = useState({ title: "", key: 0 });
 
   async function load(e?: React.FormEvent) {
     e?.preventDefault();
@@ -357,7 +361,8 @@ function AdminPage() {
 
       {tours && <AdminRoster code={code} />}
       {tours && <AdminBusCost adminCode={code} />}
-      {tours && <AdminTourCreate code={code} />}
+      {tours && <AdminTourCreate code={code} onCreated={(title) => setContentFocus((prev) => ({ title, key: prev.key + 1 }))} />}
+      {tours && <AdminTourContent code={code} focusTitle={contentFocus.title} focusKey={contentFocus.key} />}
       {tours && <AdminTourEdit code={code} />}
       {tours && <AdminSeatLayout code={code} />}
       {tours && <AdminFunnel code={code} />}
@@ -721,14 +726,14 @@ function AdminPage() {
                       />
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <Input
+                      <AdminPhotoField
+                        code={code}
                         value={point.photoUrl}
-                        maxLength={500}
-                        placeholder="현장 사진 주소 (https://...)"
-                        onChange={(e) =>
+                        label={`${point.place || "승차지점"} 현장 사진`}
+                        onChange={(url) =>
                           patchPoints(
                             tour.id,
-                            list.map((p, i) => (i === index ? { ...p, photoUrl: e.target.value } : p)),
+                            list.map((p, i) => (i === index ? { ...p, photoUrl: url } : p)),
                           )
                         }
                       />

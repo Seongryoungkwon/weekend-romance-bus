@@ -204,6 +204,13 @@
       "when": 1795900606418,
       "tag": "0028_booking_deadline_and_finish_past_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795901293745,
+      "tag": "0029_admin_save_tour_content",
+      "breakpoints": true
     }
   ]
 }

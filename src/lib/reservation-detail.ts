@@ -1,3 +1,4 @@
+import { coverOrDefault } from "@/lib/tour-content";
 export type ReservationDetail = {
   reservationNumber: string;
   customerName: string;
@@ -113,7 +114,7 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
           meetingTime: tour.meeting_time ?? "",
           dismissalPlace: tour.dismissal_place ?? "",
           dismissalTime: tour.dismissal_time ?? "",
-          coverImage: tour.cover_image,
+          coverImage: coverOrDefault(tour.cover_image),
           price: tour.price,
           openChatUrl: tour.open_chat_url ?? "",
           isSocial: Boolean(tour.is_social),
