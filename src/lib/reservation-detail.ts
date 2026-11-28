@@ -131,6 +131,7 @@ export const RESERVATION_ERRORS: Record<string, string> = {
   SEAT_COUNT_MISMATCH: "인원수만큼 좌석을 골라 주세요.",
   INVALID_SEAT: "선택할 수 없는 좌석이에요.",
   SEATS_NOT_ALLOWED: "이 투어는 자유석이에요.",
+  BOOKING_CLOSED: "예약이 마감된 투어예요. 출발 전날까지 예약할 수 있어요.",
   TOUR_NOT_OPEN: "이 투어는 예약이 마감되었어요.",
   TOUR_NOT_FOUND: "투어 정보를 찾을 수 없어요.",
   RESERVATION_NOT_FOUND: "예약번호와 연락처가 일치하는 예약이 없어요.",

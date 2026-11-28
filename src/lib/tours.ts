@@ -94,7 +94,8 @@ export const tourRoundsQuery = (title: string) =>
         .from("tours")
         .select(COLUMNS)
         .eq("title", title)
-        .gte("depart_date", today)
+        // 예약은 출발 전날까지만 받으므로 내일 이후 회차만 예정 회차로 안내합니다.
+        .gt("depart_date", today)
         .order("depart_date", { ascending: true });
       if (error) throw new Error(error.message);
       return (data ?? []).map((row) => normalize(row as Record<string, unknown>));

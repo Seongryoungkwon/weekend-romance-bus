@@ -35,6 +35,7 @@ import { logFunnelEvent } from "@/lib/funnel.functions";
 import { funnelSessionId } from "@/lib/funnel";
 import { isAssignedSeatLayout, seatsLabel, toggleSeat } from "@/lib/seat-map";
 import { priceBreakdown } from "@/lib/price-breakdown";
+import { isBookingClosed } from "@/lib/booking-window";
 import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 
 
@@ -165,6 +166,9 @@ function TourDetail() {
   }
 
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
+  const finished = tour.status === "finished";
+  const bookingClosed = finished || isBookingClosed(tour.depart_date);
+  const otherRounds = (rounds ?? []).filter((round) => round.id !== tour.id);
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
   const veryLowSeats = almostFull && tour.remaining_seats <= 3;
   const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
@@ -397,7 +401,7 @@ function TourDetail() {
           <TourRoundsCard rounds={rounds ?? []} currentTourId={tour.id} />
 
 
-          {(soldOut || almostFull) && (
+          {!bookingClosed && (soldOut || almostFull) && (
             <WaitlistCard tourId={tour.id} soldOut={soldOut} />
           )}
 
@@ -502,6 +506,33 @@ function TourDetail() {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:h-fit">
+          {bookingClosed ? (
+            <div className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm font-medium text-muted-foreground">
+                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                {formatShortDate(tour.depart_date)} 출발
+              </div>
+              <p className="text-lg font-bold">{finished ? "종료된 투어예요" : "예약이 마감된 투어예요"}</p>
+              <p className="text-sm text-muted-foreground">
+                {finished ? "이 회차는 이미 다녀온 투어예요." : "(출발 전날까지 예약할 수 있어요)"}
+                {otherRounds.length > 0 && " 위의 회차 목록에서 예정된 다른 날짜를 골라 주세요."}
+              </p>
+              <Button type="button" size="lg" className="w-full" disabled>
+                {finished ? "종료된 투어예요" : "예약 마감"}
+              </Button>
+              {otherRounds[0] ? (
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <Link to="/tours/$tourId" params={{ tourId: otherRounds[0].id }}>
+                    다음 회차 보기 ({formatShortDate(otherRounds[0].depart_date)})
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }}>다른 투어 보기</Link>
+                </Button>
+              )}
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
@@ -770,6 +801,7 @@ function TourDetail() {
               좌석은 30분 동안 확보되며, 그 안에 결제하지 않으면 자동 취소돼요.
             </p>
           </form>
+          )}
         </aside>
       </div>
     </div>

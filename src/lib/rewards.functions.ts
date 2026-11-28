@@ -82,6 +82,8 @@ export function toRewardCode(row: RewardRow): RewardCode {
 /** 종료된 투어 참여자에게 아직 발급되지 않은 리워드 코드를 발급합니다. */
 export async function issueRewardCodes() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  // 크론이 놓쳤더라도 지난 투어를 먼저 종료 처리한 뒤 코드를 발급합니다.
+  await supabaseAdmin.rpc("finish_past_tours");
   await supabaseAdmin.rpc("issue_reward_codes", {
     p_percent: REWARD_CONFIG.discountPercent,
     p_valid_days: REWARD_CONFIG.validDays,

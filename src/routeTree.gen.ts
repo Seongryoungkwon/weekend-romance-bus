@@ -21,6 +21,7 @@ import { Route as PaymentFailRouteImport } from './routes/payment.fail'
 import { Route as PaymentSuccessRouteImport } from './routes/payment.success'
 import { Route as ToursIndexRouteImport } from './routes/tours.index'
 import { Route as ToursTourIdRouteImport } from './routes/tours.$tourId'
+import { Route as ApiPublicJobsFinishPastToursRouteImport } from './routes/api/public/jobs/finish-past-tours'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -84,6 +85,12 @@ const ToursTourIdRoute = ToursTourIdRouteImport.update({
   path: '/tours/$tourId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsFinishPastToursRoute =
+  ApiPublicJobsFinishPastToursRouteImport.update({
+    id: '/api/public/jobs/finish-past-tours',
+    path: '/api/public/jobs/finish-past-tours',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/payment/success': typeof PaymentSuccessRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
+  '/api/public/jobs/finish-past-tours': typeof ApiPublicJobsFinishPastToursRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -112,6 +120,7 @@ export interface FileRoutesByTo {
   '/payment/success': typeof PaymentSuccessRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours': typeof ToursIndexRoute
+  '/api/public/jobs/finish-past-tours': typeof ApiPublicJobsFinishPastToursRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -127,6 +136,7 @@ export interface FileRoutesById {
   '/payment/success': typeof PaymentSuccessRoute
   '/tours/$tourId': typeof ToursTourIdRoute
   '/tours/': typeof ToursIndexRoute
+  '/api/public/jobs/finish-past-tours': typeof ApiPublicJobsFinishPastToursRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/payment/success'
     | '/tours/$tourId'
     | '/tours/'
+    | '/api/public/jobs/finish-past-tours'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/payment/success'
     | '/tours/$tourId'
     | '/tours'
+    | '/api/public/jobs/finish-past-tours'
   id:
     | '__root__'
     | '/'
@@ -171,6 +183,7 @@ export interface FileRouteTypes {
     | '/payment/success'
     | '/tours/$tourId'
     | '/tours/'
+    | '/api/public/jobs/finish-past-tours'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -186,6 +199,7 @@ export interface RootRouteChildren {
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   ToursTourIdRoute: typeof ToursTourIdRoute
   ToursIndexRoute: typeof ToursIndexRoute
+  ApiPublicJobsFinishPastToursRoute: typeof ApiPublicJobsFinishPastToursRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -274,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToursTourIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/finish-past-tours': {
+      id: '/api/public/jobs/finish-past-tours'
+      path: '/api/public/jobs/finish-past-tours'
+      fullPath: '/api/public/jobs/finish-past-tours'
+      preLoaderRoute: typeof ApiPublicJobsFinishPastToursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -290,6 +311,7 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentSuccessRoute: PaymentSuccessRoute,
   ToursTourIdRoute: ToursTourIdRoute,
   ToursIndexRoute: ToursIndexRoute,
+  ApiPublicJobsFinishPastToursRoute: ApiPublicJobsFinishPastToursRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
