@@ -14,6 +14,7 @@ export const REWARD_ERRORS: Record<string, string> = {
   REWARD_CODE_NOT_FOUND: "그런 할인 코드가 없어요. 코드를 다시 확인해 주세요.",
   REWARD_CODE_USED: "이미 사용된 할인 코드예요.",
   REWARD_CODE_EXPIRED: "유효기간이 지난 할인 코드예요.",
+  REWARD_CODE_REVOKED: "이 할인 코드는 발급 근거가 된 예약이 취소되어 사용할 수 없어요.",
   DISCOUNT_ALREADY_APPLIED: "이미 할인 코드가 적용된 예약이에요.",
   ALREADY_PAID: "결제가 완료된 예약에는 코드를 적용할 수 없어요.",
   RESERVATION_CANCELLED: "취소된 예약에는 코드를 적용할 수 없어요.",

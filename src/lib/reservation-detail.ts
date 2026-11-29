@@ -1,4 +1,5 @@
 import { coverOrDefault } from "@/lib/tour-content";
+import { maskRewardName } from "@/lib/reward-identity";
 export type ReservationDetail = {
   reservationNumber: string;
   customerName: string;
@@ -121,6 +122,22 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
 
         }
       : null,
+  };
+}
+
+/**
+ * 결제 승인 응답용: 결제자는 본인확인(연락처)을 거치지 않았으므로 개인정보를 가립니다.
+ * 이름은 가운데를 가리고 연락처·요청사항·탑승자·할인코드는 돌려주지 않습니다.
+ */
+export function toPayerDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
+  return {
+    ...toDetail(row, tour),
+    customerName: maskRewardName(row.customer_name),
+    phone: "",
+    note: "",
+    discountCode: "",
+    travelerName: null,
+    travelerPhone: null,
   };
 }
 

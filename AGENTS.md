@@ -25,3 +25,6 @@
 - Tour and boarding photos go to the tour-images bucket only via admin-code-checked signed upload URLs (src/lib/tour-content.functions.ts) after browser re-encoding in src/lib/image-resize.ts; never add storage write policies or an original-file upload path; why: canvas re-encoding strips EXIF location and keeps anonymous users out of the bucket.
 - Missing cover images fall back through coverOrDefault in src/lib/tour-content.ts (applied in the tours.ts normalizer); why: one place decides the default image.
 - The admin access code check lives in src/lib/admin-code.server.ts; why: several *.functions.ts files share it.
+- confirmPayment returns only a masked reservation DTO (toPayerDetail); the booking device keeps name/phone in sessionStorage (src/lib/booking-contact.ts) for the completion screen; why: a reservation number plus a payment is not identity proof.
+- Reward codes are tied to their source reservation: a cancel trigger on reservations expires unused codes and strips them from unpaid bookings, and apply_reward_code rechecks the source is still paid; why: refunds must not leave usable discounts.
+- Referral link codes come from generate_referral_code (pgcrypto, 12 random chars); record_referral skips invitee phones already referred or matching the referrer as booker or traveler; why: guessable codes and repeat claims mint discounts.

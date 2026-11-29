@@ -15,6 +15,7 @@ import { formatDepartureDateTime, formatPrice, formatShortDate, isAlmostFull, is
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
+import { rememberBookingContact } from "@/lib/booking-contact";
 import { saveRecentReservation } from "@/lib/recent-reservations";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { getStoredReferral } from "@/lib/referral-link";
@@ -255,6 +256,12 @@ function TourDetail() {
       });
       if (seatMode) trackFunnel("reservation_submitted", reservation.reservationNumber);
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
+      rememberBookingContact({
+        reservationNumber: reservation.reservationNumber,
+        customerName: reservation.customerName,
+        phone: reservation.phone,
+        note: reservation.note,
+      });
       saveRecentReservation({
         reservationNumber: reservation.reservationNumber,
         tourTitle: tour.title,

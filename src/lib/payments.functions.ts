@@ -6,12 +6,12 @@ import {
   RESERVATION_ERRORS,
   TOUR_COLUMNS,
   friendlyReservationError as friendly,
-  toDetail,
+  toPayerDetail,
   type ReservationDetail,
   type ReservationRow,
   type TourRow,
 } from "@/lib/reservation-detail";
-import { normalizeReservationNumber } from "@/lib/reservation-number";
+import { isLegacyReservationNumber, normalizeReservationNumber } from "@/lib/reservation-number";
 
 const PAID_LOOKUP_ERROR = "결제 내역은 예약 조회에서 확인해 주세요.";
 
@@ -47,6 +47,10 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
     await supabaseAdmin.rpc("expire_unpaid_reservations");
 
     const reservationNumber = data.reservationNumber;
+    // 예전 형식(NB + 날짜 + 숫자 4자리) 예약번호는 추측이 쉬워 결제 정보 조회를 막습니다.
+    if (isLegacyReservationNumber(reservationNumber)) {
+      throw new Error("예약 정보를 찾을 수 없어요. 예약번호를 확인해 주세요.");
+    }
     const { data: row } = await supabaseAdmin
       .from("reservations")
       .select(
@@ -164,5 +168,6 @@ export const confirmPayment = createServerFn({ method: "POST" })
       .eq("id", finalRow.tour_id)
       .maybeSingle();
 
-    return toDetail(finalRow, (tour as TourRow | null) ?? null);
+    // 예약번호와 결제만으로는 본인확인이 되지 않으므로 개인정보를 가린 정보만 돌려줍니다.
+    return toPayerDetail(finalRow, (tour as TourRow | null) ?? null);
   });

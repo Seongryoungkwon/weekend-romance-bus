@@ -14,3 +14,8 @@ export function formatReservationNumber(input: string | null | undefined): strin
   }
   return value;
 }
+
+/** 예전 형식(NB + 날짜 6자리 + 숫자 4자리)은 추측이 쉬워 본인확인 없는 조회에는 쓰지 않습니다. */
+export function isLegacyReservationNumber(input: string | null | undefined): boolean {
+  return /^NB\d{10}$/.test(normalizeReservationNumber(input));
+}

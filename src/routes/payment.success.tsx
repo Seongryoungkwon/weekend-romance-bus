@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { confirmPayment } from "@/lib/payments.functions";
+import { recallBookingContact } from "@/lib/booking-contact";
 
 const searchSchema = z.object({
   paymentKey: z.string().catch(""),
@@ -45,7 +46,12 @@ function PaymentSuccessPage() {
 
     (async () => {
       try {
-        const reservation = await confirm({ data: { paymentKey, orderId, amount } });
+        const confirmed = await confirm({ data: { paymentKey, orderId, amount } });
+        // 서버 응답은 개인정보를 가려서 오므로, 이 기기에서 예약한 경우에만 기억해 둔 값으로 채웁니다.
+        const contact = recallBookingContact(confirmed.reservationNumber);
+        const reservation = contact
+          ? { ...confirmed, customerName: contact.customerName || confirmed.customerName, phone: contact.phone, note: contact.note }
+          : confirmed;
         queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
         await queryClient.invalidateQueries({ queryKey: ["tours"] });
         if (reservation.tour) {
