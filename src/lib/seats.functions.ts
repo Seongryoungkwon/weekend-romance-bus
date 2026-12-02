@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/admin-auth";
 
 const SEAT_ERRORS: Record<string, string> = {
   LAYOUT_LOCKED: "이미 예약이 있는 회차는 버스 형태를 바꿀 수 없어요.",
@@ -18,11 +19,6 @@ function friendly(message: string) {
   return "요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 
-function assertCode(code: string) {
-  const expected = process.env["ADMIN_ACCESS_CODE"];
-  if (!expected) throw new Error("관리자 접속 코드가 설정되지 않았어요.");
-  if (code !== expected) throw new Error("관리자 접속 코드가 올바르지 않아요.");
-}
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 }
@@ -38,7 +34,7 @@ export const getTakenSeats = createServerFn({ method: "POST" })
     return (rows ?? []).map((r) => r.seat_no).sort((a, b) => a - b);
   });
 
-const codeTour = z.object({ code: z.string().trim().min(4).max(100), tourId: z.string().uuid() });
+const adminTour = z.object({ tourId: z.string().uuid() });
 
 export type AdminSeatInfo = {
   layout: string;
@@ -51,9 +47,9 @@ export type AdminSeatInfo = {
 };
 
 export const getSeatsForAdmin = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => codeTour.parse(d))
+  .middleware([requireAdmin])
+  .inputValidator((d: unknown) => adminTour.parse(d))
   .handler(async ({ data }): Promise<AdminSeatInfo> => {
-    assertCode(data.code);
     const db = await admin();
     const { data: tour } = await db
       .from("tours")
@@ -86,8 +82,9 @@ export const getSeatsForAdmin = createServerFn({ method: "POST" })
   });
 
 export const setSeatLayoutByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) =>
-    codeTour
+    adminTour
       .extend({
         layout: z.enum(["free", "premium28", "premium28_21"]),
         front: z.number().int().min(0).max(100000),
@@ -98,7 +95,6 @@ export const setSeatLayoutByAdmin = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    assertCode(data.code);
     const db = await admin();
     const { error } = await db.rpc("admin_set_seat_layout", {
       p_tour_id: data.tourId,
@@ -117,13 +113,13 @@ export const setSeatLayoutByAdmin = createServerFn({ method: "POST" })
   });
 
 export const moveSeatByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) =>
-    codeTour
+    adminTour
       .extend({ reservationId: z.string().uuid(), from: z.number().int().min(1).max(28), to: z.number().int().min(1).max(28) })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    assertCode(data.code);
     const db = await admin();
     const { error } = await db.rpc("admin_move_seat", {
       p_reservation_id: data.reservationId,

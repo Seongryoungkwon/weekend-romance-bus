@@ -11,7 +11,7 @@ import { listToursForEdit, type AdminEditableTour } from "@/lib/admin.functions"
 import { getSeatsForAdmin, moveSeatByAdmin, setSeatLayoutByAdmin, type AdminSeatInfo } from "@/lib/seats.functions";
 import { isAssignedSeatLayout, SEAT_LAYOUT_LABEL, type SeatLayout } from "@/lib/seat-map";
 
-export function AdminSeatLayout({ code }: { code: string }) {
+export function AdminSeatLayout() {
   const listFn = useServerFn(listToursForEdit);
   const getFn = useServerFn(getSeatsForAdmin);
   const setFn = useServerFn(setSeatLayoutByAdmin);
@@ -29,7 +29,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
 
   async function loadTours() {
     try {
-      setTours(await listFn({ data: { code } }));
+      setTours(await listFn({ data: {} }));
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -40,7 +40,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
     setMoving(null);
     if (!id) return setInfo(null);
     try {
-      const next = await getFn({ data: { code, tourId: id } });
+      const next = await getFn({ data: { tourId: id } });
       setInfo(next);
       setLayout(next.layout as SeatLayout);
       setRear(String(next.rear));
@@ -57,7 +57,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
   async function saveLayout() {
     setBusy(true);
     try {
-      await setFn({ data: { code, tourId, layout, front: Number(front) || 0, single: Number(single) || 0, rear: isAssignedSeatLayout(layout) ? Number(rear) || 0 : 0, childPrice: childPrice ? Number(childPrice) : null } });
+      await setFn({ data: { tourId, layout, front: Number(front) || 0, single: Number(single) || 0, rear: isAssignedSeatLayout(layout) ? Number(rear) || 0 : 0, childPrice: childPrice ? Number(childPrice) : null } });
       toast.success("좌석과 요금 설정을 저장했어요.");
       await load(tourId);
     } catch (e) {
@@ -80,7 +80,7 @@ export function AdminSeatLayout({ code }: { code: string }) {
     if (!from) return;
     setBusy(true);
     try {
-      await moveFn({ data: { code, tourId, reservationId: from.reservationId, from: moving, to: seat } });
+      await moveFn({ data: { tourId, reservationId: from.reservationId, from: moving, to: seat } });
       toast.success(`${from.name}님 좌석을 ${moving}번 → ${seat}번으로 바꿨어요.`);
       await load(tourId);
     } catch (e) {

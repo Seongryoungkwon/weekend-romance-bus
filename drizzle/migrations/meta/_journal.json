@@ -218,6 +218,13 @@
       "when": 1795915895029,
       "tag": "0030_harden_referral_and_reward_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796230254413,
+      "tag": "0031_admin_users_and_private_chat_links",
+      "breakpoints": true
     }
   ]
 }

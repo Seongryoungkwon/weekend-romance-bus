@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Check, Download, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPhone } from "@/lib/format";
-import { buildRosterCsv, groupRoster, rosterFileName, type RosterRow, type RosterStop } from "@/lib/roster";
+import { buildRosterCsv, groupRoster, partyOf, rosterFileName, rosterPartyTotals, type RosterRow, type RosterStop } from "@/lib/roster";
 
 type Props = {
   title: string;
@@ -28,6 +28,7 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
   const groups = useMemo(() => groupRoster(rows, stops), [rows, stops]);
   const total = groups.reduce((s, g) => s + g.totalHeadcount, 0);
   const checked = groups.reduce((s, g) => s + g.checkedHeadcount, 0);
+  const party = rosterPartyTotals(rows);
 
   return (
     <div className="space-y-4">
@@ -37,6 +38,9 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-base">
             탑승 <strong className="text-primary">{checked}</strong> / 총 {total}명
+            <span className="mt-1 block text-sm text-muted-foreground" data-testid="roster-party-total">
+              성인 {party.adults}명 · 어린이 <strong className="text-foreground">{party.children}명</strong>
+            </span>
           </p>
           <Button
             variant="outline"
@@ -63,6 +67,7 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
             </div>
             <p className="text-sm">
               {g.checkedHeadcount} / {g.totalHeadcount}명
+              {g.childHeadcount > 0 && <span className="block text-right text-xs text-muted-foreground">어린이 {g.childHeadcount}명</span>}
             </p>
           </header>
           <ul className="divide-y divide-border">
@@ -82,7 +87,8 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">
-                    {r.travelerName} <span className="text-sm text-muted-foreground">· {r.headcount}명</span>
+                    {r.travelerName} <span className="text-sm text-muted-foreground">· {r.headcount}명 (성인 {partyOf(r).adults} · 어린이 {partyOf(r).children})</span>
+                    {partyOf(r).children > 0 && <span className="ml-1 rounded bg-accent px-1.5 py-0.5 text-sm font-semibold text-accent-foreground">어린이 서류 확인</span>}
                     {r.seats && r.seats.length > 0 && <span className="ml-1 rounded bg-primary/10 px-1.5 py-0.5 text-sm font-semibold text-primary">좌석 {r.seats.join(", ")}번</span>}
                   </p>
                   {r.customerName !== r.travelerName && (

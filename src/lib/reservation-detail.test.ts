@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { toPayerDetail, type ReservationRow } from "./reservation-detail";
+import { canSeeOpenChat, toDetail, toPayerDetail, type ReservationRow, type TourRow } from "./reservation-detail";
 import { isLegacyReservationNumber } from "./reservation-number";
 
 const row: ReservationRow = {
@@ -35,4 +35,22 @@ it("payment confirmation response hides the booker's personal details", () => {
 it("only the old date-based reservation numbers count as guessable", () => {
   expect(isLegacyReservationNumber("NB2609125688")).toBe(true);
   expect(isLegacyReservationNumber("nb-k7q2-m9xa")).toBe(false);
+});
+
+const tour: TourRow = {
+  id: "t1", title: "가평 투어", theme: "자연", region: "가평", depart_date: "2027-01-10",
+  meeting_place: "잠실역", cover_image: "", price: 50000,
+};
+const chat = "https://open.kakao.com/o/abc";
+
+it("open chat link is included only for paid, non-cancelled reservations", () => {
+  expect(toDetail(row, tour, chat).tour?.openChatUrl).toBe(chat);
+  expect(toPayerDetail(row, tour, chat).tour?.openChatUrl).toBe(chat);
+  expect(toDetail({ ...row, payment_status: "unpaid", status: "pending" }, tour, chat).tour?.openChatUrl).toBe("");
+  expect(toDetail({ ...row, status: "cancelled" }, tour, chat).tour?.openChatUrl).toBe("");
+  expect(canSeeOpenChat({ status: "cancelled", payment_status: "refunded" })).toBe(false);
+});
+
+it("open chat link is never included unless the caller passes it after verification", () => {
+  expect(toDetail(row, tour).tour?.openChatUrl).toBe("");
 });

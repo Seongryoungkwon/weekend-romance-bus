@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { matchesReservationPhone } from "@/lib/reward-identity";
 import { z } from "zod";
 import {
   RESERVATION_COLUMNS,
@@ -145,7 +146,13 @@ export const lookupReservation = createServerFn({ method: "POST" })
       .eq("id", (row as ReservationRow).tour_id)
       .maybeSingle();
 
-    return toDetail(row as ReservationRow, (tour as TourRow | null) ?? null);
+    // 오픈채팅 주소는 예약번호+연락처 확인을 통과한 결제 완료 예약에만 돌려줍니다.
+    const found = row as ReservationRow;
+    const verified = matchesReservationPhone({ phone: found.phone, traveler_phone: found.traveler_phone ?? null }, data.phone);
+    const { openChatUrlForReservation } = await import("@/lib/open-chat.server");
+    const openChatUrl = verified ? await openChatUrlForReservation(row as ReservationRow) : "";
+
+    return toDetail(row as ReservationRow, (tour as TourRow | null) ?? null, openChatUrl);
   });
 
 export const cancelReservation = createServerFn({ method: "POST" })

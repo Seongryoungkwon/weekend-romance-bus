@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { assertAdminCode } from "@/lib/admin-code.server";
+import { requireAdmin } from "@/lib/admin-auth";
 import {
   TOUR_IMAGE_BUCKET,
   isAllowedImageUrl,
@@ -9,7 +9,8 @@ import {
   type TourContent,
 } from "@/lib/tour-content";
 
-const codeSchema = z.object({ code: z.string().trim().min(4).max(100) });
+/** 관리자 함수 입력 기본형 — 권한은 requireAdmin 미들웨어가 확인합니다. */
+const adminInput = z.object({});
 
 export type AdminTourContentGroup = {
   title: string;
@@ -31,9 +32,9 @@ const SAVE_ERRORS: Record<string, string> = {
 
 /** 제목별로 묶은 투어 콘텐츠 목록 (종료·취소 회차 제외) */
 export const listTourContentGroups = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminTourContentGroup[]> => {
-    assertAdminCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tours, error } = await supabaseAdmin
       .from("tours")
@@ -96,8 +97,9 @@ export const listTourContentGroups = createServerFn({ method: "POST" })
 
 /** 관리자 전용: 사진 저장소에 올릴 수 있는 1회용 서명 업로드 URL을 발급합니다. */
 export const createTourImageUploadUrl = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema
+    adminInput
       .extend({
         contentType: z.enum(["image/webp", "image/jpeg"]),
         kind: z.enum(["tour", "boarding"]),
@@ -105,7 +107,6 @@ export const createTourImageUploadUrl = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<{ path: string; token: string; publicUrl: string }> => {
-    assertAdminCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const folder = data.kind === "tour" ? "tours" : "boarding";
     const ext = data.contentType === "image/webp" ? "webp" : "jpg";
@@ -118,9 +119,9 @@ export const createTourImageUploadUrl = createServerFn({ method: "POST" })
 
 /** 같은 제목의 예정 회차 전체에 콘텐츠를 한 번에 저장합니다 (종료·취소 회차 제외). */
 export const saveTourContent = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.merge(tourContentSchema).parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.merge(tourContentSchema).parse(data))
   .handler(async ({ data }): Promise<{ appliedCount: number }> => {
-    assertAdminCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const base = supabaseAdmin.storage.from(TOUR_IMAGE_BUCKET).getPublicUrl("x").data.publicUrl.replace(/\/x$/, "");
     if (!data.gallery.every((url) => isAllowedImageUrl(url, base))) {

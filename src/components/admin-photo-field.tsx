@@ -8,12 +8,10 @@ import { UPLOAD_STATUS_LABEL, uploadTourImages, type UploadItem } from "@/lib/to
 
 /** 사진 1장을 올려 주소를 채우는 입력칸 (승차지 현장 사진용). 이미 저장된 주소는 그대로 유지됩니다. */
 export function AdminPhotoField({
-  code,
   value,
   label,
   onChange,
 }: {
-  code: string;
   value: string;
   label: string;
   onChange: (url: string) => void;
@@ -29,7 +27,7 @@ export function AdminPhotoField({
     if (!file) return;
     const uploaded = await uploadTourImages(
       [file],
-      (contentType) => getUrl({ data: { code: code.trim(), contentType, kind: "boarding" } }),
+      (contentType) => getUrl({ data: { contentType, kind: "boarding" } }),
       (items) => setItem(items[0] ?? null),
     );
     const first = uploaded[0];

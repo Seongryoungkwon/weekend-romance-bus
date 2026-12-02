@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/admin-auth";
 import { computeFunnel, FUNNEL_STEPS, type FunnelStat } from "@/lib/funnel";
 import { normalizeReservationNumber } from "@/lib/reservation-number";
 
@@ -33,7 +34,6 @@ export const logFunnelEvent = createServerFn({ method: "POST" })
   });
 
 const statsSchema = z.object({
-  code: z.string().trim().min(4).max(100),
   days: z.union([z.literal(7), z.literal(30), z.literal(0)]),
   tourId: z.string().uuid().nullable(),
 });
@@ -44,10 +44,9 @@ export type FunnelReport = {
 };
 
 export const getFunnelStats = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) => statsSchema.parse(d))
   .handler(async ({ data }): Promise<FunnelReport> => {
-    const expected = process.env["ADMIN_ACCESS_CODE"];
-    if (!expected || data.code !== expected) throw new Error("관리자 접속 코드가 올바르지 않아요.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let q = supabaseAdmin.from("funnel_events").select("session_id, step, tour_id").in("step", [...FUNNEL_STEPS]).limit(50000);
     if (data.days > 0) q = q.gte("created_at", new Date(Date.now() - data.days * 86400000).toISOString());

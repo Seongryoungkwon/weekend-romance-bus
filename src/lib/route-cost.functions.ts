@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/admin-auth";
 
 const schema = z.object({
-  code: z.string().trim().min(4).max(100),
   places: z.array(z.string().trim().min(1).max(100)).min(2).max(7),
 });
 
@@ -12,10 +12,9 @@ export type RouteCostResult =
 
 /** 카카오모빌리티 길찾기(대형차 기준)로 편도 거리·통행료 조회 */
 export const calcBusRoute = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) => schema.parse(d))
   .handler(async ({ data }): Promise<RouteCostResult> => {
-    const expected = process.env["ADMIN_ACCESS_CODE"];
-    if (!expected || data.code !== expected) return { ok: false, error: "관리자 접속 코드가 올바르지 않아요." };
     const key = process.env["KAKAO_REST_API_KEY"];
     if (!key) return { ok: false, error: "지도 서비스 키가 아직 설정되지 않았어요." };
     const headers = { Authorization: `KakaoAK ${key}` };

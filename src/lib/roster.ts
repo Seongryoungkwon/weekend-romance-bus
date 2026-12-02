@@ -7,6 +7,8 @@ export type RosterRow = {
   customerName: string;
   customerPhone: string;
   headcount: number;
+  /** 어린이 인원 (headcount에 포함). 성인 = headcount - childCount */
+  childCount?: number;
   boardingPoint: string;
   note: string;
   checkedIn: boolean;
@@ -22,23 +24,43 @@ export type RosterGroup = {
   rows: RosterRow[];
   totalHeadcount: number;
   checkedHeadcount: number;
+  /** 이 승차지에서 타는 어린이 합계 */
+  childHeadcount: number;
 };
+
+/** 예약 한 건의 성인·어린이 인원 */
+export function partyOf(row: Pick<RosterRow, "headcount" | "childCount">) {
+  const children = Math.min(Math.max(row.childCount ?? 0, 0), row.headcount);
+  return { adults: row.headcount - children, children };
+}
+
+/** 투어 전체 성인·어린이 합계 */
+export function rosterPartyTotals(rows: Pick<RosterRow, "headcount" | "childCount">[]) {
+  return rows.reduce(
+    (sum, r) => {
+      const p = partyOf(r);
+      return { adults: sum.adults + p.adults, children: sum.children + p.children };
+    },
+    { adults: 0, children: 0 },
+  );
+}
 
 /** 승차지 운행 순서대로 묶고, 각 그룹 안은 탑승자 이름순. 등록되지 않은 승차지는 맨 뒤. */
 export function groupRoster(rows: RosterRow[], stops: RosterStop[]): RosterGroup[] {
   const ordered = [...stops].sort((a, b) => a.sortOrder - b.sortOrder);
   const groups = new Map<string, RosterGroup>();
   for (const s of ordered) {
-    groups.set(s.place, { place: s.place, departTime: s.departTime, rows: [], totalHeadcount: 0, checkedHeadcount: 0 });
+    groups.set(s.place, { place: s.place, departTime: s.departTime, rows: [], totalHeadcount: 0, checkedHeadcount: 0, childHeadcount: 0 });
   }
   for (const r of rows) {
     let g = groups.get(r.boardingPoint);
     if (!g) {
-      g = { place: r.boardingPoint, departTime: "", rows: [], totalHeadcount: 0, checkedHeadcount: 0 };
+      g = { place: r.boardingPoint, departTime: "", rows: [], totalHeadcount: 0, checkedHeadcount: 0, childHeadcount: 0 };
       groups.set(r.boardingPoint, g);
     }
     g.rows.push(r);
     g.totalHeadcount += r.headcount;
+    g.childHeadcount += partyOf(r).children;
     if (r.checkedIn) g.checkedHeadcount += r.headcount;
   }
   const result = [...groups.values()].filter((g) => g.rows.length > 0);
@@ -60,7 +82,7 @@ function phoneText(p: string) {
   return d;
 }
 
-export const ROSTER_CSV_HEADER = ["순번", "승차지", "출발시간", "탑승자명", "탑승자 연락처", "예약자명", "예약자 연락처", "인원", "좌석", "예약번호", "탑승확인", "요청사항"];
+export const ROSTER_CSV_HEADER = ["순번", "승차지", "출발시간", "탑승자명", "탑승자 연락처", "예약자명", "예약자 연락처", "인원", "성인", "어린이", "좌석", "예약번호", "탑승확인", "요청사항"];
 
 /** UTF-8 BOM 포함 CSV (엑셀에서 한글이 깨지지 않음) */
 export function buildRosterCsv(groups: RosterGroup[]): string {
@@ -70,7 +92,7 @@ export function buildRosterCsv(groups: RosterGroup[]): string {
     for (const r of g.rows) {
       n += 1;
       lines.push(
-        [n, g.place, g.departTime, r.travelerName, phoneText(r.travelerPhone), r.customerName, phoneText(r.customerPhone), r.headcount, (r.seats ?? []).map((x) => `${x}번`).join(" "), r.reservationNumber, r.checkedIn ? "O" : "", r.note]
+        [n, g.place, g.departTime, r.travelerName, phoneText(r.travelerPhone), r.customerName, phoneText(r.customerPhone), r.headcount, partyOf(r).adults, partyOf(r).children, (r.seats ?? []).map((x) => `${x}번`).join(" "), r.reservationNumber, r.checkedIn ? "O" : "", r.note]
           .map(csvCell)
           .join(","),
       );

@@ -12,7 +12,7 @@ type Leg = { name: string; km: string };
 const num = (v: string) => v.replace(/[^0-9.]/g, "");
 
 /** 관리자용 버스 운행 원가 간이 계산기 (예상치) */
-export function AdminBusCost({ adminCode }: { adminCode: string }) {
+export function AdminBusCost() {
   const [open, setOpen] = useState(false);
   const calc = useServerFn(calcBusRoute);
   const [places, setPlaces] = useState<string[]>(["잠실역", "가평 자라섬"]);
@@ -23,7 +23,7 @@ export function AdminBusCost({ adminCode }: { adminCode: string }) {
     if (list.length < 2) { setRouteMsg("출발지와 목적지를 넣어 주세요."); return; }
     setBusy(true); setRouteMsg(null);
     try {
-      const r = await calc({ data: { code: adminCode, places: list } });
+      const r = await calc({ data: { places: list } });
       if (!r.ok) { setRouteMsg(r.error); return; }
       setLegs([{ name: r.legs.map((l) => l.name).join(" → "), km: String(r.oneWayKm) }]);
       setToll(String(r.tollOneWay));

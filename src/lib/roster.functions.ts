@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/admin-auth";
 import type { RosterRow, RosterStop } from "@/lib/roster";
 
 export type RosterData = {
@@ -13,16 +14,12 @@ export type RosterData = {
 export type RosterTourOption = { id: string; title: string; departDate: string; status: string };
 
 const GUIDE_ERROR = "명단 링크가 올바르지 않거나 만료됐어요. 담당자에게 새 링크를 요청해 주세요.";
-const codeSchema = z.object({ code: z.string().trim().min(4).max(100) });
-const tourSchema = codeSchema.extend({ tourId: z.string().uuid() });
+/** 관리자 함수 입력 기본형 — 권한은 requireAdmin 미들웨어가 확인합니다. */
+const adminInput = z.object({});
+const tourSchema = adminInput.extend({ tourId: z.string().uuid() });
 const tokenSchema = z.object({ token: z.string().regex(/^[a-f0-9]{48}$/) });
 const checkSchema = z.object({ reservationId: z.string().uuid(), checked: z.boolean() });
 
-function assertCode(code: string) {
-  const expected = process.env["ADMIN_ACCESS_CODE"];
-  if (!expected) throw new Error("관리자 접속 코드가 설정되지 않았어요.");
-  if (code !== expected) throw new Error("관리자 접속 코드가 올바르지 않아요.");
-}
 
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -35,7 +32,7 @@ async function loadRoster(tourId: string): Promise<RosterData | null> {
   const [{ data: rows, error }, { data: points }] = await Promise.all([
     db
       .from("reservations")
-      .select("id, reservation_number, customer_name, phone, traveler_name, traveler_phone, headcount, boarding_point, note, checked_in_at")
+      .select("id, reservation_number, customer_name, phone, traveler_name, traveler_phone, headcount, child_count, boarding_point, note, checked_in_at")
       .eq("tour_id", tourId)
       .eq("payment_status", "paid")
       .neq("status", "cancelled"),
@@ -61,6 +58,7 @@ async function loadRoster(tourId: string): Promise<RosterData | null> {
       customerName: r.customer_name,
       customerPhone: r.phone,
       headcount: r.headcount,
+      childCount: Math.min(Math.max(r.child_count ?? 0, 0), r.headcount),
       boardingPoint: r.boarding_point,
       note: r.note ?? "",
       checkedIn: Boolean(r.checked_in_at),
@@ -107,9 +105,9 @@ function makeToken() {
 /* ---------- 관리자 ---------- */
 
 export const listRosterTours = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => codeSchema.parse(d))
+  .middleware([requireAdmin])
+  .inputValidator((d: unknown) => adminInput.parse(d))
   .handler(async ({ data }): Promise<RosterTourOption[]> => {
-    assertCode(data.code);
     const db = await admin();
     const since = new Date(Date.now() + 9 * 3600_000 - 7 * 86400_000).toISOString().slice(0, 10);
     const { data: tours, error } = await db
@@ -123,9 +121,9 @@ export const listRosterTours = createServerFn({ method: "POST" })
   });
 
 export const getRosterForAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) => tourSchema.parse(d))
   .handler(async ({ data }) => {
-    assertCode(data.code);
     const roster = await loadRoster(data.tourId);
     if (!roster) throw new Error("투어를 찾을 수 없어요.");
     const db = await admin();
@@ -134,9 +132,9 @@ export const getRosterForAdmin = createServerFn({ method: "POST" })
   });
 
 export const issueGuideLink = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) => tourSchema.parse(d))
   .handler(async ({ data }): Promise<{ token: string }> => {
-    assertCode(data.code);
     const db = await admin();
     const token = makeToken();
     const { error } = await db.from("tour_guide_links").upsert({ tour_id: data.tourId, token, created_at: new Date().toISOString() });
@@ -145,9 +143,9 @@ export const issueGuideLink = createServerFn({ method: "POST" })
   });
 
 export const setCheckInByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((d: unknown) => tourSchema.merge(checkSchema).parse(d))
   .handler(async ({ data }) => {
-    assertCode(data.code);
     return setCheckIn(data.tourId, data.reservationId, data.checked);
   });
 

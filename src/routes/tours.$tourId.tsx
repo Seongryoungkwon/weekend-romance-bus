@@ -19,7 +19,6 @@ import { rememberBookingContact } from "@/lib/booking-contact";
 import { saveRecentReservation } from "@/lib/recent-reservations";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { getStoredReferral } from "@/lib/referral-link";
-import { OpenChatCard } from "@/components/open-chat-card";
 import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
@@ -421,11 +420,7 @@ function TourDetail() {
                 <p className="mt-1 text-sm">
                   혼자 오시는 분이 많은 회차예요. 미리 인사만 나눠도 당일이 훨씬 편해져요.
                 </p>
-                {tour.open_chat_url && (
-                  <div className="mt-4">
-                    <OpenChatCard url={tour.open_chat_url} tourTitle={tour.title} />
-                  </div>
-                )}
+                <p className="mt-3 text-sm font-semibold">오픈채팅방 주소는 결제를 마친 뒤 예약완료 화면과 예약조회에서 알려드려요.</p>
               </div>
             </>
           )}

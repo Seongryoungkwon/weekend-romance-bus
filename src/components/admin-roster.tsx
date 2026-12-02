@@ -15,7 +15,7 @@ import {
   type RosterTourOption,
 } from "@/lib/roster.functions";
 
-export function AdminRoster({ code }: { code: string }) {
+export function AdminRoster() {
   const listFn = useServerFn(listRosterTours);
   const getFn = useServerFn(getRosterForAdmin);
   const issueFn = useServerFn(issueGuideLink);
@@ -28,7 +28,7 @@ export function AdminRoster({ code }: { code: string }) {
 
   async function loadTours() {
     try {
-      setTours(await listFn({ data: { code } }));
+      setTours(await listFn({ data: {} }));
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -39,7 +39,7 @@ export function AdminRoster({ code }: { code: string }) {
     setRoster(null);
     if (!id) return;
     try {
-      const res = await getFn({ data: { code, tourId: id } });
+      const res = await getFn({ data: { tourId: id } });
       setRoster(res.roster);
       setToken(res.guideToken);
     } catch (e) {
@@ -50,7 +50,7 @@ export function AdminRoster({ code }: { code: string }) {
   async function toggle(row: RosterRow) {
     setPending(row.id);
     try {
-      await checkFn({ data: { code, tourId, reservationId: row.id, checked: !row.checkedIn } });
+      await checkFn({ data: { tourId, reservationId: row.id, checked: !row.checkedIn } });
       setRoster((r) => r && { ...r, rows: r.rows.map((x) => (x.id === row.id ? { ...x, checkedIn: !x.checkedIn } : x)) });
     } catch (e) {
       toast.error((e as Error).message);
@@ -62,7 +62,7 @@ export function AdminRoster({ code }: { code: string }) {
   async function issue() {
     if (token && !window.confirm("새 링크를 만들면 기존 링크는 더 이상 열리지 않아요. 계속할까요?")) return;
     try {
-      const res = await issueFn({ data: { code, tourId } });
+      const res = await issueFn({ data: { tourId } });
       setToken(res.token);
       toast.success("가이드용 링크를 만들었어요.");
     } catch (e) {

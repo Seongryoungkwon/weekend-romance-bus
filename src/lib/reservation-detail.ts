@@ -73,7 +73,6 @@ export type TourRow = {
   dismissal_time?: string | null;
   cover_image: string;
   price: number;
-  open_chat_url?: string | null;
   is_social?: boolean | null;
 };
 
@@ -81,10 +80,16 @@ export const RESERVATION_COLUMNS =
   "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, traveler_name, traveler_phone, tour_id";
 
 export const TOUR_COLUMNS =
-  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, open_chat_url, is_social";
+  "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, is_social";
 
 
-export function toDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
+/** 오픈채팅 주소는 결제를 마치고 취소되지 않은 예약에만 보여줍니다. */
+export function canSeeOpenChat(row: { status: string; payment_status: string }): boolean {
+  return row.payment_status === "paid" && row.status !== "cancelled";
+}
+
+/** openChatUrl은 본인확인·결제 확인을 마친 호출부에서만 넘깁니다 (기본값: 비공개). */
+export function toDetail(row: ReservationRow, tour: TourRow | null, openChatUrl = ""): ReservationDetail {
   return {
     reservationNumber: row.reservation_number,
     customerName: row.customer_name,
@@ -117,7 +122,7 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
           dismissalTime: tour.dismissal_time ?? "",
           coverImage: coverOrDefault(tour.cover_image),
           price: tour.price,
-          openChatUrl: tour.open_chat_url ?? "",
+          openChatUrl: canSeeOpenChat(row) ? openChatUrl : "",
           isSocial: Boolean(tour.is_social),
 
         }
@@ -129,9 +134,9 @@ export function toDetail(row: ReservationRow, tour: TourRow | null): Reservation
  * 결제 승인 응답용: 결제자는 본인확인(연락처)을 거치지 않았으므로 개인정보를 가립니다.
  * 이름은 가운데를 가리고 연락처·요청사항·탑승자·할인코드는 돌려주지 않습니다.
  */
-export function toPayerDetail(row: ReservationRow, tour: TourRow | null): ReservationDetail {
+export function toPayerDetail(row: ReservationRow, tour: TourRow | null, openChatUrl = ""): ReservationDetail {
   return {
-    ...toDetail(row, tour),
+    ...toDetail(row, tour, openChatUrl),
     customerName: maskRewardName(row.customer_name),
     phone: "",
     note: "",

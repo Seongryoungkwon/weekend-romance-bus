@@ -14,7 +14,7 @@ import { isAssignedSeatLayout, SEAT_LAYOUT_LABEL, seatCountForLayout, type SeatL
 type Point = { place: string; address: string; departTime: string };
 const emptyPoint = (): Point => ({ place: "", address: "", departTime: "" });
 
-export function AdminTourCreate({ code, onCreated }: { code: string; onCreated?: (title: string) => void }) {
+export function AdminTourCreate({ onCreated }: { onCreated?: (title: string) => void }) {
   const create = useServerFn(createToursByAdmin);
   const [title, setTitle] = useState("");
   const [theme, setTheme] = useState<string>(THEMES[0]);
@@ -46,7 +46,7 @@ export function AdminTourCreate({ code, onCreated }: { code: string; onCreated?:
     try {
       const result = await create({
         data: {
-          code: code.trim(), title, theme, region, summary,
+          title, theme, region, summary,
           price: Number(price), totalSeats, minDepartureCount: Number(minCount) || 0,
           seatLayout,
           seatSurchargeFront: Number(seatSurchargeFront) || 0,

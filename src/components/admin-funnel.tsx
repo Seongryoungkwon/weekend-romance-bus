@@ -10,7 +10,7 @@ const PERIODS = [
   { v: 0, label: "전체" },
 ] as const;
 
-export function AdminFunnel({ code }: { code: string }) {
+export function AdminFunnel() {
   const fetchStats = useServerFn(getFunnelStats);
   const [days, setDays] = useState<7 | 30 | 0>(7);
   const [tourId, setTourId] = useState<string>("");
@@ -23,7 +23,7 @@ export function AdminFunnel({ code }: { code: string }) {
     setLoading(true);
     setError("");
     try {
-      const r = await fetchStats({ data: { code, days: d, tourId: t || null } });
+      const r = await fetchStats({ data: { days: d, tourId: t || null } });
       setReport(r);
       if (!t) setTours(r.tours);
     } catch (e) {

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AdminGate } from "@/components/admin-gate";
 import {
   AlertTriangle,
   ArrowDown,
@@ -84,6 +85,7 @@ export const Route = createFileRoute("/admin")({
       { property: "og:description", content: "최소출발인원 미달 투어 현황 관리 화면이에요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AdminPage,
@@ -114,10 +116,17 @@ function toDraft(tour: AdminTourSpecial): SpecialDraft {
 }
 
 function AdminPage() {
+  return (
+    <AdminGate>
+      <AdminDashboard />
+    </AdminGate>
+  );
+}
+
+function AdminDashboard() {
 
   const listTours = useServerFn(listUnderMinimumTours);
   const cancelTour = useServerFn(cancelTourByAdmin);
-  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [tours, setTours] = useState<UnderMinimumTour[] | null>(null);
   const listChatTours = useServerFn(listToursForChat);
@@ -152,7 +161,6 @@ function AdminPage() {
     e?.preventDefault();
     setLoading(true);
     try {
-      const trimmed = code.trim();
       const [
         under,
         chats,
@@ -165,16 +173,16 @@ function AdminPage() {
         tomorrowList,
         waitlistList,
       ] = await Promise.all([
-        listTours({ data: { code: trimmed } }),
-        listChatTours({ data: { code: trimmed } }),
-        listRewards({ data: { code: trimmed } }),
-        listSpecials({ data: { code: trimmed } }),
-        listReferrals({ data: { code: trimmed } }),
-        listSocialTours({ data: { code: trimmed } }),
-        listSocialRows({ data: { code: trimmed } }),
-        listBoardingTours({ data: { code: trimmed } }),
-        listTomorrow({ data: { code: trimmed } }),
-        listWaitlist({ data: { code: trimmed } }),
+        listTours({ data: {  } }),
+        listChatTours({ data: {  } }),
+        listRewards({ data: {  } }),
+        listSpecials({ data: {  } }),
+        listReferrals({ data: {  } }),
+        listSocialTours({ data: {  } }),
+        listSocialRows({ data: {  } }),
+        listBoardingTours({ data: {  } }),
+        listTomorrow({ data: {  } }),
+        listWaitlist({ data: {  } }),
       ]);
       setTours(under);
       setChatTours(chats);
@@ -206,6 +214,11 @@ function AdminPage() {
     }
   }
 
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function patchPoints(tourId: string, next: AdminBoardingPoint[]) {
     setBoardingDraft((prev) => ({ ...prev, [tourId]: next }));
   }
@@ -226,7 +239,7 @@ function AdminPage() {
     try {
       await savePoints({
         data: {
-          code: code.trim(),
+          
           tourId,
           points: list.map((p) => ({
             place: p.place.trim(),
@@ -274,8 +287,8 @@ function AdminPage() {
   async function handleToggleSocial(tourId: string, next: boolean) {
     setSocialTours((prev) => (prev ?? []).map((t) => (t.id === tourId ? { ...t, isSocial: next } : t)));
     try {
-      await saveSocial({ data: { code: code.trim(), tourId, isSocial: next } });
-      const rows = await listSocialRows({ data: { code: code.trim() } });
+      await saveSocial({ data: { tourId, isSocial: next } });
+      const rows = await listSocialRows({ data: {  } });
       setSocialRows(rows);
       toast.success(next ? "소셜/혼행 전용 회차로 설정했어요." : "소셜투어 설정을 해제했어요.");
     } catch (error) {
@@ -297,7 +310,7 @@ function AdminPage() {
     try {
       await saveSpecial({
         data: {
-          code: code.trim(),
+          
           tourId,
           isSpecial: draft.isSpecial,
           listPrice: Number(draft.listPrice) || 0,
@@ -314,7 +327,7 @@ function AdminPage() {
 
   async function handleCancelTour(tourId: string) {
     try {
-      const result = await cancelTour({ data: { code: code.trim(), tourId } });
+      const result = await cancelTour({ data: { tourId } });
       toast.success(
         `투어를 취소했어요. 예약 ${result.cancelled}건 처리 · 환불 ${formatPrice(result.refunded)}`,
       );
@@ -327,7 +340,7 @@ function AdminPage() {
   async function handleSaveChat(tourId: string) {
     try {
       await saveChatUrl({
-        data: { code: code.trim(), tourId, openChatUrl: (chatDraft[tourId] ?? "").trim() },
+        data: { tourId, openChatUrl: (chatDraft[tourId] ?? "").trim() },
       });
       toast.success("오픈채팅 링크를 저장했어요.");
     } catch (error) {
@@ -342,30 +355,17 @@ function AdminPage() {
         예약 인원이 최소출발인원에 미달한 투어를 확인하고, 필요하면 전액 환불로 투어를 취소할 수 있어요.
       </p>
 
-      <form onSubmit={load} className="mt-6 space-y-4 rounded-2xl bg-card p-6 shadow-soft">
-        <div>
-          <Label htmlFor="admin-code">관리자 접속 코드</Label>
-          <Input
-            id="admin-code"
-            type="password"
-            value={code}
-            maxLength={100}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="접속 코드를 입력해 주세요"
-          />
-        </div>
-        <Button type="submit" className="w-full" disabled={loading || code.trim().length < 4}>
-          {loading ? "불러오는 중..." : "운영 현황 불러오기"}
-        </Button>
-      </form>
+      <Button type="button" variant="outline" className="mt-6 h-14 w-full" disabled={loading} onClick={() => load()}>
+        {loading ? "불러오는 중..." : "운영 현황 새로고침"}
+      </Button>
 
-      {tours && <AdminRoster code={code} />}
-      {tours && <AdminBusCost adminCode={code} />}
-      {tours && <AdminTourCreate code={code} onCreated={(title) => setContentFocus((prev) => ({ title, key: prev.key + 1 }))} />}
-      {tours && <AdminTourContent code={code} focusTitle={contentFocus.title} focusKey={contentFocus.key} />}
-      {tours && <AdminTourEdit code={code} />}
-      {tours && <AdminSeatLayout code={code} />}
-      {tours && <AdminFunnel code={code} />}
+      {tours && <AdminRoster />}
+      {tours && <AdminBusCost />}
+      {tours && <AdminTourCreate onCreated={(title) => setContentFocus((prev) => ({ title, key: prev.key + 1 }))} />}
+      {tours && <AdminTourContent focusTitle={contentFocus.title} focusKey={contentFocus.key} />}
+      {tours && <AdminTourEdit />}
+      {tours && <AdminSeatLayout />}
+      {tours && <AdminFunnel />}
 
       {tours && (
         <section className="mt-8 space-y-4">
@@ -727,7 +727,7 @@ function AdminPage() {
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
                       <AdminPhotoField
-                        code={code}
+                       
                         value={point.photoUrl}
                         label={`${point.place || "승차지점"} 현장 사진`}
                         onChange={(url) =>

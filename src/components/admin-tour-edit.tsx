@@ -22,7 +22,7 @@ function toDraft(t: AdminEditableTour): Draft {
   };
 }
 
-export function AdminTourEdit({ code }: { code: string }) {
+export function AdminTourEdit() {
   const listFn = useServerFn(listToursForEdit);
   const saveFn = useServerFn(updateTourByAdmin);
   const [tours, setTours] = useState<AdminEditableTour[] | null>(null);
@@ -34,7 +34,7 @@ export function AdminTourEdit({ code }: { code: string }) {
 
   async function loadTours() {
     try {
-      setTours(await listFn({ data: { code } }));
+      setTours(await listFn({ data: {} }));
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -52,7 +52,6 @@ export function AdminTourEdit({ code }: { code: string }) {
     try {
       const updated = await saveFn({
         data: {
-          code,
           tourId: tour.id,
           title: draft.title,
           price: Number(draft.price),
@@ -158,7 +157,7 @@ export function AdminTourEdit({ code }: { code: string }) {
                 )}
               </div>
 
-              <WalkingEditor key={tour.id} code={code} tour={tour} />
+              <WalkingEditor key={tour.id} tour={tour} />
             </>
           )}
         </div>
@@ -167,7 +166,7 @@ export function AdminTourEdit({ code }: { code: string }) {
   );
 }
 
-function WalkingEditor({ code, tour }: { code: string; tour: AdminEditableTour }) {
+function WalkingEditor({ tour }: { tour: AdminEditableTour }) {
   const saveFn = useServerFn(saveWalkingInfoByAdmin);
   const [level, setLevel] = useState(tour.walkingLevel ?? "");
   const [distance, setDistance] = useState(tour.walkingDistance ?? "");
@@ -178,7 +177,7 @@ function WalkingEditor({ code, tour }: { code: string; tour: AdminEditableTour }
     setSaving(true);
     try {
       await saveFn({
-        data: { code, tourId: tour.id, walkingLevel: level as "" | "easy" | "moderate" | "active", walkingDistance: distance, walkingNote: note },
+        data: { tourId: tour.id, walkingLevel: level as "" | "easy" | "moderate" | "active", walkingDistance: distance, walkingNote: note },
       });
       toast.success("체력 부담 안내를 저장했어요.");
     } catch (e) {

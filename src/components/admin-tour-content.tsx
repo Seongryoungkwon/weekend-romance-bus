@@ -57,7 +57,7 @@ const emptyStop = (): StopDraft => ({ place: "", startTime: "", endTime: "", des
 const field = "h-12 text-base";
 
 /** 관리자: 사진 묶음 · 코스 · 포함사항 등 상세페이지 콘텐츠를 제목 단위로 편집합니다. */
-export function AdminTourContent({ code, focusTitle, focusKey }: { code: string; focusTitle: string; focusKey: number }) {
+export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string; focusKey: number }) {
   const listFn = useServerFn(listTourContentGroups);
   const saveFn = useServerFn(saveTourContent);
   const getUrl = useServerFn(createTourImageUploadUrl);
@@ -85,7 +85,7 @@ export function AdminTourContent({ code, focusTitle, focusKey }: { code: string;
 
   async function reload(selectTitle: string) {
     try {
-      const list = await listFn({ data: { code: code.trim() } });
+      const list = await listFn({ data: {  } });
       setGroups(list);
       pick(list, selectTitle);
       return list;
@@ -118,7 +118,7 @@ export function AdminTourContent({ code, focusTitle, focusKey }: { code: string;
       let latest: UploadItem[] = [];
       const uploaded = await uploadTourImages(
         files,
-        (contentType) => getUrl({ data: { code: code.trim(), contentType, kind: "tour" } }),
+        (contentType) => getUrl({ data: { contentType, kind: "tour" } }),
         (items) => {
           latest = items;
           setUploads(items);
@@ -156,7 +156,7 @@ export function AdminTourContent({ code, focusTitle, focusKey }: { code: string;
     }
     setSaving(true);
     try {
-      const result = await saveFn({ data: { code: code.trim(), ...parsed.data } });
+      const result = await saveFn({ data: { ...parsed.data } });
       toast.success(`저장했어요. 적용된 회차 ${result.appliedCount}개`);
       await queryClient.invalidateQueries({ queryKey: ["tours"] });
       await queryClient.invalidateQueries({ queryKey: ["tour"] });

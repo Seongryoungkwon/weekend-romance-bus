@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRosterCsv, groupRoster, type RosterRow } from "./roster";
+import { buildRosterCsv, groupRoster, partyOf, rosterPartyTotals, ROSTER_CSV_HEADER, type RosterRow } from "./roster";
 
 const row = (o: Partial<RosterRow>): RosterRow => ({
   id: "1", reservationNumber: "NBAAAA2222", travelerName: "김철수", travelerPhone: "01012345678",
@@ -30,5 +30,28 @@ describe("buildRosterCsv", () => {
   it("수식으로 시작하는 값을 무력화한다", () => {
     const csv = buildRosterCsv(groupRoster([row({ note: "=HYPERLINK(1)" })], stops));
     expect(csv).toContain("'=HYPERLINK(1)");
+  });
+});
+
+describe("성인·어린이 인원", () => {
+  it("예약별 성인·어린이 인원을 나눈다", () => {
+    expect(partyOf({ headcount: 3, childCount: 1 })).toEqual({ adults: 2, children: 1 });
+    expect(partyOf({ headcount: 2 })).toEqual({ adults: 2, children: 0 });
+  });
+  it("투어 전체와 승차지별 어린이 합계를 낸다", () => {
+    const rows = [row({ headcount: 3, childCount: 2 }), row({ id: "2", headcount: 2, childCount: 1, boardingPoint: "상봉역" }), row({ id: "3", headcount: 1 })];
+    expect(rosterPartyTotals(rows)).toEqual({ adults: 3, children: 3 });
+    const g = groupRoster(rows, stops);
+    expect(g.map((x) => [x.place, x.childHeadcount])).toEqual([["잠실역", 2], ["상봉역", 1]]);
+  });
+  it("CSV에 성인·어린이 열을 넣는다", () => {
+    const csv = buildRosterCsv(groupRoster([row({ headcount: 3, childCount: 1 })], stops));
+    const [head, line] = csv.replace("\uFEFF", "").split("\r\n");
+    const cols = (head ?? "").split(",");
+    expect(cols).toEqual(ROSTER_CSV_HEADER);
+    const cells = (line ?? "").split(",");
+    expect(cells[cols.indexOf("인원")]).toBe("3");
+    expect(cells[cols.indexOf("성인")]).toBe("2");
+    expect(cells[cols.indexOf("어린이")]).toBe("1");
   });
 });

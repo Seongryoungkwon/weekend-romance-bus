@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/admin-auth";
 import { fullRefund } from "@/lib/refund-policy";
 import { getNotifyPhone } from "@/lib/notify-phone";
 import { seatCountForLayout } from "@/lib/seat-map";
-import { assertAdminCode } from "@/lib/admin-code.server";
 
-const codeSchema = z.object({ code: z.string().trim().min(4).max(100) });
-const cancelTourSchema = codeSchema.extend({ tourId: z.string().uuid() });
+/** 관리자 함수 입력 기본형 — 권한은 requireAdmin 미들웨어가 확인합니다. */
+const adminInput = z.object({});
+const cancelTourSchema = adminInput.extend({ tourId: z.string().uuid() });
 
 export type UnderMinimumTour = {
   id: string;
@@ -22,13 +23,11 @@ export type UnderMinimumTour = {
   paidReservations: number;
 };
 
-const assertCode = assertAdminCode;
-
 /** 예약 인원이 최소출발인원 미만인 투어 목록 */
 export const listUnderMinimumTours = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<UnderMinimumTour[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.rpc("expire_unpaid_reservations");
 
@@ -69,9 +68,9 @@ export const listUnderMinimumTours = createServerFn({ method: "POST" })
 
 /** 최소출발인원 미달 투어 취소 — 정책 예외로 결제 건 전액 환불 */
 export const cancelTourByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) => cancelTourSchema.parse(data))
   .handler(async ({ data }): Promise<{ cancelled: number; refunded: number }> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: reservations, error } = await supabaseAdmin
@@ -114,29 +113,33 @@ export type AdminTourChat = {
 
 /** 투어 목록 (오픈채팅 링크 관리용) */
 export const listToursForChat = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminTourChat[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tours, error } = await supabaseAdmin
       .from("tours")
-      .select("id, title, region, depart_date, status, open_chat_url")
+      .select("id, title, region, depart_date, status")
       .order("depart_date", { ascending: true });
     if (error) throw new Error(error.message);
+    const { data: links, error: linkError } = await supabaseAdmin.from("tour_chat_links").select("tour_id, url");
+    if (linkError) throw new Error(linkError.message);
+    const urlByTour = new Map((links ?? []).map((l) => [l.tour_id, l.url]));
     return (tours ?? []).map((t) => ({
       id: t.id,
       title: t.title,
       region: t.region,
       departDate: t.depart_date,
       status: t.status,
-      openChatUrl: t.open_chat_url ?? "",
+      openChatUrl: urlByTour.get(t.id) ?? "",
     }));
   });
 
 /** 투어별 카카오톡 오픈채팅 링크 등록 · 수정 */
 export const updateTourOpenChat = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema
+    adminInput
       .extend({
         tourId: z.string().uuid(),
         openChatUrl: z
@@ -148,21 +151,22 @@ export const updateTourOpenChat = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("tours")
-      .update({ open_chat_url: data.openChatUrl })
-      .eq("id", data.tourId);
+    // 오픈채팅 주소는 공개 투어 정보가 아니라 서버 전용 표(tour_chat_links)에만 저장합니다.
+    const { error } = data.openChatUrl
+      ? await supabaseAdmin
+          .from("tour_chat_links")
+          .upsert({ tour_id: data.tourId, url: data.openChatUrl, updated_at: new Date().toISOString() })
+      : await supabaseAdmin.from("tour_chat_links").delete().eq("tour_id", data.tourId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
 
 /** 발급된 재참여 리워드 코드 목록 */
 export const listRewardCodesForAdmin = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }) => {
-    assertCode(data.code);
     const { issueRewardCodes, toRewardCode } = await import("@/lib/rewards.functions");
     await issueRewardCodes();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -189,9 +193,9 @@ export type AdminTourSpecial = {
 
 /** 오픈특가 설정용 투어 목록 */
 export const listToursForSpecial = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminTourSpecial[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tours, error } = await supabaseAdmin
       .from("tours")
@@ -212,8 +216,9 @@ export const listToursForSpecial = createServerFn({ method: "POST" })
 
 /** 투어별 오픈특가 켜기 · 끄기와 숫자 설정 */
 export const updateTourSpecial = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema
+    adminInput
       .extend({
         tourId: z.string().uuid(),
         isSpecial: z.boolean(),
@@ -224,7 +229,6 @@ export const updateTourSpecial = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let endsAt: string | null = null;
@@ -259,9 +263,9 @@ export type AdminReferral = {
 
 /** 친구 초대 현황 */
 export const listReferralsForAdmin = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminReferral[]> => {
-    assertCode(data.code);
     const { issueInviteRewards } = await import("@/lib/referrals.functions");
     await issueInviteRewards();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -293,9 +297,9 @@ export type AdminSocialTour = {
 
 /** 소셜/혼행 전용 회차 설정용 투어 목록 */
 export const listToursForSocial = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminSocialTour[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tours, error } = await supabaseAdmin
       .from("tours")
@@ -313,11 +317,11 @@ export const listToursForSocial = createServerFn({ method: "POST" })
 
 /** 투어별 소셜투어 켜기 · 끄기 */
 export const updateTourSocial = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema.extend({ tourId: z.string().uuid(), isSocial: z.boolean() }).parse(data),
+    adminInput.extend({ tourId: z.string().uuid(), isSocial: z.boolean() }).parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("tours").update({ is_social: data.isSocial }).eq("id", data.tourId);
     if (error) throw new Error(error.message);
@@ -340,9 +344,9 @@ export type AdminSocialReservation = {
 
 /** 운영용 — 소셜투어 예약자의 나이대 · 성별 (관리자 화면 전용, 공개 페이지에는 노출되지 않음) */
 export const listSocialReservations = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminSocialReservation[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: socialTours, error: tourError } = await supabaseAdmin
       .from("tours")
@@ -390,9 +394,9 @@ export type AdminTourBoarding = {
 
 /** 투어별 승차지점 목록 (관리자 편집용) */
 export const listToursForBoarding = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminTourBoarding[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tours, error } = await supabaseAdmin
       .from("tours")
@@ -425,8 +429,9 @@ export const listToursForBoarding = createServerFn({ method: "POST" })
 
 /** 투어의 승차지점 전체 저장 (추가 · 삭제 · 순서변경을 한 번에 반영) */
 export const saveBoardingPoints = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema
+    adminInput
       .extend({
         tourId: z.string().uuid(),
         points: z
@@ -444,7 +449,6 @@ export const saveBoardingPoints = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     await supabaseAdmin.from("tour_boarding_points").delete().eq("tour_id", data.tourId);
@@ -497,9 +501,9 @@ export type TomorrowTour = {
 
 /** 내일(D-1) 출발 투어와 예약자 연락처 — 이용안내 문자 수동 발송용 */
 export const listTomorrowTours = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<TomorrowTour[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // 한국시간 기준 내일 날짜
@@ -560,9 +564,9 @@ export type AdminWaitlistTour = {
 
 /** 빈자리 알림 대기자 목록 — 투어별 (수동 연락용) */
 export const listWaitlistForAdmin = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminWaitlistTour[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: rows, error } = await supabaseAdmin
@@ -592,7 +596,7 @@ export const listWaitlistForAdmin = createServerFn({ method: "POST" })
     }));
   });
 
-const createToursSchema = codeSchema.extend({
+const createToursSchema = adminInput.extend({
   title: z.string().trim().min(1).max(100),
   theme: z.string().trim().min(1).max(30),
   region: z.string().trim().min(1).max(50),
@@ -620,9 +624,9 @@ const createToursSchema = codeSchema.extend({
 
 /** 관리자 투어 등록 (회차 수만큼 투어 행 생성) */
 export const createToursByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) => createToursSchema.parse(data))
   .handler(async ({ data }): Promise<{ id: string; departDate: string }[]> => {
-    assertCode(data.code);
     const { validateNewTour } = await import("@/lib/tour-create");
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
     const points = data.points.filter((p) => p.place);
@@ -686,9 +690,9 @@ export type AdminEditableTour = {
 
 /** 수정 가능한 투어 목록 (취소·종료 제외) */
 export const listToursForEdit = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => codeSchema.parse(data))
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
   .handler(async ({ data }): Promise<AdminEditableTour[]> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("tours")
@@ -713,8 +717,9 @@ export const listToursForEdit = createServerFn({ method: "POST" })
 
 /** 투어 핵심 정보 수정 · 조기 마감 / 재오픈 */
 export const updateTourByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema
+    adminInput
       .extend({
         tourId: z.string().uuid(),
         title: z.string().trim().min(1).max(100),
@@ -727,7 +732,6 @@ export const updateTourByAdmin = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<AdminEditableTour> => {
-    assertCode(data.code);
     const { validateTourEdit, bookedSeats } = await import("@/lib/tour-edit");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cur, error: curErr } = await supabaseAdmin
@@ -760,8 +764,9 @@ export const updateTourByAdmin = createServerFn({ method: "POST" })
 
 /** 체력 부담 안내(걷기 정도·거리·메모) 저장 */
 export const saveWalkingInfoByAdmin = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
   .inputValidator((data: unknown) =>
-    codeSchema
+    adminInput
       .extend({
         tourId: z.string().uuid(),
         walkingLevel: z.enum(["", "easy", "moderate", "active"]),
@@ -771,7 +776,6 @@ export const saveWalkingInfoByAdmin = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
-    assertCode(data.code);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("tours")

@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_users: {
+        Row: {
+          created_at: string
+          email: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       funnel_events: {
         Row: {
           created_at: string
@@ -23,6 +42,7 @@ export type Database = {
           step: string
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -63,6 +83,7 @@ export type Database = {
           reservation_number: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           approved_at?: string | null
@@ -107,6 +128,7 @@ export type Database = {
           id: string
           phone: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -134,6 +156,7 @@ export type Database = {
           referrer_phone: string
           rewarded_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -165,6 +188,7 @@ export type Database = {
           surcharge: number
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -233,6 +257,7 @@ export type Database = {
           traveler_name: string | null
           traveler_phone: string | null
         }
+        ComputedFields: never
         Insert: {
           age_group?: string
           boarding_point: string
@@ -327,6 +352,7 @@ export type Database = {
           used_at: string | null
           used_reservation_number: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           customer_name?: string
@@ -379,6 +405,7 @@ export type Database = {
           sort_order: number
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           created_at?: string
@@ -411,12 +438,40 @@ export type Database = {
           },
         ]
       }
+      tour_chat_links: {
+        Row: {
+          tour_id: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          tour_id: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          tour_id?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tour_chat_links_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: true
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tour_guide_links: {
         Row: {
           created_at: string
           token: string
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           token: string
@@ -448,6 +503,7 @@ export type Database = {
           reviewer_name: string
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -497,6 +553,7 @@ export type Database = {
           tags: string[]
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -544,7 +601,7 @@ export type Database = {
           included: string[]
           is_social: boolean
           is_special: boolean
-          itinerary: Json
+          itinerary: NonNullable<Json>
           list_price: number
           meeting_place: string
           meeting_points: string[]
@@ -569,6 +626,7 @@ export type Database = {
           walking_level: string
           walking_note: string
         }
+        ComputedFields: never
         Insert: {
           child_price?: number | null
           course_description?: string
@@ -583,7 +641,7 @@ export type Database = {
           included?: string[]
           is_social?: boolean
           is_special?: boolean
-          itinerary?: Json
+          itinerary?: NonNullable<Json>
           list_price?: number
           meeting_place: string
           meeting_points?: string[]
@@ -622,7 +680,7 @@ export type Database = {
           included?: string[]
           is_social?: boolean
           is_special?: boolean
-          itinerary?: Json
+          itinerary?: NonNullable<Json>
           list_price?: number
           meeting_place?: string
           meeting_points?: string[]
@@ -657,6 +715,7 @@ export type Database = {
           phone: string
           tour_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -721,7 +780,7 @@ export type Database = {
           included: string[]
           is_social: boolean
           is_special: boolean
-          itinerary: Json
+          itinerary: NonNullable<Json>
           list_price: number
           meeting_place: string
           meeting_points: string[]
@@ -775,7 +834,7 @@ export type Database = {
               included: string[]
               is_social: boolean
               is_special: boolean
-              itinerary: Json
+              itinerary: NonNullable<Json>
               list_price: number
               meeting_place: string
               meeting_points: string[]
@@ -829,7 +888,7 @@ export type Database = {
               included: string[]
               is_social: boolean
               is_special: boolean
-              itinerary: Json
+              itinerary: NonNullable<Json>
               list_price: number
               meeting_place: string
               meeting_points: string[]
@@ -885,7 +944,7 @@ export type Database = {
           included: string[]
           is_social: boolean
           is_special: boolean
-          itinerary: Json
+          itinerary: NonNullable<Json>
           list_price: number
           meeting_place: string
           meeting_points: string[]
@@ -1367,10 +1426,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      expire_unpaid_reservations: { Args: never; Returns: number }
-      finish_past_tours: { Args: never; Returns: number }
-      generate_referral_code: { Args: never; Returns: string }
-      generate_reservation_number: { Args: never; Returns: string }
+      expire_unpaid_reservations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      finish_past_tours: { Args: Record<PropertyKey, never>; Returns: number }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      generate_reservation_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_or_create_referral_code: {
         Args: { p_name: string; p_phone: string }
         Returns: string
@@ -1492,7 +1560,10 @@ export type Database = {
       seat_surcharge_for: {
         Args: {
           p_seat: number
-          p_tour: Database["public"]["Tables"]["tours"]["Row"]
+          p_tour: Omit<
+            Database["public"]["Tables"]["tours"]["Row"],
+            Database["public"]["Tables"]["tours"]["ComputedFields"]
+          >
         }
         Returns: number
       }

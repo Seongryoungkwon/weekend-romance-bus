@@ -169,5 +169,8 @@ export const confirmPayment = createServerFn({ method: "POST" })
       .maybeSingle();
 
     // 예약번호와 결제만으로는 본인확인이 되지 않으므로 개인정보를 가린 정보만 돌려줍니다.
-    return toPayerDetail(finalRow, (tour as TourRow | null) ?? null);
+    // 결제 완료 화면: 방금 결제를 마친(paymentKey 일치) 예약에만 오픈채팅 주소를 함께 돌려줍니다.
+    const { openChatUrlForReservation } = await import("@/lib/open-chat.server");
+    const openChatUrl = await openChatUrlForReservation(finalRow);
+    return toPayerDetail(finalRow, (tour as TourRow | null) ?? null, openChatUrl);
   });

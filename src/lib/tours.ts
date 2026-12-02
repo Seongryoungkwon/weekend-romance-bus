@@ -44,7 +44,6 @@ export type Tour = {
   special_limit_count: number | null;
   special_ends_at: string | null;
   is_social: boolean;
-  open_chat_url: string;
   seat_layout: string;
   seat_surcharge_front: number;
   seat_surcharge_single: number;
