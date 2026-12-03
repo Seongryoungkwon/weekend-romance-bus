@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ChevronRight, Heart, MapPin, Ticket } from "lucide-react";
+import { CalendarDays, ChevronRight, Heart, MapPin, Ticket, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toursQuery } from "@/lib/tours";
 import { formatDate, formatPrice, seatLabel } from "@/lib/format";
@@ -21,63 +21,78 @@ export function WishlistSection() {
   const liked = (tours ?? []).filter((t) => ids.includes(t.id));
 
   return (
-    <section className="mt-6 rounded-2xl bg-card p-6 shadow-soft">
-      <h2 className="flex items-center gap-2 text-lg font-bold">
-        <Heart className="h-5 w-5 text-destructive" aria-hidden="true" />
-        찜한 투어
-      </h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">이 기기에 저장된 찜 목록이에요.</p>
+    <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
+          <Heart className="h-4.5 w-4.5 text-destructive" aria-hidden="true" />
+          찜한 노선
+        </h2>
+        <span className="text-xs font-semibold text-muted-foreground tabular-nums">
+          {liked.length}건
+        </span>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+        현재 브라우저에 저장된 관심 노선 목록입니다.
+      </p>
 
       {liked.length === 0 ? (
-        <div className="mt-4 rounded-xl bg-secondary p-5 text-center">
-          <p className="text-sm text-muted-foreground">아직 찜한 투어가 없어요. 마음에 드는 투어에 하트를 눌러보세요.</p>
+        <div className="mt-4 rounded-lg border border-dashed border-border bg-secondary/40 p-5 text-center">
+          <p className="text-sm text-muted-foreground">저장된 관심 노선이 없습니다.</p>
           <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }}>
-            <Button className="mt-3 gap-2">
+            <Button className="mt-3 gap-2" size="sm">
               <Ticket className="h-4 w-4" aria-hidden="true" />
               투어 둘러보기
             </Button>
           </Link>
         </div>
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 divide-y divide-border rounded-lg border border-border/80 tabular-nums">
           {liked.map((tour) => (
-            <li key={tour.id} className="rounded-xl bg-secondary p-4">
+            <li
+              key={tour.id}
+              className="flex items-center gap-3 p-3.5 transition-colors hover:bg-secondary/35"
+            >
               <Link
                 to="/tours/$tourId"
                 params={{ tourId: tour.id }}
-                className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3"
+                className="grid min-w-0 flex-1 grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-3"
               >
                 <img
                   src={tour.cover_image}
                   alt=""
                   loading="lazy"
-                  className="h-14 w-16 rounded-lg object-cover"
+                  className="h-13 w-16 rounded-md border border-border/60 object-cover"
                 />
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{tour.title}</span>
-                  <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="block truncate text-sm font-bold text-foreground">
+                    {tour.title}
+                  </span>
+                  <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 font-medium text-primary">
+                      <CalendarDays className="h-3 w-3" aria-hidden="true" />
                       {formatDate(tour.depart_date)}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      <MapPin className="h-3 w-3" aria-hidden="true" />
                       {tour.region}
                     </span>
                     <span>{seatLabel(tour.remaining_seats, tour.status)}</span>
-                    <span>{formatPrice(tour.price)}</span>
+                    <span className="font-semibold text-foreground">{formatPrice(tour.price)}</span>
                   </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </Link>
               <Button
                 variant="ghost"
-                size="sm"
-                className="mt-1 gap-1.5 text-muted-foreground"
+                size="icon"
+                className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                aria-label={`${tour.title} 찜 해제`}
                 onClick={() => removeWishlist(tour.id)}
               >
-                <Heart className="h-3.5 w-3.5" aria-hidden="true" />
-                찜 해제
+                <X className="h-4 w-4" aria-hidden="true" />
               </Button>
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getFunnelStats, type FunnelReport } from "@/lib/funnel.functions";
 import { FUNNEL_STEP_LABEL } from "@/lib/funnel";
@@ -7,7 +8,7 @@ import { FUNNEL_STEP_LABEL } from "@/lib/funnel";
 const PERIODS = [
   { v: 7, label: "최근 7일" },
   { v: 30, label: "최근 30일" },
-  { v: 0, label: "전체" },
+  { v: 0, label: "전체 기간" },
 ] as const;
 
 export function AdminFunnel() {
@@ -36,65 +37,88 @@ export function AdminFunnel() {
   const max = report?.stats[0]?.sessions ?? 0;
 
   return (
-    <section className="mt-8 rounded-2xl border bg-card p-5 shadow-sm">
-      <h2 className="text-xl">좌석 선택 → 예약 전환율</h2>
-      <p className="mt-1 text-sm text-muted-foreground">좌석 지정 투어에서 방문자(세션) 기준으로 집계해요.</p>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {PERIODS.map((p) => (
-          <Button
-            key={p.v}
-            size="sm"
-            variant={days === p.v ? "default" : "outline"}
-            onClick={() => {
-              setDays(p.v);
-              if (report) void load(p.v, tourId);
-            }}
-          >
-            {p.label}
-          </Button>
-        ))}
+    <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
+        <div>
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <BarChart3 className="h-5 w-5 text-primary" aria-hidden="true" />
+            좌석 선택 → 예약 접수 퍼널 전환율
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            지정좌석제 회차의 방문 세션 기준 단계별 전환율입니다.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {PERIODS.map((p) => (
+            <Button
+              key={p.v}
+              size="sm"
+              variant={days === p.v ? "default" : "outline"}
+              onClick={() => {
+                setDays(p.v);
+                if (report) void load(p.v, tourId);
+              }}
+            >
+              {p.label}
+            </Button>
+          ))}
+        </div>
       </div>
 
-      <select
-        aria-label="투어 선택"
-        className="mt-3 h-11 w-full rounded-md border bg-background px-3 text-sm"
-        value={tourId}
-        onChange={(e) => {
-          setTourId(e.target.value);
-          void load(days, e.target.value);
-        }}
-      >
-        <option value="">전체 투어</option>
-        {tours.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.departDate} · {t.title}
-          </option>
-        ))}
-      </select>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <select
+          aria-label="투어 선택"
+          className="flex h-10 flex-1 rounded-lg border border-input bg-card px-3 text-sm shadow-2xs"
+          value={tourId}
+          onChange={(e) => {
+            setTourId(e.target.value);
+            void load(days, e.target.value);
+          }}
+        >
+          <option value="">전체 지정좌석 투어</option>
+          {tours.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.departDate} · {t.title}
+            </option>
+          ))}
+        </select>
 
-      <Button className="mt-3 w-full" onClick={() => load()} disabled={loading}>
-        {loading ? "불러오는 중..." : report ? "새로고침" : "전환율 불러오기"}
-      </Button>
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+        <Button onClick={() => load()} disabled={loading} className="sm:w-40">
+          {loading ? "집계 중..." : report ? "지표 새로고침" : "전환율 조회"}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {error}
+        </p>
+      )}
 
       {report && (
-        <ol className="mt-5 space-y-3">
+        <ol className="mt-4 grid gap-3 tabular-nums sm:grid-cols-3">
           {report.stats.map((s, i) => (
-            <li key={s.step} className="rounded-xl border p-3">
+            <li key={s.step} className="rounded-lg border border-border/80 bg-secondary/30 p-3.5">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium">
-                  {i + 1}. {FUNNEL_STEP_LABEL[s.step]}
+                <span className="text-xs font-semibold text-muted-foreground">
+                  STEP {i + 1} · {FUNNEL_STEP_LABEL[s.step]}
                 </span>
-                <span className="text-lg font-semibold">{s.sessions.toLocaleString()}명</span>
+                <span className="text-lg font-bold text-foreground">
+                  {s.sessions.toLocaleString()}명
+                </span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                <div className="h-full bg-primary" style={{ width: `${max ? (s.sessions / max) * 100 : 0}%` }} />
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-secondary">
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${max ? (s.sessions / max) * 100 : 0}%` }}
+                />
               </div>
-              {i > 0 && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  이전 단계 대비 {s.fromPrev ?? "-"}% · 이탈 {s.fromPrev === null ? "-" : Math.round((100 - s.fromPrev) * 10) / 10}% · 시작 대비 {s.fromStart ?? "-"}%
+              {i > 0 ? (
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  직전 대비 <strong className="text-foreground">{s.fromPrev ?? "-"}%</strong> · 이탈{" "}
+                  {s.fromPrev === null ? "-" : Math.round((100 - s.fromPrev) * 10) / 10}% · 시작
+                  대비 <strong className="text-primary">{s.fromStart ?? "-"}%</strong>
                 </p>
+              ) : (
+                <p className="mt-2 text-[11px] text-muted-foreground">기준 모수 (100%)</p>
               )}
             </li>
           ))}

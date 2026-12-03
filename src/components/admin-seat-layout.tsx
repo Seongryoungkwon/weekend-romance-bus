@@ -8,8 +8,16 @@ import { Label } from "@/components/ui/label";
 import { SeatMap } from "@/components/seat-map";
 import { formatShortDate } from "@/lib/format";
 import { listToursForEdit, type AdminEditableTour } from "@/lib/admin.functions";
-import { getSeatsForAdmin, moveSeatByAdmin, setSeatLayoutByAdmin, type AdminSeatInfo } from "@/lib/seats.functions";
+import {
+  getSeatsForAdmin,
+  moveSeatByAdmin,
+  setSeatLayoutByAdmin,
+  type AdminSeatInfo,
+} from "@/lib/seats.functions";
 import { isAssignedSeatLayout, SEAT_LAYOUT_LABEL, type SeatLayout } from "@/lib/seat-map";
+
+const selectClass =
+  "mt-1.5 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium shadow-2xs focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
 
 export function AdminSeatLayout() {
   const listFn = useServerFn(listToursForEdit);
@@ -57,7 +65,16 @@ export function AdminSeatLayout() {
   async function saveLayout() {
     setBusy(true);
     try {
-      await setFn({ data: { tourId, layout, front: Number(front) || 0, single: Number(single) || 0, rear: isAssignedSeatLayout(layout) ? Number(rear) || 0 : 0, childPrice: childPrice ? Number(childPrice) : null } });
+      await setFn({
+        data: {
+          tourId,
+          layout,
+          front: Number(front) || 0,
+          single: Number(single) || 0,
+          rear: isAssignedSeatLayout(layout) ? Number(rear) || 0 : 0,
+          childPrice: childPrice ? Number(childPrice) : null,
+        },
+      });
       toast.success("좌석과 요금 설정을 저장했어요.");
       await load(tourId);
     } catch (e) {
@@ -93,25 +110,29 @@ export function AdminSeatLayout() {
   const movingOwner = info?.seats.find((s) => s.seat === moving);
 
   return (
-    <section className="mt-8 space-y-4 rounded-2xl bg-card p-5 shadow-soft">
-      <h2 className="flex items-center gap-2 text-xl font-bold">
-        <Armchair className="h-5 w-5 text-primary" aria-hidden="true" />
-        좌석 배치 · 좌석별 요금
-      </h2>
-      {!tours ? (
-        <Button type="button" variant="outline" className="h-14 w-full" onClick={loadTours}>
-          투어 목록 불러오기
-        </Button>
-      ) : (
+    <section className="mt-6 space-y-4 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <Armchair className="h-5 w-5 text-primary" aria-hidden="true" />
+          차량 좌석 배치 · 차등 요금 설정
+        </h2>
+        {!tours && (
+          <Button type="button" variant="outline" size="sm" onClick={loadTours}>
+            회차 목록 불러오기
+          </Button>
+        )}
+      </div>
+
+      {tours && (
         <div>
-          <Label htmlFor="seat-tour">회차 선택</Label>
+          <Label htmlFor="seat-tour">설정 대상 회차</Label>
           <select
             id="seat-tour"
             value={tourId}
             onChange={(e) => load(e.target.value)}
-            className="mt-1 h-14 w-full rounded-md border border-input bg-background px-3 text-base"
+            className={selectClass}
           >
-            <option value="">회차를 골라 주세요</option>
+            <option value="">회차를 선택해 주세요</option>
             {tours.map((t) => (
               <option key={t.id} value={t.id}>
                 {formatShortDate(t.departDate)} · {t.title}
@@ -123,11 +144,20 @@ export function AdminSeatLayout() {
 
       {info && (
         <>
-          <fieldset className="space-y-3">
-            <legend className="text-base font-semibold">버스 형태</legend>
+          <fieldset className="space-y-3 rounded-lg border border-border/80 bg-secondary/25 p-4 tabular-nums">
+            <legend className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+              좌석 구조 · 가감 요금
+            </legend>
             <div className="grid gap-2 sm:grid-cols-3">
               {(["free", "premium28", "premium28_21"] as SeatLayout[]).map((l) => (
-                <Button key={l} type="button" variant={layout === l ? "default" : "outline"} className="h-auto min-h-14 whitespace-normal py-2 text-sm" onClick={() => setLayout(l)}>
+                <Button
+                  key={l}
+                  type="button"
+                  size="sm"
+                  variant={layout === l ? "default" : "outline"}
+                  className="h-auto min-h-10 whitespace-normal py-2 text-xs"
+                  onClick={() => setLayout(l)}
+                >
                   {SEAT_LAYOUT_LABEL[l]}
                 </Button>
               ))}
@@ -135,38 +165,64 @@ export function AdminSeatLayout() {
             {isAssignedSeatLayout(layout) && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label htmlFor="sur-front">맨 앞줄 추가요금(원)</Label>
-                  <Input id="sur-front" inputMode="numeric" value={front} onChange={(e) => setFront(e.target.value.replace(/[^0-9]/g, ""))} />
+                  <Label htmlFor="sur-front">맨 앞줄 추가요금 (원)</Label>
+                  <Input
+                    id="sur-front"
+                    className="mt-1"
+                    inputMode="numeric"
+                    value={front}
+                    onChange={(e) => setFront(e.target.value.replace(/[^0-9]/g, ""))}
+                  />
                 </div>
                 <div>
-                  <Label htmlFor="sur-single">1인석 추가요금(원)</Label>
-                  <Input id="sur-single" inputMode="numeric" value={single} onChange={(e) => setSingle(e.target.value.replace(/[^0-9]/g, ""))} />
+                  <Label htmlFor="sur-single">1인 독립석 추가요금 (원)</Label>
+                  <Input
+                    id="sur-single"
+                    className="mt-1"
+                    inputMode="numeric"
+                    value={single}
+                    onChange={(e) => setSingle(e.target.value.replace(/[^0-9]/g, ""))}
+                  />
                 </div>
                 <div className="col-span-2">
-                  <Label htmlFor="sur-rear">맨 뒷줄(25~28번) 할인금(원)</Label>
-                  <Input id="sur-rear" inputMode="numeric" value={rear} onChange={(e) => setRear(e.target.value.replace(/[^0-9]/g, ""))} />
+                  <Label htmlFor="sur-rear">맨 뒷줄(25~28번) 할인금 (원)</Label>
+                  <Input
+                    id="sur-rear"
+                    className="mt-1"
+                    inputMode="numeric"
+                    value={rear}
+                    onChange={(e) => setRear(e.target.value.replace(/[^0-9]/g, ""))}
+                  />
                 </div>
               </div>
             )}
             <div>
-              <Label htmlFor="child-price">어린이 요금(원, 선택)</Label>
-              <Input id="child-price" inputMode="numeric" placeholder={`비우면 어린이 요금 없음 · 성인 ${info.price.toLocaleString("ko-KR")}원`} value={childPrice} onChange={(e) => setChildPrice(e.target.value.replace(/[^0-9]/g, ""))} />
+              <Label htmlFor="child-price">어린이 요금 (원, 선택)</Label>
+              <Input
+                id="child-price"
+                className="mt-1"
+                inputMode="numeric"
+                placeholder={`미입력 시 미운영 · 성인가 ${info.price.toLocaleString("ko-KR")}원`}
+                value={childPrice}
+                onChange={(e) => setChildPrice(e.target.value.replace(/[^0-9]/g, ""))}
+              />
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              1+2는 왼쪽 운전석 쪽이 1인석, 2+1은 왼쪽 운전석 쪽이 2인석이에요. 우등은 28석으로 맞춰지며, 이미 예약이 있는 회차는 형태를 바꿀 수 없고 추가요금만 바꿀 수 있어요.
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              우등 리무진은 28석 고정이며, 기존 예약이 존재하는 회차는 배치 구조를 변경할 수
+              없습니다.
             </p>
-            <Button type="button" className="h-14 w-full" disabled={busy} onClick={saveLayout}>
-              저장하기
+            <Button type="button" className="w-full" disabled={busy} onClick={saveLayout}>
+              좌석 · 요금 정책 저장
             </Button>
           </fieldset>
 
           {isAssignedSeatLayout(info.layout) && (
-            <div className="space-y-2">
-              <p className="text-base font-semibold">좌석 현황</p>
-              <p className="text-sm text-muted-foreground" aria-live="polite">
+            <div className="space-y-2 border-t border-border pt-4">
+              <p className="text-sm font-bold">배정 좌석 현황 · 자리 이동</p>
+              <p className="text-xs text-muted-foreground" aria-live="polite">
                 {movingOwner
-                  ? `${movingOwner.name}님(${moving}번)을 옮길 빈 좌석을 눌러 주세요. 같은 좌석을 다시 누르면 취소돼요.`
-                  : "자리를 바꿔 줄 손님의 좌석을 먼저 누르세요. 좌석을 바꿔도 요금은 그대로예요."}
+                  ? `${movingOwner.name}님(${moving}번)을 이동할 빈 좌석을 클릭하세요. 같은 좌석을 다시 누르면 취소됩니다.`
+                  : "좌석을 변경할 예약자의 좌석을 먼저 클릭한 뒤 빈 좌석을 선택하세요 (결제금액 변동 없음)."}
               </p>
               <SeatMap
                 taken={info.seats.map((s) => s.seat)}

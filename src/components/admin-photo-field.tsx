@@ -21,7 +21,8 @@ export function AdminPhotoField({
   const inputId = useId();
   const [item, setItem] = useState<UploadItem | null>(null);
   const [preview, setPreview] = useState<{ url: string; src: string } | null>(null);
-  const busy = item?.status === "waiting" || item?.status === "resizing" || item?.status === "uploading";
+  const busy =
+    item?.status === "waiting" || item?.status === "resizing" || item?.status === "uploading";
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -43,14 +44,20 @@ export function AdminPhotoField({
   const src = preview && preview.url === value ? preview.src : value;
 
   return (
-    <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 rounded-md border border-input bg-background p-2">
+    <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-2.5 rounded-lg border border-input bg-card p-2">
       {value ? (
-        <img src={src} alt={`${label} 미리보기`} className="h-14 w-20 rounded-md object-cover" />
+        <img
+          src={src}
+          alt={`${label} 미리보기`}
+          className="h-12 w-19 rounded-md border border-border/60 object-cover"
+        />
       ) : (
-        <span className="flex h-14 w-20 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">사진 없음</span>
+        <span className="flex h-12 w-19 items-center justify-center rounded-md bg-muted text-[11px] font-medium text-muted-foreground">
+          사진 없음
+        </span>
       )}
       <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <input
             ref={inputRef}
             id={inputId}
@@ -63,19 +70,34 @@ export function AdminPhotoField({
               e.target.value = "";
             }}
           />
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-            <ImagePlus className="h-4 w-4" />
-            {busy ? "올리는 중..." : value ? "사진 바꾸기" : "현장 사진 올리기"}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
+            <ImagePlus className="h-3.5 w-3.5" />
+            {busy ? "업로드 중..." : value ? "교체" : "현장 사진 등록"}
           </Button>
           {value && (
-            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => onChange("")}>
-              <Trash2 className="h-4 w-4 text-destructive" />
-              사진 지우기
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => onChange("")}
+            >
+              <Trash2 className="h-3.5 w-3.5 text-destructive" />
+              삭제
             </Button>
           )}
         </div>
         {item && item.status !== "done" && (
-          <p className={`truncate text-xs ${item.status === "failed" ? "text-destructive" : "text-muted-foreground"}`} role="status">
+          <p
+            className={`truncate text-xs ${item.status === "failed" ? "text-destructive" : "text-muted-foreground"}`}
+            role="status"
+          >
             {item.name}: {UPLOAD_STATUS_LABEL[item.status]}
             {item.error ? ` — ${item.error}` : ""}
           </p>

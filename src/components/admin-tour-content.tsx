@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowDown, ArrowUp, ImagePlus, Images, Plus, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ExternalLink,
+  ImagePlus,
+  Images,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +35,13 @@ import {
 } from "@/lib/tour-content.functions";
 import { UPLOAD_STATUS_LABEL, uploadTourImages, type UploadItem } from "@/lib/tour-image-upload";
 
-type StopDraft = { place: string; startTime: string; endTime: string; description: string; tags: string };
+type StopDraft = {
+  place: string;
+  startTime: string;
+  endTime: string;
+  description: string;
+  tags: string;
+};
 type Draft = {
   gallery: string[];
   summary: string;
@@ -53,11 +68,24 @@ function toDraft(content: TourContent): Draft {
   };
 }
 
-const emptyStop = (): StopDraft => ({ place: "", startTime: "", endTime: "", description: "", tags: "" });
-const field = "h-12 text-base";
+const emptyStop = (): StopDraft => ({
+  place: "",
+  startTime: "",
+  endTime: "",
+  description: "",
+  tags: "",
+});
+const selectClass =
+  "mt-1.5 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium shadow-2xs focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
 
 /** 관리자: 사진 묶음 · 코스 · 포함사항 등 상세페이지 콘텐츠를 제목 단위로 편집합니다. */
-export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string; focusKey: number }) {
+export function AdminTourContent({
+  focusTitle,
+  focusKey,
+}: {
+  focusTitle: string;
+  focusKey: number;
+}) {
   const listFn = useServerFn(listTourContentGroups);
   const saveFn = useServerFn(saveTourContent);
   const getUrl = useServerFn(createTourImageUploadUrl);
@@ -85,7 +113,7 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
 
   async function reload(selectTitle: string) {
     try {
-      const list = await listFn({ data: {  } });
+      const list = await listFn({ data: {} });
       setGroups(list);
       pick(list, selectTitle);
       return list;
@@ -95,23 +123,28 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
     }
   }
 
-  // 처음 열 때와, 새 투어 등록 직후(focusKey 변경) 목록을 불러와 해당 투어를 바로 엽니다.
   useEffect(() => {
     void reload(focusTitle).then((list) => {
-      if (focusKey > 0 && list) sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (focusKey > 0 && list)
+        sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusKey]);
 
   const patch = (next: Partial<Draft>) => setDraft((prev) => (prev ? { ...prev, ...next } : prev));
   const patchStop = (index: number, next: Partial<StopDraft>) =>
-    setDraft((prev) => (prev ? { ...prev, stops: prev.stops.map((s, i) => (i === index ? { ...s, ...next } : s)) } : prev));
+    setDraft((prev) =>
+      prev
+        ? { ...prev, stops: prev.stops.map((s, i) => (i === index ? { ...s, ...next } : s)) }
+        : prev,
+    );
 
   async function handleFiles(fileList: FileList | null) {
     if (!draft || !fileList || fileList.length === 0) return;
     const room = MAX_GALLERY_PHOTOS - draft.gallery.length;
     const files = Array.from(fileList).slice(0, Math.max(0, room));
-    if (files.length < fileList.length) toast.error(`사진은 ${MAX_GALLERY_PHOTOS}장까지 등록할 수 있어요.`);
+    if (files.length < fileList.length)
+      toast.error(`사진은 ${MAX_GALLERY_PHOTOS}장까지 등록할 수 있어요.`);
     if (files.length === 0) return;
     setUploading(true);
     try {
@@ -125,11 +158,17 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
         },
       );
       if (uploaded.length > 0) {
-        setPreviews((prev) => ({ ...prev, ...Object.fromEntries(uploaded.map((u) => [u.url, u.previewUrl])) }));
-        setDraft((prev) => (prev ? { ...prev, gallery: [...prev.gallery, ...uploaded.map((u) => u.url)] } : prev));
+        setPreviews((prev) => ({
+          ...prev,
+          ...Object.fromEntries(uploaded.map((u) => [u.url, u.previewUrl])),
+        }));
+        setDraft((prev) =>
+          prev ? { ...prev, gallery: [...prev.gallery, ...uploaded.map((u) => u.url)] } : prev,
+        );
       }
       const failed = latest.filter((i) => i.status === "failed");
-      if (failed.length > 0) toast.error(`올리지 못한 사진 ${failed.length}장: ${failed.map((f) => f.name).join(", ")}`);
+      if (failed.length > 0)
+        toast.error(`올리지 못한 사진 ${failed.length}장: ${failed.map((f) => f.name).join(", ")}`);
       else toast.success(`사진 ${uploaded.length}장을 올렸어요. 저장을 눌러야 반영돼요.`);
     } finally {
       setUploading(false);
@@ -172,45 +211,61 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
   }
 
   const doneCount = uploads.filter((u) => u.status === "done" || u.status === "failed").length;
-  const themeOptions = draft && !(THEMES as readonly string[]).includes(draft.theme) && draft.theme ? [draft.theme, ...THEMES] : [...THEMES];
+  const themeOptions =
+    draft && !(THEMES as readonly string[]).includes(draft.theme) && draft.theme
+      ? [draft.theme, ...THEMES]
+      : [...THEMES];
 
   return (
-    <section ref={sectionRef} className="mt-10 scroll-mt-24 space-y-4">
-      <h2 className="flex items-center gap-2 text-2xl">
-        <Images className="h-5 w-5 text-primary" aria-hidden="true" />
-        투어 콘텐츠 관리
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        상세페이지에 보이는 사진 · 코스 · 포함사항을 입력해요. 저장하면 같은 제목의 예정 회차 전체에 적용되고, 종료 · 취소된 회차는 바뀌지 않아요.
-      </p>
+    <section
+      ref={sectionRef}
+      className="mt-8 scroll-mt-24 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6"
+    >
+      <div className="border-b border-border pb-3.5">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <Images className="h-5 w-5 text-primary" aria-hidden="true" />
+          상품별 상세 콘텐츠 통합 편집
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+          동일 제목의 예정 회차 전체에 갤러리·코스·포함사항이 일괄 동기화됩니다 (종료·취소 회차
+          제외).
+        </p>
+      </div>
 
       {groups === null ? (
-        <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">투어 목록을 불러오는 중이에요...</p>
+        <p className="mt-4 rounded-lg bg-secondary/45 p-4 text-sm text-muted-foreground">
+          노선 그룹을 불러오는 중입니다...
+        </p>
       ) : groups.length === 0 ? (
-        <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground shadow-soft">
-          예정된 투어가 없어요. 먼저 &lsquo;새 투어 등록&rsquo;에서 투어를 만들어 주세요.
+        <p className="mt-4 rounded-lg bg-secondary/45 p-4 text-sm text-muted-foreground">
+          편집 가능한 예정 노선이 없습니다. 위 &lsquo;신규 투어 노선 개설&rsquo;에서 먼저 등록해
+          주세요.
         </p>
       ) : (
-        <ul className="space-y-2" aria-label="콘텐츠를 편집할 투어">
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="콘텐츠를 편집할 투어">
           {groups.map((g) => (
             <li key={g.title}>
               <button
                 type="button"
                 aria-pressed={g.title === title}
                 onClick={() => pick(groups, g.title)}
-                className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-4 text-left shadow-soft transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
-                  g.title === title ? "bg-primary/10 ring-2 ring-primary" : "bg-card hover:bg-secondary/60"
+                className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border p-3.5 text-left tabular-nums transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/35 ${
+                  g.title === title
+                    ? "border-primary bg-accent/60 shadow-2xs"
+                    : "border-border bg-secondary/25 hover:bg-secondary/55"
                 }`}
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-bold">{g.title}</span>
+                  <span className="block truncate text-sm font-bold text-foreground">
+                    {g.title}
+                  </span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">
-                    예정 회차 {g.upcomingCount}개 · 다음 출발 {formatShortDate(g.nextDepartDate)}
+                    예정 {g.upcomingCount}개 회차 · 다음 출발 {formatShortDate(g.nextDepartDate)}
                   </span>
                 </span>
                 {g.missingPhoto && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
-                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded bg-destructive/10 px-2 py-0.5 text-[11px] font-bold text-destructive">
+                    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                     사진 미등록
                   </span>
                 )}
@@ -221,48 +276,100 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
       )}
 
       {group && draft && (
-        <div className="space-y-6 rounded-2xl bg-card p-6 shadow-soft">
+        <div className="mt-5 space-y-5 border-t border-border pt-5 tabular-nums">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="min-w-0 text-lg font-bold">{group.title}</h3>
-            <Link to="/tours/$tourId" params={{ tourId: group.firstTourId }} className="text-sm text-primary underline">
-              상세페이지 보기
+            <h3 className="min-w-0 text-base font-bold">{group.title}</h3>
+            <Link
+              to="/tours/$tourId"
+              params={{ tourId: group.firstTourId }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              고객 상세화면 미리보기
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>
 
-          <fieldset className="space-y-3">
-            <legend className="text-base font-semibold">사진 묶음 ({draft.gallery.length}/{MAX_GALLERY_PHOTOS})</legend>
-            <p className="text-sm text-muted-foreground">
-              맨 앞 사진이 대표사진이에요. 올리는 사진은 자동으로 크기를 줄이고, 휴대폰 사진의 위치정보를 지워요.
+          <fieldset className="space-y-3 rounded-lg border border-border/80 bg-secondary/20 p-4">
+            <legend className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+              갤러리 사진 ({draft.gallery.length}/{MAX_GALLERY_PHOTOS})
+            </legend>
+            <p className="text-xs text-muted-foreground">
+              1번 이미지가 대표 썸네일로 지정되며, 업로드 시 리사이징 및 위치 메타데이터(EXIF) 자동
+              삭제가 적용됩니다.
             </p>
             {draft.gallery.length === 0 && (
-              <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">등록된 사진이 없어요. 사진을 1장 이상 올려 주세요.</p>
+              <p className="rounded-lg bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+                등록된 사진이 없습니다. 최소 1장 이상 업로드해 주세요.
+              </p>
             )}
-            <ul className="space-y-2">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {draft.gallery.map((url, index) => (
-                <li key={url} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-secondary p-2">
-                  <img src={previews[url] ?? url} alt={`사진 ${index + 1}`} className="h-16 w-22 rounded-lg object-cover" />
-                  <span className="min-w-0 text-sm">
+                <li
+                  key={url}
+                  className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-card p-2"
+                >
+                  <img
+                    src={previews[url] ?? url}
+                    alt={`사진 ${index + 1}`}
+                    className="h-14 w-20 rounded-md object-cover"
+                  />
+                  <span className="min-w-0 text-xs">
                     {index === 0 ? (
-                      <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">대표</span>
+                      <span className="rounded bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground">
+                        대표 이미지
+                      </span>
                     ) : (
-                      <span className="text-muted-foreground">{index + 1}번째 사진</span>
+                      <span className="font-medium text-muted-foreground">
+                        {index + 1}번 이미지
+                      </span>
                     )}
                   </span>
                   <span className="flex shrink-0">
-                    <Button type="button" variant="ghost" size="icon" aria-label={`사진 ${index + 1} 위로`} disabled={index === 0} onClick={() => patch({ gallery: moveItem(draft.gallery, index, -1) })}>
-                      <ArrowUp className="h-4 w-4" />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label={`사진 ${index + 1} 위로`}
+                      disabled={index === 0}
+                      onClick={() => patch({ gallery: moveItem(draft.gallery, index, -1) })}
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label={`사진 ${index + 1} 아래로`} disabled={index === draft.gallery.length - 1} onClick={() => patch({ gallery: moveItem(draft.gallery, index, 1) })}>
-                      <ArrowDown className="h-4 w-4" />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label={`사진 ${index + 1} 아래로`}
+                      disabled={index === draft.gallery.length - 1}
+                      onClick={() => patch({ gallery: moveItem(draft.gallery, index, 1) })}
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label={`사진 ${index + 1} 삭제`} disabled={draft.gallery.length <= 1} onClick={() => patch({ gallery: draft.gallery.filter((_, i) => i !== index) })}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label={`사진 ${index + 1} 삭제`}
+                      disabled={draft.gallery.length <= 1}
+                      onClick={() =>
+                        patch({ gallery: draft.gallery.filter((_, i) => i !== index) })
+                      }
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
                     </Button>
                   </span>
                 </li>
               ))}
             </ul>
-            {draft.gallery.length === 1 && <p className="text-xs text-muted-foreground">사진은 최소 1장이 필요해요. 바꾸려면 새 사진을 먼저 올린 뒤 지워 주세요.</p>}
+            {draft.gallery.length === 1 && (
+              <p className="text-[11px] text-muted-foreground">
+                최소 1장의 사진이 유지되어야 합니다. 교체 시 새 사진을 먼저 추가한 뒤 기존 사진을
+                삭제해 주세요.
+              </p>
+            )}
             <input
               ref={fileRef}
               type="file"
@@ -275,20 +382,41 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
                 e.target.value = "";
               }}
             />
-            <Button type="button" variant="outline" className="h-12 w-full" disabled={uploading || draft.gallery.length >= MAX_GALLERY_PHOTOS} onClick={() => fileRef.current?.click()}>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={uploading || draft.gallery.length >= MAX_GALLERY_PHOTOS}
+              onClick={() => fileRef.current?.click()}
+            >
               <ImagePlus className="h-4 w-4" />
-              {uploading ? `사진 올리는 중... (${doneCount}/${uploads.length})` : "사진 올리기 (여러 장 선택 가능)"}
+              {uploading
+                ? `이미지 업로드 중... (${doneCount}/${uploads.length})`
+                : "이미지 파일 추가 (복수 선택 가능)"}
             </Button>
             {uploads.length > 0 && (
               <div className="space-y-2" role="status" aria-label="사진 업로드 진행 상황">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
-                  <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.round((doneCount / uploads.length) * 100)}%` }} />
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{ width: `${Math.round((doneCount / uploads.length) * 100)}%` }}
+                  />
                 </div>
-                <ul className="space-y-1 text-sm">
+                <ul className="space-y-1 text-xs">
                   {uploads.map((u, i) => (
-                    <li key={`${u.name}-${i}`} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-2 ${u.status === "failed" ? "text-destructive" : "text-muted-foreground"}`}>
-                      <span className="truncate">{u.name}{u.error ? ` — ${u.error}` : ""}</span>
-                      <span className="shrink-0 font-medium">{UPLOAD_STATUS_LABEL[u.status]}</span>
+                    <li
+                      key={`${u.name}-${i}`}
+                      className={`grid grid-cols-[minmax(0,1fr)_auto] gap-2 ${
+                        u.status === "failed" ? "text-destructive" : "text-muted-foreground"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {u.name}
+                        {u.error ? ` — ${u.error}` : ""}
+                      </span>
+                      <span className="shrink-0 font-semibold">
+                        {UPLOAD_STATUS_LABEL[u.status]}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -296,84 +424,204 @@ export function AdminTourContent({ focusTitle, focusKey }: { focusTitle: string;
             )}
           </fieldset>
 
-          <div className="space-y-4">
+          <div className="grid gap-3.5 sm:grid-cols-[1.6fr_1fr_1fr]">
             <div>
               <Label htmlFor="tc-summary">한 줄 소개</Label>
-              <Input id="tc-summary" className={field} value={draft.summary} maxLength={200} onChange={(e) => patch({ summary: e.target.value })} />
+              <Input
+                id="tc-summary"
+                className="mt-1.5"
+                value={draft.summary}
+                maxLength={200}
+                onChange={(e) => patch({ summary: e.target.value })}
+              />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="tc-theme">테마</Label>
-                <select id="tc-theme" className="h-12 w-full rounded-md border border-input bg-background px-3 text-base" value={draft.theme} onChange={(e) => patch({ theme: e.target.value })}>
-                  {themeOptions.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="tc-region">지역</Label>
-                <Input id="tc-region" className={field} value={draft.region} maxLength={50} onChange={(e) => patch({ region: e.target.value })} />
-              </div>
+            <div>
+              <Label htmlFor="tc-theme">테마</Label>
+              <select
+                id="tc-theme"
+                className={selectClass}
+                value={draft.theme}
+                onChange={(e) => patch({ theme: e.target.value })}
+              >
+                {themeOptions.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="tc-region">지역</Label>
+              <Input
+                id="tc-region"
+                className="mt-1.5"
+                value={draft.region}
+                maxLength={50}
+                onChange={(e) => patch({ region: e.target.value })}
+              />
             </div>
           </div>
 
-          <fieldset className="space-y-3">
-            <legend className="text-base font-semibold">코스 타임라인</legend>
-            {draft.stops.length === 0 && <p className="text-sm text-muted-foreground">등록된 코스가 없어요. 아래에서 추가해 주세요.</p>}
+          <fieldset className="space-y-3 rounded-lg border border-border/80 bg-secondary/20 p-4">
+            <legend className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+              상세 코스 타임라인
+            </legend>
+            {draft.stops.length === 0 && (
+              <p className="text-xs text-muted-foreground">등록된 경유 코스가 없습니다.</p>
+            )}
             {draft.stops.map((stop, index) => (
-              <div key={index} className="space-y-2 rounded-xl bg-secondary p-3">
+              <div key={index} className="space-y-2 rounded-lg border border-border bg-card p-3.5">
                 <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_8rem]">
-                  <Input aria-label={`코스 ${index + 1} 장소`} className={field} placeholder="장소 (예: 아침고요수목원)" maxLength={100} value={stop.place} onChange={(e) => patchStop(index, { place: e.target.value })} />
-                  <Input aria-label={`코스 ${index + 1} 시작 시각`} className={field} type="time" value={stop.startTime} onChange={(e) => patchStop(index, { startTime: e.target.value })} />
-                  <Input aria-label={`코스 ${index + 1} 종료 시각`} className={field} type="time" value={stop.endTime} onChange={(e) => patchStop(index, { endTime: e.target.value })} />
+                  <Input
+                    aria-label={`코스 ${index + 1} 장소`}
+                    placeholder="장소명 (예: 아침고요수목원)"
+                    maxLength={100}
+                    value={stop.place}
+                    onChange={(e) => patchStop(index, { place: e.target.value })}
+                  />
+                  <Input
+                    aria-label={`코스 ${index + 1} 시작 시각`}
+                    type="time"
+                    value={stop.startTime}
+                    onChange={(e) => patchStop(index, { startTime: e.target.value })}
+                  />
+                  <Input
+                    aria-label={`코스 ${index + 1} 종료 시각`}
+                    type="time"
+                    value={stop.endTime}
+                    onChange={(e) => patchStop(index, { endTime: e.target.value })}
+                  />
                 </div>
-                <Textarea aria-label={`코스 ${index + 1} 설명`} placeholder="설명" maxLength={500} rows={2} value={stop.description} onChange={(e) => patchStop(index, { description: e.target.value })} />
-                <Input aria-label={`코스 ${index + 1} 태그`} className={field} placeholder="태그 (쉼표로 구분. 예: 포토스팟, 자유시간)" value={stop.tags} onChange={(e) => patchStop(index, { tags: e.target.value })} />
-                <div className="flex gap-1">
-                  <Button type="button" variant="ghost" size="icon" aria-label={`코스 ${index + 1} 위로`} disabled={index === 0} onClick={() => patch({ stops: moveItem(draft.stops, index, -1) })}>
-                    <ArrowUp className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" aria-label={`코스 ${index + 1} 아래로`} disabled={index === draft.stops.length - 1} onClick={() => patch({ stops: moveItem(draft.stops, index, 1) })}>
-                    <ArrowDown className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="ghost" size="icon" aria-label={`코스 ${index + 1} 삭제`} onClick={() => patch({ stops: draft.stops.filter((_, i) => i !== index) })}>
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                <Textarea
+                  aria-label={`코스 ${index + 1} 설명`}
+                  placeholder="코스 상세 설명"
+                  maxLength={500}
+                  rows={2}
+                  value={stop.description}
+                  onChange={(e) => patchStop(index, { description: e.target.value })}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Input
+                    aria-label={`코스 ${index + 1} 태그`}
+                    className="min-w-52 flex-1"
+                    placeholder="태그 (쉼표 구분: 포토스팟, 자유시간)"
+                    value={stop.tags}
+                    onChange={(e) => patchStop(index, { tags: e.target.value })}
+                  />
+                  <div className="flex gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label={`코스 ${index + 1} 위로`}
+                      disabled={index === 0}
+                      onClick={() => patch({ stops: moveItem(draft.stops, index, -1) })}
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label={`코스 ${index + 1} 아래로`}
+                      disabled={index === draft.stops.length - 1}
+                      onClick={() => patch({ stops: moveItem(draft.stops, index, 1) })}
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      aria-label={`코스 ${index + 1} 삭제`}
+                      onClick={() => patch({ stops: draft.stops.filter((_, i) => i !== index) })}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
-            <Button type="button" variant="outline" className="h-12 w-full" disabled={draft.stops.length >= 30} onClick={() => patch({ stops: [...draft.stops, emptyStop()] })}>
-              <Plus className="h-4 w-4" />
-              코스 추가
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full"
+              disabled={draft.stops.length >= 30}
+              onClick={() => patch({ stops: [...draft.stops, emptyStop()] })}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              경유 코스 추가
             </Button>
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="tc-included">포함 사항 (한 줄에 하나씩)</Label>
-              <Textarea id="tc-included" rows={5} className="text-base" value={draft.included} onChange={(e) => patch({ included: e.target.value })} placeholder={"왕복 버스\n입장료"} />
+              <Label htmlFor="tc-included">포함 사항 (줄바꿈 구분)</Label>
+              <Textarea
+                id="tc-included"
+                rows={4}
+                className="mt-1.5"
+                value={draft.included}
+                onChange={(e) => patch({ included: e.target.value })}
+                placeholder={"왕복 전용버스\n수목원 입장권"}
+              />
             </div>
             <div>
-              <Label htmlFor="tc-excluded">불포함 사항 (한 줄에 하나씩)</Label>
-              <Textarea id="tc-excluded" rows={5} className="text-base" value={draft.excluded} onChange={(e) => patch({ excluded: e.target.value })} placeholder={"점심 식사\n개인 경비"} />
+              <Label htmlFor="tc-excluded">불포함 사항 (줄바꿈 구분)</Label>
+              <Textarea
+                id="tc-excluded"
+                rows={4}
+                className="mt-1.5"
+                value={draft.excluded}
+                onChange={(e) => patch({ excluded: e.target.value })}
+                placeholder={"중식 및 개인 식음료\n여행자 보험"}
+              />
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
+          <div className="grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_9rem]">
             <div>
               <Label htmlFor="tc-dismissal-place">해산 장소</Label>
-              <Input id="tc-dismissal-place" className={field} maxLength={100} value={draft.dismissalPlace} onChange={(e) => patch({ dismissalPlace: e.target.value })} />
+              <Input
+                id="tc-dismissal-place"
+                className="mt-1.5"
+                maxLength={100}
+                value={draft.dismissalPlace}
+                onChange={(e) => patch({ dismissalPlace: e.target.value })}
+              />
             </div>
             <div>
-              <Label htmlFor="tc-dismissal-time">해산 시각</Label>
-              <Input id="tc-dismissal-time" className={field} maxLength={10} placeholder="18:30" value={draft.dismissalTime} onChange={(e) => patch({ dismissalTime: e.target.value })} />
+              <Label htmlFor="tc-dismissal-time">예정 해산 시각</Label>
+              <Input
+                id="tc-dismissal-time"
+                className="mt-1.5"
+                maxLength={10}
+                placeholder="18:30"
+                value={draft.dismissalTime}
+                onChange={(e) => patch({ dismissalTime: e.target.value })}
+              />
             </div>
           </div>
 
-          <Button type="button" className="h-14 w-full text-base" disabled={saving || uploading} onClick={save}>
-            {saving ? "저장 중..." : `콘텐츠 저장 (예정 회차 ${group.upcomingCount}개에 적용)`}
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            disabled={saving || uploading}
+            onClick={save}
+          >
+            {saving ? "일괄 반영 중..." : `콘텐츠 저장 및 예정 회차 ${group.upcomingCount}개 반영`}
           </Button>
           {applied !== null && (
-            <p className="rounded-xl bg-secondary p-3 text-sm font-medium" role="status">
-              저장했어요. 적용된 회차 {applied}개
+            <p
+              className="rounded-lg border border-forest/25 bg-forest/10 p-3 text-xs font-semibold text-forest sm:text-sm"
+              role="status"
+            >
+              저장이 완료되었습니다 (적용 회차 {applied}개).
             </p>
           )}
         </div>

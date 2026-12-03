@@ -35,50 +35,64 @@ export function WaitlistCard({ tourId, soldOut }: { tourId: string; soldOut: boo
   }
 
   return (
-    <section className="rounded-2xl border-l-4 border-destructive bg-card p-6 shadow-soft">
-      <h2 className="flex items-center gap-2 text-lg font-bold">
-        <BellRing className="h-5 w-5 text-destructive" aria-hidden="true" />
-        {soldOut ? "예약이 마감된 투어예요" : "잔여 좌석이 얼마 남지 않았어요"}
-      </h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">
-        빈자리 알림을 신청하면 취소 좌석이 생겼을 때 신청 순서대로 연락드려요.
+    <section className="rounded-xl border border-destructive/25 bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-bold">
+          <BellRing className="h-4.5 w-4.5 text-destructive" aria-hidden="true" />
+          {soldOut ? "현재 예약이 마감된 회차입니다" : "잔여 좌석이 곧 마감됩니다"}
+        </h2>
+        <span className="rounded bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">
+          대기 신청
+        </span>
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground sm:text-sm">
+        빈자리 알림을 등록해 두시면 취소 좌석 발생 시 접수 순서대로 안내해 드립니다.
       </p>
 
       {done ? (
-        <p className="mt-4 rounded-xl bg-secondary p-4 text-sm">
-          빈자리 알림 신청이 완료됐어요. 좌석이 생기면 등록하신 연락처로 안내드릴게요.
+        <p className="mt-4 rounded-lg border border-border bg-secondary/60 p-3.5 text-xs font-medium text-foreground sm:text-sm">
+          빈자리 알림 접수가 완료되었습니다. 여석 발생 시 등록하신 번호로 안내해 드립니다.
         </p>
       ) : open ? (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <div>
-            <Label htmlFor="waitlist-name">이름 (선택)</Label>
-            <Input
-              id="waitlist-name"
-              value={name}
-              maxLength={30}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="홍길동"
-            />
-          </div>
-          <div>
-            <Label htmlFor="waitlist-phone">연락처</Label>
-            <Input
-              id="waitlist-phone"
-              value={phone}
-              maxLength={20}
-              inputMode="tel"
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="010-1234-5678"
-            />
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3 border-t border-border pt-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="waitlist-name">신청자 성함 (선택)</Label>
+              <Input
+                id="waitlist-name"
+                className="mt-1.5"
+                value={name}
+                maxLength={30}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="홍길동"
+              />
+            </div>
+            <div>
+              <Label htmlFor="waitlist-phone">연락처</Label>
+              <Input
+                id="waitlist-phone"
+                className="mt-1.5 tabular-nums"
+                value={phone}
+                maxLength={20}
+                inputMode="tel"
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="010-1234-5678"
+              />
+            </div>
           </div>
           <Button type="submit" className="w-full" disabled={saving}>
-            {saving ? "신청 중..." : "빈자리 알림 신청하기"}
+            {saving ? "접수 중..." : "빈자리 알림 등록하기"}
           </Button>
         </form>
       ) : (
-        <Button type="button" variant="outline" className="mt-4 w-full gap-2" onClick={() => setOpen(true)}>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-4 w-full gap-2"
+          onClick={() => setOpen(true)}
+        >
           <BellRing className="h-4 w-4" aria-hidden="true" />
-          빈자리 알림 신청하기
+          빈자리 대기 알림 신청
         </Button>
       )}
     </section>

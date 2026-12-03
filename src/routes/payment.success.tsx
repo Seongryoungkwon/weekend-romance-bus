@@ -2,7 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import { confirmPayment } from "@/lib/payments.functions";
 import { recallBookingContact } from "@/lib/booking-contact";
 
@@ -21,7 +23,10 @@ export const Route = createFileRoute("/payment/success")({
       { property: "og:title", content: "결제 확인 중 — 낭만버스" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { property: "og:description", content: "결제 승인 결과를 확인하고 예약을 확정하는 중입니다." },
+      {
+        property: "og:description",
+        content: "결제 승인 결과를 확인하고 예약을 확정하는 중입니다.",
+      },
     ],
   }),
   component: PaymentSuccessPage,
@@ -50,7 +55,12 @@ function PaymentSuccessPage() {
         // 서버 응답은 개인정보를 가려서 오므로, 이 기기에서 예약한 경우에만 기억해 둔 값으로 채웁니다.
         const contact = recallBookingContact(confirmed.reservationNumber);
         const reservation = contact
-          ? { ...confirmed, customerName: contact.customerName || confirmed.customerName, phone: contact.phone, note: contact.note }
+          ? {
+              ...confirmed,
+              customerName: contact.customerName || confirmed.customerName,
+              phone: contact.phone,
+              note: contact.note,
+            }
           : confirmed;
         queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
         await queryClient.invalidateQueries({ queryKey: ["tours"] });
@@ -70,20 +80,30 @@ function PaymentSuccessPage() {
 
   if (message) {
     return (
-      <div className="mx-auto w-full max-w-lg px-4 py-24 text-center">
-        <h1 className="text-2xl font-bold">결제를 완료하지 못했어요</h1>
-        <p className="mt-3 text-sm text-muted-foreground">{message}</p>
-        <Link to="/lookup" className="mt-6 inline-block text-sm font-medium text-primary">
-          예약 조회로 가기
-        </Link>
+      <div className="mx-auto w-full max-w-md px-4 py-20">
+        <div className="rounded-xl border border-border bg-card p-8 text-center shadow-soft">
+          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+            <AlertCircle className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 text-xl font-bold">결제 승인을 완료하지 못했어요</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{message}</p>
+          <Button asChild className="mt-6 w-full">
+            <Link to="/lookup">예약 조회에서 상태 확인하기</Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold">결제를 확인하고 있어요</h1>
-      <p className="mt-3 text-sm text-muted-foreground">잠시만 기다려 주세요. 창을 닫지 말아 주세요.</p>
+    <div className="mx-auto w-full max-w-md px-4 py-20">
+      <div className="rounded-xl border border-border bg-card p-8 text-center shadow-soft">
+        <Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" aria-hidden="true" />
+        <h1 className="mt-4 text-xl font-bold">결제 승인을 확인하고 있습니다</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          좌석 확정 처리 중입니다. 잠시만 기다려 주시고 화면을 닫지 마세요.
+        </p>
+      </div>
     </div>
   );
 }

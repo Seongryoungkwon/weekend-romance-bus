@@ -2,16 +2,39 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Check, Clock, MapPin, Minus, Plus, Users, X } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Clock,
+  MapPin,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { reservedCount, stopTimeLabel, tourQuery, tourRoundsQuery, tourStopsQuery } from "@/lib/tours";
+import {
+  reservedCount,
+  stopTimeLabel,
+  tourQuery,
+  tourRoundsQuery,
+  tourStopsQuery,
+} from "@/lib/tours";
 import { TourRoundsCard } from "@/components/tour-rounds-card";
-import { formatDepartureDateTime, formatPrice, formatShortDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/format";
+import {
+  formatDepartureDateTime,
+  formatPrice,
+  formatShortDate,
+  isAlmostFull,
+  isLikelyDeparture,
+  seatLabel,
+} from "@/lib/format";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { createReservation } from "@/lib/reservations.functions";
@@ -38,19 +61,28 @@ import { priceBreakdown } from "@/lib/price-breakdown";
 import { isBookingClosed } from "@/lib/booking-window";
 import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 
-
-
 export const Route = createFileRoute("/tours/$tourId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(tourQuery(params.tourId)),
   head: ({ loaderData: tour, params }) => {
     const title = tour ? `${tour.title} — 낭만버스` : "투어를 찾을 수 없어요 — 낭만버스";
-    const description = tour ? `${formatShortDate(tour.depart_date)} 출발 · ${tour.summary}` : "낭만버스의 다른 주말 투어를 확인해 주세요.";
+    const description = tour
+      ? `${formatShortDate(tour.depart_date)} 출발 · ${tour.summary}`
+      : "낭만버스의 다른 주말 투어를 확인해 주세요.";
     const url = `https://weekend-romance-bus.lovable.app/tours/${encodeURIComponent(params.tourId)}`;
-    const localCovers = ["tour-gapyeong.jpg", "tour-ganghwa.jpg", "tour-yangpyeong.jpg", "tour-paju.jpg", "hero-bus.jpg"];
+    const localCovers = [
+      "tour-gapyeong.jpg",
+      "tour-ganghwa.jpg",
+      "tour-yangpyeong.jpg",
+      "tour-paju.jpg",
+      "hero-bus.jpg",
+    ];
     const filename = tour?.cover_image.replace(/^\/images\//, "");
-    const image = filename && localCovers.includes(filename)
-      ? `https://weekend-romance-bus.lovable.app/images/share/${filename}`
-      : tour?.cover_image.startsWith("https://") ? tour.cover_image : undefined;
+    const image =
+      filename && localCovers.includes(filename)
+        ? `https://weekend-romance-bus.lovable.app/images/share/${filename}`
+        : tour?.cover_image.startsWith("https://")
+          ? tour.cover_image
+          : undefined;
     return {
       meta: [
         { title },
@@ -60,15 +92,29 @@ export const Route = createFileRoute("/tours/$tourId")({
         { property: "og:url", content: url },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
       ],
       links: [{ rel: "canonical", href: url }],
     };
   },
-  errorComponent: () => <p role="alert" className="py-24 text-center text-muted-foreground">투어 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>,
-  notFoundComponent: () => <p className="py-24 text-center text-muted-foreground">투어를 찾을 수 없어요.</p>,
+  errorComponent: () => (
+    <p role="alert" className="py-24 text-center text-muted-foreground">
+      투어 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+    </p>
+  ),
+  notFoundComponent: () => (
+    <p className="py-24 text-center text-muted-foreground">투어를 찾을 수 없어요.</p>
+  ),
   component: TourDetail,
 });
+
+const selectClass =
+  "mt-1.5 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground shadow-2xs transition-colors hover:border-foreground/25 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
 
 function TourDetail() {
   const { tourId } = Route.useParams();
@@ -112,20 +158,25 @@ function TourDetail() {
   });
   const takenSeats = useMemo(() => takenSeatsData ?? [], [takenSeatsData]);
   useEffect(() => {
-    // 인원을 줄이면 넘치는 좌석 선택을 정리하고, 남이 먼저 가져간 좌석은 해제합니다.
     setSeats((prev) => {
       const next = prev.filter((s) => !takenSeats.includes(s)).slice(0, headcount);
       return next.length === prev.length ? prev : next;
     });
   }, [headcount, takenSeats]);
   const logFunnel = useServerFn(logFunnelEvent);
-  const trackFunnel = (step: "seat_select_start" | "seat_select_complete" | "reservation_submitted", reservationNumber?: string) => {
+  const trackFunnel = (
+    step: "seat_select_start" | "seat_select_complete" | "reservation_submitted",
+    reservationNumber?: string,
+  ) => {
     if (!tour) return;
     window.__lovableEvents?.track?.(`project.${step}`, { seat_layout: tour.seat_layout });
-    void logFunnel({ data: { sessionId: funnelSessionId(), tourId: tour.id, step, reservationNumber } }).catch(() => {});
+    void logFunnel({
+      data: { sessionId: funnelSessionId(), tourId: tour.id, step, reservationNumber },
+    }).catch(() => {});
   };
   useEffect(() => {
-    if (seatMode && headcount > 0 && seats.length === headcount) trackFunnel("seat_select_complete");
+    if (seatMode && headcount > 0 && seats.length === headcount)
+      trackFunnel("seat_select_complete");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatMode, seats.length, headcount]);
   const childAllowed = tour?.child_price != null;
@@ -148,7 +199,11 @@ function TourDetail() {
     const fromTable = (boardingPoints ?? []).map((p) => boardingLabel(p));
     if (fromTable.length > 0) return fromTable;
     const legacy = tour?.meeting_points ?? [];
-    return legacy.length > 0 ? (legacy as string[]) : tour?.meeting_place ? [tour.meeting_place] : [];
+    return legacy.length > 0
+      ? (legacy as string[])
+      : tour?.meeting_place
+        ? [tour.meeting_place]
+        : [];
   }, [boardingPoints, tour]);
   useEffect(() => {
     if (!boardingPoint && options.length > 0) setBoardingPoint(options[0] as string);
@@ -158,7 +213,11 @@ function TourDetail() {
     return (
       <div className="py-24 text-center">
         <p className="font-medium">투어를 찾을 수 없어요.</p>
-        <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }} className="mt-3 inline-block text-sm text-primary">
+        <Link
+          to="/tours"
+          search={{ q: "", date: "", theme: "", price: "all" }}
+          className="mt-3 inline-block text-sm text-primary"
+        >
           투어 목록으로 가기
         </Link>
       </div>
@@ -176,8 +235,17 @@ function TourDetail() {
   const joined = reservedCount(tour);
   const isConfirmed = joined >= tour.min_departure_count;
   const likelyDeparture = isLikelyDeparture(joined, tour.min_departure_count, tour.status);
-  const progress = Math.min(100, Math.round((joined / Math.max(1, tour.min_departure_count)) * 100));
-  const timeline: { key: string; time: string; place: string; description: string; tags: string[] }[] =
+  const progress = Math.min(
+    100,
+    Math.round((joined / Math.max(1, tour.min_departure_count)) * 100),
+  );
+  const timeline: {
+    key: string;
+    time: string;
+    place: string;
+    description: string;
+    tags: string[];
+  }[] =
     (stops ?? []).length > 0
       ? (stops ?? []).map((stop) => ({
           key: stop.id,
@@ -249,8 +317,6 @@ function TourDetail() {
           travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
           seats: seatMode ? seats : [],
           childCount,
-
-
         },
       });
       if (seatMode) trackFunnel("reservation_submitted", reservation.reservationNumber);
@@ -268,7 +334,10 @@ function TourDetail() {
       });
       await queryClient.invalidateQueries({ queryKey: ["tour", tour.id] });
       await queryClient.invalidateQueries({ queryKey: ["tours"] });
-      navigate({ to: "/payment/$reservationNumber", params: { reservationNumber: reservation.reservationNumber } });
+      navigate({
+        to: "/payment/$reservationNumber",
+        params: { reservationNumber: reservation.reservationNumber },
+      });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "예약에 실패했어요.");
       if (seatMode) void refetchSeats();
@@ -278,156 +347,199 @@ function TourDetail() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8">
       <SocialProofToast tourId={tour.id} />
-      <div className="relative overflow-hidden rounded-3xl bg-card shadow-soft">
-        <img
-          src={gallery[activePhoto]}
-          alt={`${tour.title} 사진 ${activePhoto + 1}`}
-          width={1200}
-          height={800}
-          className="h-72 w-full object-cover sm:h-[26rem]"
-        />
-        <div className="flex gap-2 p-3">
-          {gallery.map((photo, i) => (
-            <button
-              key={photo + i}
-              type="button"
-              onClick={() => setActivePhoto(i)}
-              className={
-                i === activePhoto
-                  ? "h-16 w-24 overflow-hidden rounded-xl ring-2 ring-primary"
-                  : "h-16 w-24 overflow-hidden rounded-xl opacity-70 transition-opacity hover:opacity-100"
-              }
-            >
-              <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </button>
-          ))}
+
+      {/* 상단 갤러리 쇼케이스 */}
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
+        <div className="relative bg-navy">
+          <img
+            src={gallery[activePhoto]}
+            alt={`${tour.title} 사진 ${activePhoto + 1}`}
+            width={1200}
+            height={800}
+            className="h-68 w-full object-cover sm:h-[25rem]"
+          />
+          <span className="absolute bottom-3 right-3 rounded-md bg-navy/80 px-2.5 py-1 text-xs font-semibold text-navy-foreground backdrop-blur-sm tabular-nums">
+            {activePhoto + 1} / {gallery.length}
+          </span>
         </div>
+        {gallery.length > 1 && (
+          <div className="scrollbar-hide flex gap-2 overflow-x-auto border-t border-border p-2.5">
+            {gallery.map((photo, i) => (
+              <button
+                key={photo + i}
+                type="button"
+                onClick={() => setActivePhoto(i)}
+                className={
+                  i === activePhoto
+                    ? "h-14 w-22 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-2 ring-primary"
+                    : "h-14 w-22 shrink-0 cursor-pointer overflow-hidden rounded-lg opacity-65 transition-opacity hover:opacity-100"
+                }
+              >
+                <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-8">
-          <header>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-                {tour.theme}
-              </span>
-              <SpecialBadges tour={tour} />
-              {almostFull && (
-                <span className="rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
-                  마감임박
+      <div className="mt-7 grid gap-7 lg:grid-cols-[1fr_23.5rem]">
+        <div className="min-w-0 space-y-6">
+          {/* 핵심 요약 및 고밀도 스펙 바 */}
+          <header className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-md bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                  {tour.theme}
                 </span>
-              )}
-              {likelyDeparture && (
-                <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
-                  출발유력
-                </span>
-              )}
-              {tour.is_social && (
-                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                  소셜 · 혼행 전용
-                </span>
-              )}
-
-
-
-            </div>
-            <h1 className="mt-3 min-w-0 text-2xl font-bold sm:text-3xl">{tour.title}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <TourShareSheet title={tour.title} departDate={tour.depart_date} summary={tour.summary} />
-              <WishlistButton tourId={tour.id} tourTitle={tour.title} variant="labeled" />
-            </div>
-            <p className="mt-3 text-muted-foreground">{tour.summary}</p>
-
-            <div className="mt-5 rounded-2xl bg-card p-6 shadow-soft">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">출발 일시</p>
-                  <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">
-                    {formatDepartureDateTime(
-                      tour.depart_date,
-                      (boardingPoints ?? [])[0]?.depart_time || tour.meeting_time
-                    )}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4" aria-hidden="true" />
-                    {tour.region}
+                <SpecialBadges tour={tour} />
+                {almostFull && (
+                  <span className="rounded-md bg-destructive px-2.5 py-0.5 text-xs font-semibold text-destructive-foreground">
+                    마감임박
                   </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 ${almostFull ? "font-semibold text-destructive" : ""}`}
-                  >
-                    <Users className="h-4 w-4" aria-hidden="true" />
-                    {almostFull ? (
-                      <span>
-                        마감임박 · 잔여{" "}
-                        <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>
-                          {tour.remaining_seats}
-                        </span>
-                        석
+                )}
+                {isConfirmed ? (
+                  <span className="rounded-md bg-forest px-2.5 py-0.5 text-xs font-semibold text-forest-foreground">
+                    출발확정
+                  </span>
+                ) : likelyDeparture ? (
+                  <span className="rounded-md bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+                    출발유력
+                  </span>
+                ) : null}
+                {tour.is_social && (
+                  <span className="rounded-md bg-navy px-2.5 py-0.5 text-xs font-semibold text-navy-foreground">
+                    소셜 · 혼행 전용
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <TourShareSheet
+                  title={tour.title}
+                  departDate={tour.depart_date}
+                  summary={tour.summary}
+                />
+                <WishlistButton tourId={tour.id} tourTitle={tour.title} variant="labeled" />
+              </div>
+            </div>
+
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {tour.title}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {tour.summary}
+            </p>
+
+            {/* 4열 운행 핵심 지표 테이블형 그리드 */}
+            <dl className="mt-5 grid grid-cols-2 gap-3 rounded-lg border border-border/80 bg-secondary/45 p-3.5 tabular-nums sm:grid-cols-4 sm:p-4">
+              <div>
+                <dt className="text-[11px] font-semibold text-muted-foreground">출발 일시</dt>
+                <dd className="mt-1 text-sm font-bold text-primary sm:text-base">
+                  {formatDepartureDateTime(
+                    tour.depart_date,
+                    (boardingPoints ?? [])[0]?.depart_time || tour.meeting_time,
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold text-muted-foreground">주요 행선지</dt>
+                <dd className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-foreground sm:text-base">
+                  <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {tour.region}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold text-muted-foreground">잔여 / 총 좌석</dt>
+                <dd
+                  className={`mt-1 inline-flex items-center gap-1 text-sm font-bold sm:text-base ${
+                    almostFull ? "text-destructive" : "text-foreground"
+                  }`}
+                >
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  {almostFull ? (
+                    <span>
+                      잔여{" "}
+                      <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>
+                        {tour.remaining_seats}
                       </span>
-                    ) : (
-                      seatLabel(tour.remaining_seats, tour.status)
-                    )}
-                    <span className={almostFull ? "font-normal text-muted-foreground" : ""}>
-                      / 총 {tour.total_seats}석
+                      석
                     </span>
+                  ) : (
+                    seatLabel(tour.remaining_seats, tour.status)
+                  )}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    / {tour.total_seats}석
                   </span>
-                </div>
+                </dd>
               </div>
-            </div>
+              <div>
+                <dt className="text-[11px] font-semibold text-muted-foreground">출발 기준</dt>
+                <dd className="mt-1 text-sm font-bold text-foreground sm:text-base">
+                  최소 {tour.min_departure_count}명
+                </dd>
+              </div>
+            </dl>
 
-            <div className="mt-5 rounded-2xl bg-secondary p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-1 text-sm">
-                <span className="font-semibold">
+            {/* 모집 달성 게이지 */}
+            <div className="mt-4 rounded-lg border border-border/70 bg-card p-3.5 tabular-nums">
+              <div className="flex flex-wrap items-baseline justify-between gap-1 text-xs sm:text-sm">
+                <span className="font-bold text-foreground">
                   {isConfirmed
-                    ? `${joined}명 모집됨 · 출발 확정`
-                    : `${joined}/${tour.min_departure_count}명 모집됨`}
+                    ? `현재 ${joined}명 예약 · 출발 확정 완료`
+                    : `현재 ${joined} / ${tour.min_departure_count}명 모집 (${progress}%)`}
                 </span>
-                <span className="text-muted-foreground">최소 {tour.min_departure_count}명 출발</span>
+                <span className="text-xs text-muted-foreground">미달 시 100% 자동 환불</span>
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-background">
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
                 <div
-                  className={`h-full rounded-full transition-all ${likelyDeparture ? "bg-accent" : "bg-primary"}`}
+                  className={`h-full rounded-full transition-all ${
+                    isConfirmed ? "bg-forest" : likelyDeparture ? "bg-primary" : "bg-primary/80"
+                  }`}
                   style={{ width: `${progress}%` }}
                 />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
                 {isConfirmed
-                  ? "최소출발인원을 채워 출발이 확정된 투어예요."
+                  ? "최소출발인원을 충족하여 정상 운행이 확정된 회차입니다."
                   : likelyDeparture
-                    ? "최소출발인원의 80% 이상 모집되어 출발 가능성이 높아요."
-                    : `${tour.min_departure_count - joined}명 더 모이면 출발이 확정돼요. 미달 시 전액 환불해 드려요.`}
+                    ? "최소출발인원의 80% 이상 모집되어 출발 가능성이 매우 높습니다."
+                    : `${tour.min_departure_count - joined}명 추가 모집 시 출발이 확정됩니다.`}
               </p>
             </div>
           </header>
 
           <TourRoundsCard rounds={rounds ?? []} currentTourId={tour.id} />
 
-
           {!bookingClosed && (soldOut || almostFull) && (
             <WaitlistCard tourId={tour.id} soldOut={soldOut} />
           )}
 
-
           {tour.is_social && (
             <>
               <SocialCompositionCard tourId={tour.id} />
-              <div className="rounded-2xl bg-accent p-6 text-accent-foreground shadow-soft">
-                <p className="text-lg font-bold">출발 전 오픈채팅방에서 서로 인사해보세요</p>
-                <p className="mt-1 text-sm">
-                  혼자 오시는 분이 많은 회차예요. 미리 인사만 나눠도 당일이 훨씬 편해져요.
+              <div className="rounded-xl border border-primary/20 bg-accent/60 p-5 text-foreground shadow-2xs">
+                <p className="text-base font-bold text-accent-foreground">
+                  출발 전 전용 오픈채팅방 안내
                 </p>
-                <p className="mt-3 text-sm font-semibold">오픈채팅방 주소는 결제를 마친 뒤 예약완료 화면과 예약조회에서 알려드려요.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  혼자 참여하시는 분이 많은 소셜 회차입니다. 출발 전 가볍게 인사와 일정을 나눌 수
+                  있습니다.
+                </p>
+                <p className="mt-2.5 text-xs font-semibold text-primary">
+                  보안을 위해 오픈채팅방 링크는 결제 완료 후 예약완료 및 예약조회 화면에서만
+                  표시됩니다.
+                </p>
               </div>
             </>
           )}
 
-
-
-          <WalkingInfoCard level={tour.walking_level} distance={tour.walking_distance} note={tour.walking_note} />
+          <WalkingInfoCard
+            level={tour.walking_level}
+            distance={tour.walking_distance}
+            note={tour.walking_note}
+          />
 
           <section className="grid gap-4 sm:grid-cols-2">
             <BoardingPointsCard
@@ -435,92 +547,129 @@ function TourDetail() {
               fallbackPlace={tour.meeting_place}
               fallbackTime={tour.meeting_time}
             />
-            <div className="rounded-2xl border-l-4 border-forest bg-card p-6 shadow-soft">
-              <h2 className="flex items-center gap-1.5 text-lg font-bold">
-                <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
-                해산
-              </h2>
-              <p className="mt-2 text-2xl font-bold">{tour.dismissal_time || "-"}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{tour.dismissal_place || tour.meeting_place}</p>
-              <p className="mt-3 rounded-xl bg-secondary p-3 text-xs text-muted-foreground">
-                교통 상황에 따라 해산 시간은 30분 내외로 달라질 수 있어요.
+            <div className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-1.5 text-base font-bold">
+                  <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
+                  해산 안내
+                </h2>
+                <span className="rounded bg-forest/10 px-2 py-0.5 text-[11px] font-semibold text-forest">
+                  귀경 지점
+                </span>
+              </div>
+              <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums">
+                {tour.dismissal_time || "-"}
+              </p>
+              <p className="mt-1 text-sm font-medium text-foreground">
+                {tour.dismissal_place || tour.meeting_place}
+              </p>
+              <p className="mt-4 rounded-lg bg-secondary/70 p-3 text-xs leading-relaxed text-muted-foreground">
+                도로 및 현지 교통 상황에 따라 도착·해산 시각은 30분 내외로 변동될 수 있습니다.
               </p>
             </div>
           </section>
 
-          <p className="rounded-2xl bg-secondary p-4 text-sm text-muted-foreground">{PRE_DEPARTURE_NOTICE}</p>
+          <p className="rounded-xl border border-border/80 bg-secondary/50 px-4 py-3.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            {PRE_DEPARTURE_NOTICE}
+          </p>
 
-          <TourReviewsSection tourTitle={tour.title} />
-
-          <section className="rounded-2xl bg-card p-6 shadow-soft">
-            <h2 className="text-xl font-bold">코스 타임라인</h2>
-            <ol className="mt-4 space-y-5 border-l border-border pl-5">
+          {/* 코스 타임라인 */}
+          <section className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
+              <h2 className="text-lg font-bold tracking-tight">상세 운행 타임라인</h2>
+              <span className="text-xs font-semibold text-muted-foreground tabular-nums">
+                총 {timeline.length}개 코스
+              </span>
+            </div>
+            <ol className="mt-5 space-y-5 border-l-2 border-border pl-5">
               {timeline.map((stop, i) => (
                 <li key={stop.key} className="relative">
-                  <span className="absolute -left-[1.6rem] top-1.5 h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
+                  <span
+                    className="absolute -left-[1.6rem] top-1 flex h-3 w-3 items-center justify-center rounded-full border-2 border-primary bg-card"
+                    aria-hidden="true"
+                  />
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-base font-bold">
-                      <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
-                      {stop.time || `${i + 1}번째 일정`}
+                    <span className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-0.5 text-xs font-bold text-primary tabular-nums">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {stop.time || `코스 ${i + 1}`}
                     </span>
                     {stop.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full bg-accent px-2 py-0.5 text-[0.7rem] font-medium text-accent-foreground"
+                        className="rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
-                  <p className="mt-1 font-medium">{stop.place}</p>
+                  <p className="mt-1.5 text-sm font-bold text-foreground sm:text-base">
+                    {stop.place}
+                  </p>
                   {stop.description && (
-                    <p className="mt-1 text-sm text-muted-foreground">{stop.description}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {stop.description}
+                    </p>
                   )}
                 </li>
               ))}
             </ol>
           </section>
 
+          {/* 포함 / 불포함 사항 */}
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-card p-6 shadow-soft">
-              <h2 className="text-lg font-bold">포함 사항</h2>
-              <ul className="mt-3 space-y-2 text-sm">
+            <div className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="border-b border-border pb-2.5 text-base font-bold text-foreground">
+                포함 사항
+              </h2>
+              <ul className="mt-3.5 space-y-2 text-sm">
                 {tour.included.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
-                    {item}
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl bg-card p-6 shadow-soft">
-              <h2 className="text-lg font-bold">불포함 사항</h2>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <div className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+              <h2 className="border-b border-border pb-2.5 text-base font-bold text-foreground">
+                불포함 사항
+              </h2>
+              <ul className="mt-3.5 space-y-2 text-sm text-muted-foreground">
                 {tour.excluded.map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {item}
+                    <X
+                      className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
           </section>
+
+          <TourReviewsSection tourTitle={tour.title} />
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:h-fit">
+        {/* 우측 고정 예약 · 정산 티켓 패널 */}
+        <aside className="lg:sticky lg:top-26 lg:h-fit">
           {bookingClosed ? (
-            <div className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-sm font-medium text-muted-foreground">
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            <div className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-lift">
+              <div className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                 {formatShortDate(tour.depart_date)} 출발
               </div>
-              <p className="text-lg font-bold">{finished ? "종료된 투어예요" : "예약이 마감된 투어예요"}</p>
-              <p className="text-sm text-muted-foreground">
-                {finished ? "이 회차는 이미 다녀온 투어예요." : "(출발 전날까지 예약할 수 있어요)"}
-                {otherRounds.length > 0 && " 위의 회차 목록에서 예정된 다른 날짜를 골라 주세요."}
+              <p className="text-lg font-bold">
+                {finished ? "종료된 투어예요" : "예약이 마감된 투어예요"}
+              </p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {finished
+                  ? "이 회차는 이미 운행이 완료된 투어입니다."
+                  : "출발 전날까지만 예약할 수 있습니다."}
+                {otherRounds.length > 0 && " 회차 목록에서 예정된 다른 출발일을 선택해 주세요."}
               </p>
               <Button type="button" size="lg" className="w-full" disabled>
-                {finished ? "종료된 투어예요" : "예약 마감"}
+                {finished ? "운행 종료" : "예약 마감"}
               </Button>
               {otherRounds[0] ? (
                 <Button asChild variant="outline" size="lg" className="w-full">
@@ -530,279 +679,398 @@ function TourDetail() {
                 </Button>
               ) : (
                 <Button asChild variant="outline" size="lg" className="w-full">
-                  <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }}>다른 투어 보기</Link>
+                  <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }}>
+                    다른 투어 보기
+                  </Link>
                 </Button>
               )}
             </div>
           ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-card p-6 shadow-lift">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
-              <CalendarDays className="h-4 w-4" aria-hidden="true" />
-              {formatShortDate(tour.depart_date)} {(boardingPoints ?? [])[0]?.depart_time || tour.meeting_time} 출발
-            </div>
-
-            <div className="flex items-baseline justify-between">
-              <SpecialPriceLine tour={tour} size="lg" />
-              <span className="text-xs text-muted-foreground">1인 기준</span>
-            </div>
-
-
-            <div>
-              <Label>인원 선택</Label>
-              <div className="mt-2 flex items-center justify-between rounded-xl bg-secondary px-3 py-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={headcount <= 1}
-                  onClick={() => setHeadcount((n) => Math.max(1, n - 1))}
-                  aria-label="인원 줄이기"
-                >
-                  <Minus className="h-4 w-4" />
-                </Button>
-                <span className="text-lg font-semibold">{headcount}명</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  disabled={headcount >= maxSeats}
-                  onClick={() => setHeadcount((n) => Math.min(maxSeats, n + 1))}
-                  aria-label="인원 늘리기"
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-              <p
-                className={`mt-1.5 text-xs ${almostFull ? "font-semibold text-destructive" : "text-muted-foreground"}`}
-              >
-                현재 예약 가능한 좌석은 {""}
-                <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>{tour.remaining_seats}</span>
-                석이에요.
-              </p>
-              {childAllowed && (
-                <div className="mt-3 rounded-xl bg-secondary px-3 py-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-base font-medium">그중 어린이</span>
-                    <div className="flex items-center gap-1">
-                      <Button type="button" variant="ghost" size="icon" disabled={children <= 0} onClick={() => setChildren((n) => Math.max(0, n - 1))} aria-label="어린이 줄이기">
-                        <Minus className="h-4 w-4" />
-                      </Button>
-                      <span className="w-10 text-center text-lg font-semibold">{children}명</span>
-                      <Button type="button" variant="ghost" size="icon" disabled={children >= headcount - 1} onClick={() => setChildren((n) => Math.min(headcount - 1, n + 1))} aria-label="어린이 늘리기">
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    어린이(만 12세 이하) 1인 {formatPrice(tour.child_price ?? 0)}. 아이도 법에 따라 좌석 1개가 필요하고, 성인 1명 이상이 함께 타야 해요. 당일 나이 확인 서류(등본 등)를 챙겨 주세요.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {seatMode && (
-              <div>
-                <Label>좌석 선택</Label>
-                <p className="mb-2 mt-1 text-sm text-muted-foreground">
-                  인원수만큼 원하는 자리를 눌러 주세요. ({seats.length}/{headcount})
-                </p>
-                <SeatMap
-                  taken={takenSeats}
-                  selected={seats}
-                  front={tour.seat_surcharge_front}
-                  single={tour.seat_surcharge_single}
-                  rear={tour.seat_discount_rear}
-                  layout={assignedLayout ?? "premium28"}
-                  onSeatClick={(seat) => {
-                    if (seats.length === 0) trackFunnel("seat_select_start");
-                    setSeats((prev) => toggleSeat(prev, seat, headcount, takenSeats));
-                  }}
-                />
-                {seats.length > 0 && (
-                  <p className="mt-2 text-sm font-medium">
-                    선택한 좌석: {seatsLabel(seats)}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div>
-              <Label htmlFor="name">예약자명</Label>
-              <Input id="name" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="홍길동" />
-            </div>
-
-            <div>
-              <Label htmlFor="phone">연락처</Label>
-              <Input
-                id="phone"
-                value={phone}
-                maxLength={20}
-                inputMode="tel"
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="010-1234-5678"
-              />
-            </div>
-
-            <div className="space-y-3 rounded-2xl bg-secondary p-4">
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-                <input
-                  type="checkbox"
-                  checked={travelerDiffers}
-                  onChange={(e) => setTravelerDiffers(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
-                />
-                <span>
-                  예약자와 실제 탑승 대표자가 달라요
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    탑승 안내 문자를 탑승자에게 보내드려요. 예약 조회 · 취소는 예약자 연락처로만 가능해요.
-                  </span>
+            <form
+              onSubmit={handleSubmit}
+              className="overflow-hidden rounded-xl border border-border bg-card shadow-lift"
+            >
+              {/* 티켓 상단 네이비 바 */}
+              <div className="flex items-center justify-between gap-2 bg-navy px-5 py-3.5 text-navy-foreground tabular-nums">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                  <CalendarDays className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                  {formatShortDate(tour.depart_date)}{" "}
+                  {(boardingPoints ?? [])[0]?.depart_time || tour.meeting_time} 출발
                 </span>
-              </label>
+                <span className="rounded bg-white/12 px-2 py-0.5 text-[11px] font-semibold">
+                  비회원 즉시예약
+                </span>
+              </div>
 
-              {travelerDiffers && (
-                <div className="space-y-3">
+              <div className="space-y-4 p-5">
+                <div className="flex items-baseline justify-between border-b border-border pb-3.5">
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    1인 기준 판매가
+                  </span>
+                  <SpecialPriceLine tour={tour} size="lg" />
+                </div>
+
+                {/* 인원 카운터 */}
+                <div>
+                  <Label>탑승 인원 선택</Label>
+                  <div className="mt-1.5 flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-2.5 py-1.5 tabular-nums">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8 rounded-md"
+                      disabled={headcount <= 1}
+                      onClick={() => setHeadcount((n) => Math.max(1, n - 1))}
+                      aria-label="인원 줄이기"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </Button>
+                    <span className="text-base font-bold">{headcount}명</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8 rounded-md"
+                      disabled={headcount >= maxSeats}
+                      onClick={() => setHeadcount((n) => Math.min(maxSeats, n + 1))}
+                      aria-label="인원 늘리기"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                  <p
+                    className={`mt-1.5 text-xs tabular-nums ${
+                      almostFull ? "font-semibold text-destructive" : "text-muted-foreground"
+                    }`}
+                  >
+                    현재 잔여 좌석{" "}
+                    <span
+                      className={
+                        veryLowSeats ? "inline-block animate-pulse font-bold" : "font-semibold"
+                      }
+                    >
+                      {tour.remaining_seats}
+                    </span>
+                    석 예약 가능
+                  </p>
+
+                  {childAllowed && (
+                    <div className="mt-2.5 rounded-lg border border-border/80 bg-secondary/40 p-3">
+                      <div className="flex items-center justify-between tabular-nums">
+                        <span className="text-xs font-semibold text-foreground">
+                          어린이 인원 포함
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7 rounded-md"
+                            disabled={children <= 0}
+                            onClick={() => setChildren((n) => Math.max(0, n - 1))}
+                            aria-label="어린이 줄이기"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </Button>
+                          <span className="w-9 text-center text-sm font-bold">{children}명</span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="h-7 w-7 rounded-md"
+                            disabled={children >= headcount - 1}
+                            onClick={() => setChildren((n) => Math.min(headcount - 1, n + 1))}
+                            aria-label="어린이 늘리기"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground tabular-nums">
+                        만 12세 이하 어린이 1인 {formatPrice(tour.child_price ?? 0)}. 법규상 개별
+                        좌석 배정 및 성인 동반 필수이며 당일 증빙서류를 지참해 주세요.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {seatMode && (
+                  <div className="border-t border-border pt-4">
+                    <div className="flex items-baseline justify-between">
+                      <Label>지정 좌석 배정</Label>
+                      <span className="text-xs font-semibold text-primary tabular-nums">
+                        {seats.length} / {headcount}석 선택
+                      </span>
+                    </div>
+                    <p className="mb-2.5 mt-1 text-xs text-muted-foreground">
+                      원하시는 좌석을 인원수만큼 선택해 주세요.
+                    </p>
+                    <SeatMap
+                      taken={takenSeats}
+                      selected={seats}
+                      front={tour.seat_surcharge_front}
+                      single={tour.seat_surcharge_single}
+                      rear={tour.seat_discount_rear}
+                      layout={assignedLayout ?? "premium28"}
+                      onSeatClick={(seat) => {
+                        if (seats.length === 0) trackFunnel("seat_select_start");
+                        setSeats((prev) => toggleSeat(prev, seat, headcount, takenSeats));
+                      }}
+                    />
+                    {seats.length > 0 && (
+                      <p className="mt-2 rounded-md bg-accent px-2.5 py-1.5 text-xs font-semibold text-accent-foreground tabular-nums">
+                        선택 좌석: {seatsLabel(seats)}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid gap-3 border-t border-border pt-4">
                   <div>
-                    <Label htmlFor="traveler-name">탑승자 대표 이름 (선택)</Label>
+                    <Label htmlFor="name">예약자 성함</Label>
                     <Input
-                      id="traveler-name"
-                      value={travelerName}
+                      id="name"
+                      className="mt-1.5"
+                      value={name}
                       maxLength={30}
-                      onChange={(e) => setTravelerName(e.target.value)}
-                      placeholder="김낭만"
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="홍길동"
                     />
                   </div>
+
                   <div>
-                    <Label htmlFor="traveler-phone">탑승자 대표 연락처</Label>
+                    <Label htmlFor="phone">연락처</Label>
                     <Input
-                      id="traveler-phone"
-                      value={travelerPhone}
+                      id="phone"
+                      className="mt-1.5 tabular-nums"
+                      value={phone}
                       maxLength={20}
                       inputMode="tel"
-                      onChange={(e) => setTravelerPhone(e.target.value)}
-                      placeholder="010-9876-5432"
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="010-1234-5678"
                     />
                   </div>
                 </div>
-              )}
-            </div>
 
-            <div>
-              <Label htmlFor="boarding">탑승 위치 {options.length > 1 && "(원하는 승차지점을 골라주세요)"}</Label>
-              <select
-                id="boarding"
-                value={boardingPoint}
-                onChange={(e) => setBoardingPoint(e.target.value)}
-                className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-              >
-                {options.map((point) => (
-                  <option key={point} value={point}>
-                    {point}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <Label htmlFor="note">요청사항 (선택)</Label>
-              <Textarea
-                id="note"
-                value={note}
-                maxLength={300}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="유아 동반, 좌석 요청 등 편하게 적어주세요."
-                rows={3}
-              />
-            </div>
-
-            <div className="space-y-3 rounded-2xl bg-secondary p-4">
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {tour.is_social ? SOCIAL_NOTICE : "예약 정보 확인과 투어 운영을 위해 사용해요. 나이대와 성별을 모두 선택해 주세요."}
-              </p>
-              <div>
-                <Label htmlFor="age-group">나이대 (필수)</Label>
-                <select
-                  id="age-group"
-                  required
-                  value={ageGroup}
-                  onChange={(e) => setAgeGroup(e.target.value as AgeGroup | "")}
-                  className="mt-1 h-12 w-full rounded-md border border-input bg-background px-3 text-base"
-                >
-                  {AGE_GROUPS.map((item) => (
-                    <option key={item.value || "none"} value={item.value} disabled={!item.value}>
-                      {item.value ? item.label : "선택해 주세요"}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label htmlFor="gender">성별 (필수)</Label>
-                <select
-                  id="gender"
-                  required
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as Gender | "")}
-                  className="mt-1 h-12 w-full rounded-md border border-input bg-background px-3 text-base"
-                >
-                  {GENDERS.map((item) => (
-                    <option key={item.value || "none"} value={item.value} disabled={!item.value}>
-                      {item.value ? item.label : "선택해 주세요"}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-
-
-            <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
-
-            <div className="border-t border-border pt-4">
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="marketing-consent"
-                  checked={marketingConsent}
-                  onCheckedChange={(checked) => setMarketingConsent(checked === true)}
-                  aria-describedby="marketing-consent-notice"
-                  className="mt-1 shrink-0"
-                />
-                <Label htmlFor="marketing-consent" className="block cursor-pointer text-sm leading-relaxed">
-                  [선택] 신규 투어 소식과 할인 혜택을 문자·카카오톡으로 받을게요
-                </Label>
-              </div>
-              <p id="marketing-consent-notice" className="mt-2 pl-7 text-xs leading-relaxed text-muted-foreground">
-                동의하지 않아도 예약할 수 있어요. 언제든 수신을 거부할 수 있어요.
-              </p>
-            </div>
-
-            <div className="border-t border-border pt-4" aria-live="polite">
-              <p className="mb-2 text-sm font-semibold">예상 결제 금액</p>
-              <ul className="space-y-1.5 text-sm">
-                {breakdown.lines.map((line) => (
-                  <li key={line.label} className="flex items-center justify-between gap-3">
-                    <span className="text-muted-foreground">{line.label}</span>
-                    <span className={line.amount < 0 ? "font-medium text-primary" : "font-medium"}>
-                      {line.amount < 0 ? `-${formatPrice(-line.amount)}` : line.amount > 0 && line.label.includes("좌석") ? `+${formatPrice(line.amount)}` : formatPrice(line.amount)}
+                <div className="space-y-3 rounded-lg border border-border/80 bg-secondary/40 p-3.5">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs font-medium">
+                    <input
+                      type="checkbox"
+                      checked={travelerDiffers}
+                      onChange={(e) => setTravelerDiffers(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+                    />
+                    <span>
+                      예약자와 실제 탑승 대표자가 다릅니다
+                      <span className="mt-0.5 block font-normal text-muted-foreground">
+                        탑승 안내 문자를 실제 탑승자에게 발송합니다. (조회·취소는 예약자 번호 기준)
+                      </span>
                     </span>
-                  </li>
-                ))}
-              </ul>
-              {seatMode && seats.length < headcount && (
-                <p className="mt-2 text-xs text-muted-foreground">좌석을 고르면 좌석별 추가요금·할인이 바로 반영돼요.</p>
-              )}
-              <div className="mt-3 flex items-center justify-between border-t border-dashed border-border pt-3">
-                <span className="text-base font-semibold">총 결제 예정 금액</span>
-                <span className="text-xl font-bold">{formatPrice(breakdown.total)}</span>
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">할인 코드는 결제 화면에서 추가로 적용돼요.</p>
-            </div>
+                  </label>
 
-            <Button type="submit" size="lg" className="w-full" disabled={soldOut || submitting || !policyAgreed || !ageGroup || !gender || (seatMode && seats.length !== headcount)}>
-              {soldOut ? "예약 마감된 투어예요" : submitting ? "좌석 확보 중..." : "결제하기"}
-            </Button>
-            <p className="text-center text-xs text-muted-foreground">
-              좌석은 30분 동안 확보되며, 그 안에 결제하지 않으면 자동 취소돼요.
-            </p>
-          </form>
+                  {travelerDiffers && (
+                    <div className="space-y-2.5 border-t border-border/70 pt-2.5">
+                      <div>
+                        <Label htmlFor="traveler-name">탑승자 대표 성함 (선택)</Label>
+                        <Input
+                          id="traveler-name"
+                          className="mt-1"
+                          value={travelerName}
+                          maxLength={30}
+                          onChange={(e) => setTravelerName(e.target.value)}
+                          placeholder="김낭만"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="traveler-phone">탑승자 대표 연락처</Label>
+                        <Input
+                          id="traveler-phone"
+                          className="mt-1 tabular-nums"
+                          value={travelerPhone}
+                          maxLength={20}
+                          inputMode="tel"
+                          onChange={(e) => setTravelerPhone(e.target.value)}
+                          placeholder="010-9876-5432"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="boarding">승차 지점 {options.length > 1 && "(선택)"}</Label>
+                  <select
+                    id="boarding"
+                    value={boardingPoint}
+                    onChange={(e) => setBoardingPoint(e.target.value)}
+                    className={selectClass}
+                  >
+                    {options.map((point) => (
+                      <option key={point} value={point}>
+                        {point}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <Label htmlFor="note">운행 요청사항 (선택)</Label>
+                  <Textarea
+                    id="note"
+                    className="mt-1.5"
+                    value={note}
+                    maxLength={300}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="일행 동석 요청, 특이사항 등을 입력해 주세요."
+                    rows={2}
+                  />
+                </div>
+
+                <div className="space-y-2.5 rounded-lg border border-border/80 bg-secondary/40 p-3.5">
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {tour.is_social
+                      ? SOCIAL_NOTICE
+                      : "원활한 탑승 안내 및 운행 관리를 위해 대표 연령대·성별을 선택해 주세요."}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <Label htmlFor="age-group">나이대 (필수)</Label>
+                      <select
+                        id="age-group"
+                        required
+                        value={ageGroup}
+                        onChange={(e) => setAgeGroup(e.target.value as AgeGroup | "")}
+                        className={selectClass}
+                      >
+                        {AGE_GROUPS.map((item) => (
+                          <option
+                            key={item.value || "none"}
+                            value={item.value}
+                            disabled={!item.value}
+                          >
+                            {item.value ? item.label : "선택"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <Label htmlFor="gender">성별 (필수)</Label>
+                      <select
+                        id="gender"
+                        required
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value as Gender | "")}
+                        className={selectClass}
+                      >
+                        {GENDERS.map((item) => (
+                          <option
+                            key={item.value || "none"}
+                            value={item.value}
+                            disabled={!item.value}
+                          >
+                            {item.value ? item.label : "선택"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
+
+                <div className="border-t border-border pt-3.5">
+                  <div className="flex items-start gap-2.5">
+                    <Checkbox
+                      id="marketing-consent"
+                      checked={marketingConsent}
+                      onCheckedChange={(checked) => setMarketingConsent(checked === true)}
+                      aria-describedby="marketing-consent-notice"
+                      className="mt-0.5 shrink-0"
+                    />
+                    <Label
+                      htmlFor="marketing-consent"
+                      className="block cursor-pointer text-xs font-medium leading-relaxed"
+                    >
+                      [선택] 신규 노선 오픈 및 재참여 할인 쿠폰 안내 수신 (문자·알림톡)
+                    </Label>
+                  </div>
+                  <p
+                    id="marketing-consent-notice"
+                    className="mt-1 pl-6 text-[11px] text-muted-foreground"
+                  >
+                    미동의 시에도 예약 가능하며 언제든 철회할 수 있습니다.
+                  </p>
+                </div>
+
+                {/* 정산 영수증 요약 */}
+                <div
+                  className="rounded-lg border border-border bg-secondary/45 p-3.5 tabular-nums"
+                  aria-live="polite"
+                >
+                  <p className="mb-2 text-xs font-bold tracking-tight text-foreground">
+                    예상 결제 명세
+                  </p>
+                  <ul className="space-y-1 text-xs">
+                    {breakdown.lines.map((line) => (
+                      <li key={line.label} className="flex items-center justify-between gap-3">
+                        <span className="text-muted-foreground">{line.label}</span>
+                        <span
+                          className={
+                            line.amount < 0
+                              ? "font-semibold text-primary"
+                              : "font-semibold text-foreground"
+                          }
+                        >
+                          {line.amount < 0
+                            ? `-${formatPrice(-line.amount)}`
+                            : line.amount > 0 && line.label.includes("좌석")
+                              ? `+${formatPrice(line.amount)}`
+                              : formatPrice(line.amount)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {seatMode && seats.length < headcount && (
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                      좌석 선택 시 우등석 요금 가감이 자동 계산됩니다.
+                    </p>
+                  )}
+                  <div className="mt-2.5 flex items-baseline justify-between border-t border-dashed border-border pt-2.5">
+                    <span className="text-xs font-bold text-foreground">총 결제 예정 금액</span>
+                    <span className="text-lg font-bold text-primary">
+                      {formatPrice(breakdown.total)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    할인 코드는 다음 결제 단계에서 적용됩니다.
+                  </p>
+                </div>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full text-sm font-bold"
+                  disabled={
+                    soldOut ||
+                    submitting ||
+                    !policyAgreed ||
+                    !ageGroup ||
+                    !gender ||
+                    (seatMode && seats.length !== headcount)
+                  }
+                >
+                  {soldOut
+                    ? "예약 마감된 노선입니다"
+                    : submitting
+                      ? "좌석 배정 처리 중..."
+                      : "좌석 확보 및 결제 진행"}
+                </Button>
+                <p className="flex items-center justify-center gap-1 text-center text-[11px] text-muted-foreground">
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  예약 접수 후 30분간 좌석이 선점되며 미결제 시 자동 해제됩니다.
+                </p>
+              </div>
+            </form>
           )}
         </aside>
       </div>

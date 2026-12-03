@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AlertTriangle } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +14,10 @@ export const Route = createFileRoute("/payment/fail")({
   head: () => ({
     meta: [
       { title: "결제 실패 — 낭만버스" },
-      { name: "description", content: "결제가 완료되지 않았어요. 다시 시도하거나 예약 내역을 확인해 주세요." },
+      {
+        name: "description",
+        content: "결제가 완료되지 않았어요. 다시 시도하거나 예약 내역을 확인해 주세요.",
+      },
       { property: "og:title", content: "결제 실패 — 낭만버스" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -27,35 +31,40 @@ function PaymentFailPage() {
   const { code, message, orderId } = Route.useSearch();
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 py-20 text-center">
-      <h1 className="text-3xl font-bold">결제가 완료되지 않았어요</h1>
-      <p className="mt-3 text-sm text-muted-foreground">
-        {message || "결제가 취소되었거나 승인되지 않았어요. 다시 시도해 주세요."}
-      </p>
-      {code && <p className="mt-1 text-xs text-muted-foreground">오류 코드 {code}</p>}
-
-      <div className="mt-8 rounded-2xl bg-card p-6 text-left shadow-soft">
-        <p className="text-sm text-muted-foreground">
-          좌석은 예약 후 30분 동안만 확보돼요. 시간이 지나면 예약이 자동으로 취소되고 좌석이 다시 열립니다.
+    <div className="mx-auto w-full max-w-lg px-4 py-16">
+      <div className="rounded-xl border border-border bg-card p-6 text-center shadow-soft sm:p-8">
+        <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">결제가 완료되지 않았습니다</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {message || "결제가 취소되었거나 승인 과정에서 중단되었습니다. 다시 시도해 주세요."}
         </p>
-        {orderId && (
-          <p className="mt-2 text-sm">
-            예약번호 <span className="font-semibold">{orderId}</span>
-          </p>
-        )}
-      </div>
+        {code && <p className="mt-1 font-mono text-xs text-muted-foreground">오류 코드: {code}</p>}
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        {orderId && (
-          <Button asChild size="lg">
-            <Link to="/payment/$reservationNumber" params={{ reservationNumber: orderId }}>
-              다시 결제하기
-            </Link>
+        <div className="mt-6 rounded-lg border border-border/80 bg-secondary/45 p-4 text-left text-xs leading-relaxed text-muted-foreground tabular-nums">
+          <p>
+            선점된 좌석은 예약 접수 후 30분 동안 유지되며, 기한 내 미결제 시 자동으로 해제됩니다.
+          </p>
+          {orderId && (
+            <p className="mt-2 font-medium text-foreground">
+              예약번호: <span className="font-mono font-bold">{orderId}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+          {orderId && (
+            <Button asChild size="lg" className="flex-1">
+              <Link to="/payment/$reservationNumber" params={{ reservationNumber: orderId }}>
+                결제 다시 시도하기
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant="outline" size="lg" className="flex-1">
+            <Link to="/lookup">예약 조회하기</Link>
           </Button>
-        )}
-        <Button asChild variant="outline" size="lg">
-          <Link to="/lookup">예약 조회하기</Link>
-        </Button>
+        </div>
       </div>
     </div>
   );

@@ -2,10 +2,25 @@ import { useEffect, useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { formatFullDate } from "@/lib/format";
 
-export function TourShareSheet({ title, departDate, summary }: { title: string; departDate: string; summary: string }) {
+export function TourShareSheet({
+  title,
+  departDate,
+  summary,
+}: {
+  title: string;
+  departDate: string;
+  summary: string;
+}) {
   const [open, setOpen] = useState(false);
   const [canShare, setCanShare] = useState(false);
 
@@ -41,26 +56,46 @@ export function TourShareSheet({ title, departDate, summary }: { title: string; 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="gap-1.5" aria-label="이 투어 공유하기">
-          <Share2 className="h-4 w-4" aria-hidden="true" />공유
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          aria-label="이 투어 공유하기"
+        >
+          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+          공유
         </Button>
       </SheetTrigger>
-      <SheetContent side="bottom" className="mx-auto w-full max-w-lg rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+      <SheetContent
+        side="bottom"
+        className="mx-auto w-full max-w-lg rounded-t-2xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+      >
         <SheetHeader className="pr-6 text-left">
-          <SheetTitle>이 투어 공유하기</SheetTitle>
+          <SheetTitle>노선 일정 공유하기</SheetTitle>
           <SheetDescription className="break-words">{title}</SheetDescription>
         </SheetHeader>
-        <div className="mt-6 flex flex-col gap-3">
+        <div className="mt-5 flex flex-col gap-2.5">
           {canShare && (
-            <Button type="button" size="lg" className="min-h-14 w-full gap-2" onClick={share}>
-              <Share2 className="h-5 w-5" aria-hidden="true" />카카오톡 등으로 공유
+            <Button type="button" size="lg" className="w-full gap-2" onClick={share}>
+              <Share2 className="h-4 w-4" aria-hidden="true" />
+              메신저 · 카카오톡으로 공유
             </Button>
           )}
-          <Button type="button" variant="outline" size="lg" className="min-h-14 w-full gap-2" onClick={copyLink}>
-            <Copy className="h-5 w-5" aria-hidden="true" />링크 복사
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="w-full gap-2"
+            onClick={copyLink}
+          >
+            <Copy className="h-4 w-4" aria-hidden="true" />
+            상세페이지 주소 복사
           </Button>
         </div>
-        <p className="mt-5 text-center text-xs text-muted-foreground">예약하시면 친구 초대 할인도 받을 수 있어요</p>
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          예약 완료 후 발급되는 초대 링크로 공유하면 양쪽 모두 할인 혜택을 받습니다.
+        </p>
       </SheetContent>
     </Sheet>
   );

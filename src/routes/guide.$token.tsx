@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
+import { ClipboardCheck, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { RosterView } from "@/components/roster-view";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,13 @@ function GuidePage() {
     setPending(row.id);
     try {
       await checkFn({ data: { token, reservationId: row.id, checked: !row.checkedIn } });
-      setRoster((r) => r && { ...r, rows: r.rows.map((x) => (x.id === row.id ? { ...x, checkedIn: !x.checkedIn } : x)) });
+      setRoster(
+        (r) =>
+          r && {
+            ...r,
+            rows: r.rows.map((x) => (x.id === row.id ? { ...x, checkedIn: !x.checkedIn } : x)),
+          },
+      );
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -59,19 +66,30 @@ function GuidePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <p className="mb-3 text-sm text-muted-foreground">낭만버스 · 가이드/기사님 전용</p>
-      {error ? (
-        <p className="rounded-2xl border border-border bg-card p-6 text-center">{error}</p>
-      ) : !roster ? (
-        <p className="p-6 text-center text-muted-foreground">명단을 불러오는 중…</p>
-      ) : (
-        <>
-          <RosterView {...roster} onToggle={toggle} pendingId={pending} />
-          <Button variant="outline" className="mt-4 w-full" onClick={load}>
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1 text-xs font-semibold text-navy-foreground">
+          <ClipboardCheck className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+          낭만버스 · 현장 인솔/승무원 전용 명단
+        </span>
+        {roster && (
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={load}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             새로고침
           </Button>
-        </>
+        )}
+      </div>
+
+      {error ? (
+        <div className="rounded-xl border border-destructive/25 bg-card p-6 text-center shadow-soft">
+          <p className="text-sm font-medium text-foreground">{error}</p>
+        </div>
+      ) : !roster ? (
+        <p className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-soft">
+          현장 탑승 명단을 불러오는 중입니다…
+        </p>
+      ) : (
+        <RosterView {...roster} onToggle={toggle} pendingId={pending} />
       )}
     </div>
   );

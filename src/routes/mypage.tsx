@@ -27,10 +27,14 @@ export const Route = createFileRoute("/mypage")({
       { title: "마이페이지 — 낭만버스" },
       {
         name: "description",
-        content: "이 기기에서 예약한 낭만버스 투어 기록과 취소 · 환불 정책, 예약 문의 안내를 확인하세요.",
+        content:
+          "이 기기에서 예약한 낭만버스 투어 기록과 취소 · 환불 정책, 예약 문의 안내를 확인하세요.",
       },
       { property: "og:title", content: "마이페이지 — 낭만버스" },
-      { property: "og:description", content: "최근 예약 기록과 취소 · 환불 정책을 한곳에서 확인해요." },
+      {
+        property: "og:description",
+        content: "최근 예약 기록과 취소 · 환불 정책을 한곳에서 확인해요.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -44,7 +48,10 @@ function MyPage() {
   const fetchRewards = useServerFn(listMyRewardCodes);
   const [phone, setPhone] = useState("");
   const [reservationNumber, setReservationNumber] = useState("");
-  const [verifiedIdentity, setVerifiedIdentity] = useState<{ reservationNumber: string; phone: string } | null>(null);
+  const [verifiedIdentity, setVerifiedIdentity] = useState<{
+    reservationNumber: string;
+    phone: string;
+  } | null>(null);
   const [rewards, setRewards] = useState<MyRewardCode[] | null>(null);
   const [loadingRewards, setLoadingRewards] = useState(false);
 
@@ -73,154 +80,205 @@ function MyPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10">
-      <CollapsingTitle>마이페이지</CollapsingTitle>
-      <p className="mt-2 text-sm text-muted-foreground">
-        비회원 예약이라 이 기기에 남은 예약 기록만 보여드려요.
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
+      <CollapsingTitle>마이페이지 · 혜택 라운지</CollapsingTitle>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        비회원 예약 서비스로 운영되며, 현재 기기에 저장된 최근 예약 기록과 리워드 혜택을 관리합니다.
       </p>
 
-      <section className="mt-6 rounded-2xl bg-card p-6 shadow-soft">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <h2 className="truncate text-lg font-bold">최근 예약</h2>
+      {/* 최근 예약 섹션 */}
+      <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-base font-bold sm:text-lg">최근 예약 기록</h2>
           {recent.length > 0 && (
             <Button
               variant="ghost"
               size="sm"
-              className="shrink-0 gap-1.5 text-muted-foreground"
+              className="gap-1.5 text-xs text-muted-foreground"
               onClick={() => {
                 clearRecentReservations();
                 setRecent([]);
               }}
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              기록 지우기
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              기기 기록 삭제
             </Button>
           )}
         </div>
 
         {recent.length === 0 ? (
-          <div className="mt-4 rounded-xl bg-secondary p-5 text-center">
-            <p className="text-sm text-muted-foreground">아직 이 기기에서 예약한 기록이 없어요.</p>
+          <div className="mt-4 rounded-lg border border-dashed border-border bg-secondary/40 p-5 text-center">
+            <p className="text-sm text-muted-foreground">
+              현재 기기에 저장된 예약 기록이 없습니다.
+            </p>
             <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }}>
-              <Button className="mt-3 gap-2">
+              <Button className="mt-3 gap-2" size="sm">
                 <Ticket className="h-4 w-4" aria-hidden="true" />
-                투어 둘러보기
+                주말 노선 둘러보기
               </Button>
             </Link>
           </div>
         ) : (
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 divide-y divide-border rounded-lg border border-border/80 tabular-nums">
             {recent.map((item) => (
-              <li key={item.reservationNumber} className="rounded-xl bg-secondary p-4">
-                <Link to="/lookup" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <li
+                key={item.reservationNumber}
+                className="p-4 transition-colors hover:bg-secondary/35"
+              >
+                <Link
+                  to="/lookup"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"
+                >
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold">{item.tourTitle}</span>
+                    <span className="block truncate text-sm font-bold text-foreground">
+                      {item.tourTitle}
+                    </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {item.departDate ? `${formatFullDate(item.departDate)} · ` : ""}예약번호 {item.reservationNumber}
+                      {item.departDate ? `${formatFullDate(item.departDate)} · ` : ""}
+                      예약번호{" "}
+                      <span className="font-mono font-semibold">{item.reservationNumber}</span>
                     </span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 </Link>
-                <Link
-                  to="/status"
-                  search={{ rnum: item.reservationNumber }}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary"
-                >
-                  <BusFront className="h-3.5 w-3.5" aria-hidden="true" />
-                  내 예약 출발상태 확인하기
-                </Link>
+                <div className="mt-2.5 border-t border-border/60 pt-2">
+                  <Link
+                    to="/status"
+                    search={{ rnum: item.reservationNumber }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <BusFront className="h-3.5 w-3.5" aria-hidden="true" />
+                    출발확정 상태 실시간 조회
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>
         )}
 
-        <Link to="/lookup" className="mt-4 block">
-          <Button variant="outline" className="w-full gap-2">
-            <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-            예약번호로 조회 · 취소하기
-          </Button>
-        </Link>
-
-        <Link to="/status" search={{ rnum: recent[0]?.reservationNumber ?? "" }} className="mt-2 block">
-          <Button variant="outline" className="w-full gap-2">
-            <BusFront className="h-4 w-4" aria-hidden="true" />
-            내 예약 출발상태 확인하기
-          </Button>
-        </Link>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <Link to="/lookup" className="block">
+            <Button variant="outline" className="w-full gap-2">
+              <CalendarCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              예약번호로 조회 · 취소
+            </Button>
+          </Link>
+          <Link
+            to="/status"
+            search={{ rnum: recent[0]?.reservationNumber ?? "" }}
+            className="block"
+          >
+            <Button variant="outline" className="w-full gap-2">
+              <BusFront className="h-4 w-4 text-primary" aria-hidden="true" />
+              투어 출발상태 확인
+            </Button>
+          </Link>
+        </div>
       </section>
 
       <WishlistSection />
 
-      <section className="mt-6 rounded-2xl bg-card p-6 shadow-soft">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Gift className="h-5 w-5 text-primary" aria-hidden="true" />
-          지난 투어 참여자 혜택
-        </h2>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          투어가 끝나면 다음 예약에 쓸 수 있는 {REWARD_CONFIG.discountPercent}% 할인 코드를 드려요 (발급일로부터{" "}
-          {REWARD_CONFIG.validDays}일간 사용 가능).
+      {/* 재참여 · 초대 할인 코드 조회 */}
+      <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
+            <Gift className="h-4.5 w-4.5 text-primary" aria-hidden="true" />
+            보유 할인 코드 · 초대 링크 조회
+          </h2>
+          <span className="rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground tabular-nums">
+            재참여 {REWARD_CONFIG.discountPercent}% 할인
+          </span>
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          운행 종료 후 다음 예약에 사용 가능한 {REWARD_CONFIG.discountPercent}% 할인 코드가 자동
+          발급됩니다 (발급일 기준 {REWARD_CONFIG.validDays}일 유효).
         </p>
 
-        <form onSubmit={handleRewards} className="mt-4 space-y-2">
-          <Label htmlFor="reward-reservation-number">예약번호</Label>
-          <Input
-            id="reward-reservation-number"
-            value={reservationNumber}
-            disabled={loadingRewards}
-            maxLength={30}
-            placeholder="NB로 시작하는 예약번호"
-            autoCapitalize="characters"
-            onChange={(e) => {
-              setReservationNumber(e.target.value.toUpperCase());
-              setRewards(null);
-              setVerifiedIdentity(null);
-            }}
-          />
-          <Label htmlFor="reward-phone">예약 시 입력한 연락처</Label>
-          <div className="flex gap-2">
-            <Input
-              id="reward-phone"
-              value={phone}
-              disabled={loadingRewards}
-              maxLength={20}
-              inputMode="tel"
-              placeholder="010-1234-5678"
-              onChange={(e) => {
-                setPhone(e.target.value);
-                setRewards(null);
-                setVerifiedIdentity(null);
-              }}
-            />
-            <Button type="submit" variant="outline" disabled={loadingRewards}>
-              {loadingRewards ? "확인 중..." : "확인"}
+        <form onSubmit={handleRewards} className="mt-4 space-y-3 border-t border-border pt-4">
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div>
+              <Label htmlFor="reward-reservation-number">예약번호</Label>
+              <Input
+                id="reward-reservation-number"
+                className="mt-1.5 font-mono uppercase tabular-nums"
+                value={reservationNumber}
+                disabled={loadingRewards}
+                maxLength={30}
+                placeholder="NB-K7Q2-M9XA"
+                autoCapitalize="characters"
+                onChange={(e) => {
+                  setReservationNumber(e.target.value.toUpperCase());
+                  setRewards(null);
+                  setVerifiedIdentity(null);
+                }}
+              />
+            </div>
+            <div>
+              <Label htmlFor="reward-phone">예약자 연락처</Label>
+              <Input
+                id="reward-phone"
+                className="mt-1.5 tabular-nums"
+                value={phone}
+                disabled={loadingRewards}
+                maxLength={20}
+                inputMode="tel"
+                placeholder="010-1234-5678"
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  setRewards(null);
+                  setVerifiedIdentity(null);
+                }}
+              />
+            </div>
+            <Button type="submit" disabled={loadingRewards} className="w-full sm:w-auto">
+              {loadingRewards ? "확인 중..." : "혜택 조회"}
             </Button>
           </div>
         </form>
 
         {rewards && rewards.length === 0 && (
-          <p className="mt-4 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">
-            아직 발급된 할인 코드가 없어요. 투어가 끝나면 자동으로 발급돼요.
+          <p className="mt-4 rounded-lg bg-secondary/55 p-4 text-xs text-muted-foreground sm:text-sm">
+            현재 발급된 할인 코드가 없습니다. 참여하신 투어가 종료되면 자동 발급됩니다.
           </p>
         )}
 
         {rewards && rewards.length > 0 && (
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 space-y-2 tabular-nums">
             {rewards.map((reward) => {
               const done = Boolean(reward.usedAt) || reward.expired;
               return (
                 <li
                   key={reward.code}
-                  className={`rounded-xl p-4 ${done ? "bg-muted text-muted-foreground" : "bg-secondary"}`}
+                  className={`rounded-lg border p-3.5 ${
+                    done
+                      ? "border-border/60 bg-muted/60 text-muted-foreground"
+                      : "border-primary/20 bg-accent/45 text-foreground"
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display text-lg font-bold tracking-wider">{reward.code}</span>
-                    <span className="rounded-full bg-background px-3 py-1 text-xs">
-                      {reward.usedAt ? "사용 완료" : reward.expired ? "기간 만료" : rewardDiscountLabel(reward)}
+                    <span className="font-mono text-base font-bold tracking-wider">
+                      {reward.code}
+                    </span>
+                    <span
+                      className={`rounded px-2 py-0.5 text-xs font-semibold ${
+                        done
+                          ? "bg-card text-muted-foreground"
+                          : "bg-primary text-primary-foreground"
+                      }`}
+                    >
+                      {reward.usedAt
+                        ? "사용 완료"
+                        : reward.expired
+                          ? "기간 만료"
+                          : rewardDiscountLabel(reward)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {reward.kind === "invite"
-                      ? "친구 초대 혜택 · "
+                      ? "지인 초대 리워드 · "
                       : reward.sourceTourTitle
                         ? `${reward.sourceTourTitle} 참여 · `
                         : ""}
@@ -235,19 +293,27 @@ function MyPage() {
 
       {verifiedIdentity && (
         <div className="mt-6">
-          <InviteCard key={`${verifiedIdentity.reservationNumber}:${verifiedIdentity.phone}`} {...verifiedIdentity} />
+          <InviteCard
+            key={`${verifiedIdentity.reservationNumber}:${verifiedIdentity.phone}`}
+            {...verifiedIdentity}
+          />
         </div>
       )}
 
-
-      <section className="mt-6 space-y-4">
+      <section className="mt-6 grid gap-4 sm:grid-cols-[1.4fr_1fr]">
         <RefundPolicyCard />
-        <div className="rounded-2xl bg-card p-6 shadow-soft">
-          <h2 className="text-lg font-bold">예약 문의</h2>
-          <p className="mt-2 inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <Phone className="h-4 w-4" aria-hidden="true" />
-            1544-0000 · 평일 09:00-18:00
-          </p>
+        <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-soft">
+          <div>
+            <h2 className="text-sm font-bold sm:text-base">고객 지원 센터</h2>
+            <p className="mt-1 text-xs text-muted-foreground">예약 변경 및 단체 문의</p>
+          </div>
+          <div className="mt-4 tabular-nums">
+            <p className="inline-flex items-center gap-1.5 text-lg font-bold text-primary">
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              1544-0000
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">평일 09:00 – 18:00</p>
+          </div>
         </div>
       </section>
     </div>

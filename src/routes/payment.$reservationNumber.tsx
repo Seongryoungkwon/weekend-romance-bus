@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
+import { Clock, ShieldCheck, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
@@ -22,7 +23,10 @@ export const Route = createFileRoute("/payment/$reservationNumber")({
   head: () => ({
     meta: [
       { title: "결제하기 — 낭만버스" },
-      { name: "description", content: "예약한 주말 당일버스투어 좌석의 결제를 안전하게 진행하세요." },
+      {
+        name: "description",
+        content: "예약한 주말 당일버스투어 좌석의 결제를 안전하게 진행하세요.",
+      },
       { property: "og:title", content: "결제하기 — 낭만버스" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -51,7 +55,8 @@ function useCountdown(target: string | null) {
       setLeft(null);
       return;
     }
-    const tick = () => setLeft(Math.max(0, Math.floor((new Date(target).getTime() - Date.now()) / 1000)));
+    const tick = () =>
+      setLeft(Math.max(0, Math.floor((new Date(target).getTime() - Date.now()) / 1000)));
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
@@ -66,7 +71,11 @@ function PaymentPage() {
   const queryClient = useQueryClient();
   const [rewardCode, setRewardCode] = useState("");
   const [applying, setApplying] = useState(false);
-  const { data: intent, isLoading, error } = useQuery({
+  const {
+    data: intent,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["payment-intent", reservationNumber],
     queryFn: () => fetchIntent({ data: { reservationNumber } }),
     retry: false,
@@ -92,7 +101,10 @@ function PaymentPage() {
         const widgets = tossPayments.widgets({ customerKey: ANONYMOUS }) as unknown as Widgets;
         await widgets.setAmount({ currency: PAYMENT_CURRENCY, value: intent.amount });
         await Promise.all([
-          widgets.renderPaymentMethods({ selector: "#toss-payment-methods", variantKey: PAYMENT_METHOD_VARIANT }),
+          widgets.renderPaymentMethods({
+            selector: "#toss-payment-methods",
+            variantKey: PAYMENT_METHOD_VARIANT,
+          }),
           widgets.renderAgreement({ selector: "#toss-agreement", variantKey: AGREEMENT_VARIANT }),
         ]);
         if (cancelled) return;
@@ -144,106 +156,167 @@ function PaymentPage() {
   }
 
   if (isLoading) {
-    return <p className="py-24 text-center text-sm text-muted-foreground">결제 정보를 불러오는 중이에요...</p>;
+    return (
+      <p className="py-24 text-center text-sm text-muted-foreground">
+        결제 명세를 불러오는 중입니다...
+      </p>
+    );
   }
 
   if (error || !intent) {
     return (
-      <div className="py-24 text-center">
-        <p className="font-medium">결제 정보를 찾을 수 없어요.</p>
-        <Link to="/lookup" className="mt-3 inline-block text-sm text-primary">
-          예약 조회로 가기
-        </Link>
+      <div className="mx-auto max-w-md px-4 py-20 text-center">
+        <div className="rounded-xl border border-border bg-card p-8 shadow-soft">
+          <p className="font-bold text-foreground">결제 정보를 찾을 수 없어요.</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            예약 조회 화면에서 현재 예약 상태를 확인해 주세요.
+          </p>
+          <Button asChild variant="outline" className="mt-5">
+            <Link to="/lookup">예약 조회로 이동</Link>
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-10">
-      <h1 className="text-3xl font-bold">결제하기</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        예약번호 <span className="font-semibold">{intent.reservationNumber}</span> · {intent.orderName}
-      </p>
+    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
+      {/* 상단 정산 헤더 */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            보안 전자결제
+          </span>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight sm:text-3xl">예약 좌석 결제</h1>
+        </div>
+        <span className="rounded-md border border-border bg-card px-2.5 py-1 font-mono text-xs font-semibold text-foreground tabular-nums">
+          {intent.reservationNumber}
+        </span>
+      </div>
+      <p className="mt-1.5 text-sm font-medium text-muted-foreground">{intent.orderName}</p>
 
-      <div className="mt-6 space-y-2 rounded-2xl bg-card p-6 shadow-soft">
-        {intent.discountAmount > 0 && (
-          <>
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>투어 금액</span>
-              <span>{formatPrice(intent.subtotal)}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm text-primary">
-              <span>할인 적용</span>
-              <span>-{formatPrice(intent.discountAmount)}</span>
-            </div>
-          </>
-        )}
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">결제 금액</span>
-          <span className="text-2xl font-bold text-primary">{formatPrice(intent.amount)}</span>
+      {payable && secondsLeft !== null && (
+        <div
+          className={`mt-4 flex items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-xs font-semibold tabular-nums ${
+            secondsLeft > 0
+              ? "border-primary/20 bg-accent/60 text-accent-foreground"
+              : "border-destructive/25 bg-destructive/10 text-destructive"
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {secondsLeft > 0
+              ? "좌석 선점 유효시간 내 결제를 완료해 주세요."
+              : "좌석 선점 시간이 만료되었을 수 있습니다. 예약 조회에서 확인해 주세요."}
+          </span>
+          {secondsLeft > 0 && (
+            <span className="rounded bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
+              {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+              {String(secondsLeft % 60).padStart(2, "0")}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* 정산 명세서 카드 */}
+      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-card shadow-soft tabular-nums">
+        <div className="border-b border-border bg-secondary/45 px-5 py-3 text-xs font-bold text-foreground">
+          결제 금액 명세
+        </div>
+        <div className="space-y-2 p-5">
+          {intent.discountAmount > 0 && (
+            <>
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>기본 투어 요금</span>
+                <span>{formatPrice(intent.subtotal)}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm font-semibold text-primary">
+                <span>할인 코드 차감</span>
+                <span>-{formatPrice(intent.discountAmount)}</span>
+              </div>
+              <div className="border-t border-dashed border-border pt-2" />
+            </>
+          )}
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm font-bold text-foreground">최종 결제 금액</span>
+            <span className="text-2xl font-bold text-primary">{formatPrice(intent.amount)}</span>
+          </div>
         </div>
       </div>
 
       {payable && intent.discountAmount === 0 && (
-        <div className="mt-4 rounded-2xl bg-card p-6 shadow-soft">
-          <Label htmlFor="reward-code">지난 투어 참여 할인 코드</Label>
+        <div className="mt-4 rounded-xl border border-border bg-card p-5 shadow-soft">
+          <Label htmlFor="reward-code" className="flex items-center gap-1.5">
+            <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            재참여 · 초대 할인 코드 적용
+          </Label>
           <p className="mt-1 text-xs text-muted-foreground">
-            지난 투어에 참여하셨다면 마이페이지에서 받은 코드를 입력해 보세요 ({REWARD_CONFIG.discountPercent}% 할인).
+            마이페이지 또는 지인 초대로 발급받은 할인 코드가 있다면 입력해 주세요 (
+            {REWARD_CONFIG.discountPercent}% 등 즉시 차감).
           </p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2.5 flex gap-2">
             <Input
               id="reward-code"
+              className="font-mono uppercase"
               value={rewardCode}
               maxLength={40}
-              placeholder="NBAGAINXXXXXX"
+              placeholder="할인 코드 입력 (예: NBAGAIN...)"
               onChange={(e) => setRewardCode(e.target.value.toUpperCase())}
             />
-            <Button variant="outline" onClick={handleApplyCode} disabled={applying || rewardCode.trim().length < 4}>
-              {applying ? "적용 중..." : "적용"}
+            <Button
+              variant="outline"
+              onClick={handleApplyCode}
+              disabled={applying || rewardCode.trim().length < 4}
+            >
+              {applying ? "적용 중..." : "코드 적용"}
             </Button>
           </div>
         </div>
       )}
 
-      {payable && secondsLeft !== null && (
-        <p className="mt-3 text-center text-sm text-muted-foreground">
-          {secondsLeft > 0
-            ? `좌석은 ${Math.floor(secondsLeft / 60)}분 ${secondsLeft % 60}초 동안 확보돼요. 시간이 지나면 예약이 자동 취소됩니다.`
-            : "좌석 확보 시간이 지나 예약이 취소되었을 수 있어요. 예약 조회에서 확인해 주세요."}
-        </p>
-      )}
-
       {payable ? (
-        <div className="mt-6 space-y-4">
-          <div id="toss-payment-methods" className="rounded-2xl bg-card p-2 shadow-soft" />
-          <div id="toss-agreement" className="rounded-2xl bg-card p-2 shadow-soft" />
-          <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} id="payment-policy-agree" />
+        <div className="mt-5 space-y-4">
+          <div
+            id="toss-payment-methods"
+            className="overflow-hidden rounded-xl border border-border bg-card p-2 shadow-soft"
+          />
+          <div
+            id="toss-agreement"
+            className="overflow-hidden rounded-xl border border-border bg-card p-2 shadow-soft"
+          />
+          <RefundPolicyCard
+            agreed={policyAgreed}
+            onAgreedChange={setPolicyAgreed}
+            id="payment-policy-agree"
+          />
           <Button
             size="lg"
-            className="w-full"
+            className="h-12 w-full text-base font-bold tabular-nums"
             disabled={!ready || requesting || !policyAgreed}
             onClick={handlePay}
           >
-            {requesting ? "결제창을 여는 중..." : `${formatPrice(intent.amount)} 결제하기`}
+            {requesting ? "보안 결제창 호출 중..." : `${formatPrice(intent.amount)} 안전 결제하기`}
           </Button>
           <p className="text-center text-xs text-muted-foreground">
-            카드·계좌이체 등 원하는 방법으로 결제할 수 있어요.
+            토스페이먼츠를 통해 신용·체크카드, 간편결제, 계좌이체를 지원합니다.
           </p>
         </div>
       ) : (
-        <div className="mt-8 rounded-2xl bg-card p-6 text-center shadow-soft">
-          <p className="font-medium">
+        <div className="mt-6 rounded-xl border border-border bg-card p-6 text-center shadow-soft">
+          <p className="font-bold text-foreground">
             {intent.paymentStatus === "paid"
-              ? "이미 결제가 완료된 예약이에요."
-              : "이 예약은 결제를 진행할 수 없는 상태예요."}
+              ? "이미 결제가 완료된 예약 건입니다."
+              : "현재 결제를 진행할 수 없는 예약 상태입니다."}
           </p>
-          <Link
-            to="/complete/$reservationNumber"
-            params={{ reservationNumber: intent.reservationNumber }}
-            className="mt-3 inline-block text-sm text-primary"
-          >
-            예약 내역 보기
-          </Link>
+          <Button asChild variant="outline" className="mt-4">
+            <Link
+              to="/complete/$reservationNumber"
+              params={{ reservationNumber: intent.reservationNumber }}
+            >
+              예약 상세 내역 확인
+            </Link>
+          </Button>
         </div>
       )}
     </div>

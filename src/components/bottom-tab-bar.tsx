@@ -26,9 +26,9 @@ export function BottomTabBar() {
     <>
       <nav
         aria-label="주요 메뉴"
-        className="glass-surface fixed inset-x-3 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-50 rounded-3xl border shadow-lift md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-border/90 bg-card/95 shadow-lift backdrop-blur-xl md:hidden"
       >
-        <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-1">
+        <ul className="mx-auto grid h-15 max-w-md grid-cols-5 items-center px-1.5">
           <TabItem to="/" active={isHome} icon={Home} label="홈" />
           <TabItem
             to="/tours"
@@ -39,7 +39,7 @@ export function BottomTabBar() {
           />
           <TabItem
             as="button"
-            active={wishlistCount > 0}
+            active={wishlistOpen}
             icon={Heart}
             label="찜"
             aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
@@ -49,7 +49,7 @@ export function BottomTabBar() {
                 <span
                   key={wishlistCount}
                   aria-hidden="true"
-                  className="badge-pop absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[0.55rem] font-bold text-destructive-foreground shadow-soft"
+                  className="badge-pop absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground tabular-nums"
                 >
                   {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
@@ -77,7 +77,7 @@ function TabItem({
   badge,
 }: {
   as?: "link" | "button";
-  to?: string;
+  to?: "/" | "/tours" | "/lookup" | "/mypage";
   search?: { q: string; date: string; theme: string; price: string };
   onClick?: () => void;
   active: boolean;
@@ -87,20 +87,20 @@ function TabItem({
   badge?: ReactNode;
 }) {
   const className = cn(
-    "group relative flex flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[0.6rem] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
-    active ? "text-primary hover:bg-secondary/40" : "text-muted-foreground hover:bg-secondary/60"
+    "group relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-semibold tracking-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
+    active ? "text-primary" : "text-muted-foreground hover:text-foreground",
   );
 
   const content = (
     <>
       <span
         className={cn(
-          "relative flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-200 motion-reduce:transition-none",
-          active ? "scale-110 bg-primary/10" : "scale-100"
+          "relative flex h-7 w-10 items-center justify-center rounded-lg transition-colors duration-150 motion-reduce:transition-none",
+          active ? "bg-accent text-primary" : "bg-transparent",
         )}
       >
         <Icon
-          className="h-5 w-5 transition-transform duration-200 group-active:scale-90 motion-reduce:transition-none"
+          className="h-4.5 w-4.5 transition-transform duration-150 group-active:scale-92 motion-reduce:transition-none"
           aria-hidden="true"
         />
         {badge}
@@ -127,10 +127,9 @@ function TabItem({
 
   return (
     <li>
-      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
       <Link
-        to={to as any}
-        search={search as any}
+        to={to ?? "/"}
+        {...(search ? { search } : {})}
         className={className}
         aria-current={active ? "page" : undefined}
         aria-label={ariaLabel}

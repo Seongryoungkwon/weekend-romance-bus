@@ -6,11 +6,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatShortDate, formatPrice } from "@/lib/format";
-import { listToursForEdit, saveWalkingInfoByAdmin, updateTourByAdmin, type AdminEditableTour } from "@/lib/admin.functions";
+import {
+  listToursForEdit,
+  saveWalkingInfoByAdmin,
+  updateTourByAdmin,
+  type AdminEditableTour,
+} from "@/lib/admin.functions";
 import { WALKING_LEVEL_LABEL, WALKING_LEVELS } from "@/lib/reviews";
 import { bookedSeats } from "@/lib/tour-edit";
 
-type Draft = { title: string; price: string; totalSeats: string; departDate: string; minDepartureCount: string };
+type Draft = {
+  title: string;
+  price: string;
+  totalSeats: string;
+  departDate: string;
+  minDepartureCount: string;
+};
+
+const selectClass =
+  "mt-1.5 flex h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium shadow-2xs focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
 
 function toDraft(t: AdminEditableTour): Draft {
   return {
@@ -63,7 +77,13 @@ export function AdminTourEdit() {
       });
       setTours((list) => list?.map((t) => (t.id === updated.id ? updated : t)) ?? null);
       setDraft(toDraft(updated));
-      toast.success(status === tour.status ? "저장했어요." : status === "closed" ? "예약을 마감했어요." : "모집을 다시 열었어요.");
+      toast.success(
+        status === tour.status
+          ? "저장했어요."
+          : status === "closed"
+            ? "예약을 마감했어요."
+            : "모집을 다시 열었어요.",
+      );
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -76,27 +96,39 @@ export function AdminTourEdit() {
     setDraft((d) => (d ? { ...d, [k]: e.target.value } : d));
 
   return (
-    <section className="mt-10 space-y-4">
-      <h2 className="flex items-center gap-2 text-xl font-bold">
-        <Pencil className="h-5 w-5 text-primary" aria-hidden="true" />
-        투어 정보 수정 · 조기 마감
-      </h2>
-      {!tours ? (
-        <Button variant="outline" onClick={loadTours}>투어 목록 불러오기</Button>
-      ) : (
-        <div className="space-y-4 rounded-2xl bg-card p-5 shadow-soft">
-          <div className="space-y-2">
-            <Label htmlFor="edit-tour">수정할 회차</Label>
+    <section className="mt-8 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
+        <div>
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <Pencil className="h-5 w-5 text-primary" aria-hidden="true" />
+            회차 개별 정보 수정 · 모집 조기 마감
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            특정 회차의 가격·정원·출발일 및 모집 상태를 조정합니다.
+          </p>
+        </div>
+        {!tours && (
+          <Button variant="outline" size="sm" onClick={loadTours}>
+            회차 목록 불러오기
+          </Button>
+        )}
+      </div>
+
+      {tours && (
+        <div className="mt-4 space-y-4 tabular-nums">
+          <div>
+            <Label htmlFor="edit-tour">수정 대상 회차</Label>
             <select
               id="edit-tour"
-              className="h-12 w-full rounded-md border border-input bg-background px-3 text-base"
+              className={selectClass}
               value={tourId}
               onChange={(e) => pick(e.target.value)}
             >
               <option value="">회차를 선택해 주세요</option>
               {tours.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {formatShortDate(t.departDate)} · {t.title} {t.status === "closed" ? "(마감)" : ""}
+                  {formatShortDate(t.departDate)} · {t.title}{" "}
+                  {t.status === "closed" ? "(마감)" : ""}
                 </option>
               ))}
             </select>
@@ -104,55 +136,98 @@ export function AdminTourEdit() {
 
           {tour && draft && (
             <>
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className={`rounded-full px-3 py-1 font-semibold ${tour.status === "open" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary/45 px-3.5 py-2.5 text-xs">
+                <span
+                  className={`rounded px-2 py-0.5 font-bold ${
+                    tour.status === "open"
+                      ? "bg-forest text-forest-foreground"
+                      : "bg-muted text-muted-foreground"
+                  }`}
+                >
                   {tour.status === "open" ? "모집 중" : "예약 마감"}
                 </span>
                 <span className="text-muted-foreground">
-                  예약 {booked}석 · 잔여 {tour.remainingSeats}석 / 전체 {tour.totalSeats}석 · {formatPrice(tour.price)}
+                  예약 {booked}석 · 잔여 {tour.remainingSeats}석 / 총 {tour.totalSeats}석 ·{" "}
+                  {formatPrice(tour.price)}
                 </span>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1 sm:col-span-2">
-                  <Label htmlFor="edit-title">제목</Label>
-                  <Input id="edit-title" value={draft.title} onChange={set("title")} />
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <Label htmlFor="edit-title">회차 제목</Label>
+                  <Input
+                    id="edit-title"
+                    className="mt-1.5"
+                    value={draft.title}
+                    onChange={set("title")}
+                  />
                 </div>
-                <div className="space-y-1">
+                <div>
                   <Label htmlFor="edit-date">출발일</Label>
-                  <Input id="edit-date" type="date" value={draft.departDate} onChange={set("departDate")} />
+                  <Input
+                    id="edit-date"
+                    className="mt-1.5"
+                    type="date"
+                    value={draft.departDate}
+                    onChange={set("departDate")}
+                  />
                 </div>
-                <div className="space-y-1">
-                  <Label htmlFor="edit-price">1인 가격(원)</Label>
-                  <Input id="edit-price" inputMode="numeric" value={draft.price} onChange={set("price")} />
+                <div>
+                  <Label htmlFor="edit-price">1인 판매가 (원)</Label>
+                  <Input
+                    id="edit-price"
+                    className="mt-1.5"
+                    inputMode="numeric"
+                    value={draft.price}
+                    onChange={set("price")}
+                  />
                 </div>
-                <div className="space-y-1">
+                <div>
                   <Label htmlFor="edit-seats">전체 좌석수</Label>
-                  <Input id="edit-seats" inputMode="numeric" value={draft.totalSeats} onChange={set("totalSeats")} />
-                  <p className="text-xs text-muted-foreground">이미 예약된 {booked}석보다 적게 줄일 수 없어요.</p>
+                  <Input
+                    id="edit-seats"
+                    className="mt-1.5"
+                    inputMode="numeric"
+                    value={draft.totalSeats}
+                    onChange={set("totalSeats")}
+                  />
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    현재 예약된 {booked}석 미만으로 축소할 수 없습니다.
+                  </p>
                 </div>
-                <div className="space-y-1">
+                <div>
                   <Label htmlFor="edit-min">최소 출발 인원</Label>
-                  <Input id="edit-min" inputMode="numeric" value={draft.minDepartureCount} onChange={set("minDepartureCount")} />
+                  <Input
+                    id="edit-min"
+                    className="mt-1.5"
+                    inputMode="numeric"
+                    value={draft.minDepartureCount}
+                    onChange={set("minDepartureCount")}
+                  />
                 </div>
               </div>
+
               {draft.departDate !== tour.departDate && booked > 0 && (
-                <p className="rounded-xl bg-secondary p-3 text-sm">
-                  이미 예약한 분이 {booked}석 있어요. 출발일을 바꾸면 예약자에게 꼭 따로 알려 주세요.
+                <p className="rounded-lg border border-destructive/20 bg-destructive/8 p-3 text-xs font-medium text-destructive">
+                  기존 예약자({booked}석)가 존재합니다. 출발일 변경 시 예약자에게 개별 안내가
+                  필요합니다.
                 </p>
               )}
 
               <div className="flex flex-wrap gap-2">
-                <Button className="h-12" disabled={saving} onClick={() => save(tour.status === "open" ? "open" : "closed")}>
-                  변경 내용 저장
+                <Button
+                  disabled={saving}
+                  onClick={() => save(tour.status === "open" ? "open" : "closed")}
+                >
+                  변경 사항 저장
                 </Button>
                 {tour.status === "open" ? (
-                  <Button variant="outline" className="h-12" disabled={saving} onClick={() => save("closed")}>
-                    지금 예약 마감하기
+                  <Button variant="outline" disabled={saving} onClick={() => save("closed")}>
+                    즉시 예약 마감 전환
                   </Button>
                 ) : (
-                  <Button variant="outline" className="h-12" disabled={saving} onClick={() => save("open")}>
-                    모집 다시 열기
+                  <Button variant="outline" disabled={saving} onClick={() => save("open")}>
+                    모집 재오픈
                   </Button>
                 )}
               </div>
@@ -177,7 +252,12 @@ function WalkingEditor({ tour }: { tour: AdminEditableTour }) {
     setSaving(true);
     try {
       await saveFn({
-        data: { tourId: tour.id, walkingLevel: level as "" | "easy" | "moderate" | "active", walkingDistance: distance, walkingNote: note },
+        data: {
+          tourId: tour.id,
+          walkingLevel: level as "" | "easy" | "moderate" | "active",
+          walkingDistance: distance,
+          walkingNote: note,
+        },
       });
       toast.success("체력 부담 안내를 저장했어요.");
     } catch (e) {
@@ -188,29 +268,51 @@ function WalkingEditor({ tour }: { tour: AdminEditableTour }) {
   }
 
   return (
-    <div className="space-y-3 rounded-xl bg-secondary p-4">
-      <h3 className="font-bold">체력 부담 안내</h3>
+    <div className="space-y-3 rounded-lg border border-border/80 bg-secondary/25 p-4">
+      <h3 className="text-sm font-bold">활동량 · 도보 강도 안내 설정</h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label htmlFor="walk-level">걷기 정도</Label>
-          <select id="walk-level" value={level} onChange={(e) => setLevel(e.target.value)}
-            className="h-12 w-full rounded-md border border-input bg-background px-3 text-base">
-            <option value="">표시 안 함</option>
+        <div>
+          <Label htmlFor="walk-level">도보 강도</Label>
+          <select
+            id="walk-level"
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+            className={selectClass}
+          >
+            <option value="">미표시</option>
             {WALKING_LEVELS.map((l) => (
-              <option key={l} value={l}>{WALKING_LEVEL_LABEL[l]}</option>
+              <option key={l} value={l}>
+                {WALKING_LEVEL_LABEL[l]}
+              </option>
             ))}
           </select>
         </div>
-        <div className="space-y-1">
-          <Label htmlFor="walk-distance">총 걷는 거리</Label>
-          <Input id="walk-distance" maxLength={40} value={distance} onChange={(e) => setDistance(e.target.value)} placeholder="약 2km" />
+        <div>
+          <Label htmlFor="walk-distance">예상 도보 거리</Label>
+          <Input
+            id="walk-distance"
+            className="mt-1.5"
+            maxLength={40}
+            value={distance}
+            onChange={(e) => setDistance(e.target.value)}
+            placeholder="약 2.5km"
+          />
         </div>
-        <div className="space-y-1 sm:col-span-2">
-          <Label htmlFor="walk-note">추가 안내</Label>
-          <Input id="walk-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="계단 없음 · 휠체어 이동 가능 구간 많음" />
+        <div className="sm:col-span-2">
+          <Label htmlFor="walk-note">추가 안내 문구</Label>
+          <Input
+            id="walk-note"
+            className="mt-1.5"
+            maxLength={200}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="평지 위주 산책로 · 유모차/휠체어 이동 수월"
+          />
         </div>
       </div>
-      <Button variant="outline" className="h-12" disabled={saving} onClick={save}>체력 부담 안내 저장</Button>
+      <Button variant="outline" size="sm" disabled={saving} onClick={save}>
+        도보 강도 저장
+      </Button>
     </div>
   );
 }

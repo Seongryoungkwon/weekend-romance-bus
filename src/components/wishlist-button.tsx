@@ -34,7 +34,11 @@ export function WishlistButton({
 
   const icon = (
     <Heart
-      className={liked ? "h-4 w-4 fill-destructive text-destructive" : "h-4 w-4 text-muted-foreground"}
+      className={
+        liked
+          ? "h-3.5 w-3.5 fill-destructive text-destructive"
+          : "h-3.5 w-3.5 text-muted-foreground"
+      }
       aria-hidden="true"
     />
   );
@@ -57,10 +61,10 @@ export function WishlistButton({
   }
 
   const base = iconOnly
-    ? "inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/80 shadow-soft backdrop-blur-sm transition-transform active:scale-90"
+    ? "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border/60 bg-card/90 shadow-2xs backdrop-blur-sm transition-transform active:scale-92"
     : variant === "overlay"
-      ? "absolute bottom-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-background/90 shadow-soft transition-transform active:scale-90"
-      : "inline-flex h-10 w-10 items-center justify-center rounded-full bg-secondary transition-transform active:scale-90";
+      ? "absolute bottom-2.5 right-2.5 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-card/92 shadow-2xs backdrop-blur-sm transition-transform active:scale-92"
+      : "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-secondary transition-transform active:scale-92";
 
   return (
     <button
@@ -71,7 +75,9 @@ export function WishlistButton({
       onClick={handleClick}
     >
       <Heart
-        className={liked ? "h-5 w-5 fill-destructive text-destructive" : "h-5 w-5 text-muted-foreground"}
+        className={
+          liked ? "h-4 w-4 fill-destructive text-destructive" : "h-4 w-4 text-foreground/75"
+        }
         aria-hidden="true"
       />
     </button>

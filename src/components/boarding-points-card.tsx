@@ -1,26 +1,28 @@
-import { ArrowRight, Clock, MapPin } from "lucide-react";
+import { ArrowRight, Clock, ExternalLink, MapPin } from "lucide-react";
 import { kakaoMapUrl, naverMapUrl, type BoardingPoint } from "@/lib/boarding-points";
 import { MEETING_NOTICE } from "@/lib/refund-policy";
 import { BoardingFindGuide } from "@/components/boarding-find-guide";
 
 function MapButtons({ point }: { point: BoardingPoint }) {
   return (
-    <div className="mt-2 flex flex-wrap gap-2">
+    <div className="mt-2 flex flex-wrap gap-1.5">
       <a
         href={naverMapUrl(point)}
         target="_blank"
         rel="noreferrer"
-        className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent"
+        className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
       >
-        네이버지도에서 보기
+        네이버지도
+        <ExternalLink className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
       </a>
       <a
         href={kakaoMapUrl(point)}
         target="_blank"
         rel="noreferrer"
-        className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent"
+        className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
       >
-        카카오맵에서 보기
+        카카오맵
+        <ExternalLink className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
       </a>
     </div>
   );
@@ -38,14 +40,21 @@ export function BoardingPointsCard({
 }) {
   if (points.length === 0) {
     return (
-      <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
-        <h2 className="flex items-center gap-1.5 text-lg font-bold">
-          <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-          집합 · 승차
-        </h2>
-        <p className="mt-2 text-2xl font-bold">{fallbackTime || "-"}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{fallbackPlace}</p>
-        <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-xs font-medium text-destructive">{MEETING_NOTICE}</p>
+      <div className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-1.5 text-base font-bold">
+            <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+            집합 · 승차 안내
+          </h2>
+          <span className="rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+            출발 지점
+          </span>
+        </div>
+        <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums">{fallbackTime || "-"}</p>
+        <p className="mt-1 text-sm font-medium text-foreground">{fallbackPlace}</p>
+        <p className="mt-4 rounded-lg border border-destructive/20 bg-destructive/8 p-3 text-xs font-medium text-destructive">
+          {MEETING_NOTICE}
+        </p>
       </div>
     );
   }
@@ -54,41 +63,53 @@ export function BoardingPointsCard({
   const first = points[0]!;
 
   return (
-    <div className="rounded-2xl border-l-4 border-primary bg-card p-6 shadow-soft">
-      <h2 className="flex items-center gap-1.5 text-lg font-bold">
-        <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-        {single ? "집합 · 승차" : `승차지점 ${points.length}곳 (노선 순서)`}
-      </h2>
+    <div className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-1.5 text-base font-bold">
+          <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+          {single ? "집합 · 승차 안내" : `승차 노선 (${points.length}개 정류장)`}
+        </h2>
+        <span className="rounded bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+          정시 출발
+        </span>
+      </div>
 
       {single ? (
         <>
-          <p className="mt-2 text-2xl font-bold">{first.depart_time || fallbackTime || "-"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{first.place}</p>
-          {first.address && <p className="text-xs text-muted-foreground">{first.address}</p>}
+          <p className="mt-3 text-2xl font-bold tracking-tight tabular-nums">
+            {first.depart_time || fallbackTime || "-"}
+          </p>
+          <p className="mt-1 text-sm font-medium text-foreground">{first.place}</p>
+          {first.address && <p className="mt-0.5 text-xs text-muted-foreground">{first.address}</p>}
           <MapButtons point={first} />
           <BoardingFindGuide point={first} />
         </>
       ) : (
         <>
-          <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-medium">
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-lg bg-secondary/60 px-3 py-2 text-xs font-semibold tabular-nums">
             {points.map((point, i) => (
               <span key={point.id} className="inline-flex items-center gap-1.5">
-                {i > 0 && <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />}
+                {i > 0 && (
+                  <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+                )}
                 <span>
-                  {point.place} {point.depart_time && `${point.depart_time} 출발`}
+                  {point.place} {point.depart_time && `(${point.depart_time})`}
                 </span>
               </span>
             ))}
           </p>
-          <ol className="mt-4 space-y-4 border-l border-border pl-5">
+          <ol className="mt-4 space-y-4 border-l-2 border-border pl-4">
             {points.map((point) => (
               <li key={point.id} className="relative">
-                <span className="absolute -left-[1.6rem] top-1.5 h-3 w-3 rounded-full bg-primary" aria-hidden="true" />
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                  <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span
+                  className="absolute -left-[1.35rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-card"
+                  aria-hidden="true"
+                />
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-primary tabular-nums">
+                  <Clock className="h-3 w-3" aria-hidden="true" />
                   {point.depart_time || "시간 미정"} 출발
                 </span>
-                <p className="mt-1 font-medium">{point.place}</p>
+                <p className="mt-0.5 text-sm font-semibold text-foreground">{point.place}</p>
                 {point.address && <p className="text-xs text-muted-foreground">{point.address}</p>}
                 <MapButtons point={point} />
                 <BoardingFindGuide point={point} />
@@ -98,7 +119,9 @@ export function BoardingPointsCard({
         </>
       )}
 
-      <p className="mt-4 rounded-xl bg-destructive/10 p-3 text-xs font-medium text-destructive">{MEETING_NOTICE}</p>
+      <p className="mt-4 rounded-lg border border-destructive/20 bg-destructive/8 p-3 text-xs font-medium text-destructive">
+        {MEETING_NOTICE}
+      </p>
     </div>
   );
 }

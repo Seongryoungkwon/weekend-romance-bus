@@ -22,7 +22,11 @@ import { quoteRefund } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { OpenChatCard } from "@/components/open-chat-card";
 import { CollapsingTitle } from "@/components/collapsing-title";
-import { cancelReservation, lookupReservation, type ReservationDetail } from "@/lib/reservations.functions";
+import {
+  cancelReservation,
+  lookupReservation,
+  type ReservationDetail,
+} from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/lookup")({
   head: () => ({
@@ -30,21 +34,25 @@ export const Route = createFileRoute("/lookup")({
       { title: "예약 조회 · 취소 — 낭만버스" },
       {
         name: "description",
-        content: "예약번호와 연락처만 있으면 회원가입 없이 낭만버스 예약 내역을 확인하고 취소할 수 있어요.",
+        content:
+          "예약번호와 연락처만 있으면 회원가입 없이 낭만버스 예약 내역을 확인하고 취소할 수 있어요.",
       },
       { property: "og:title", content: "예약 조회 · 취소 — 낭만버스" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { property: "og:description", content: "예약번호와 연락처로 예약 내역을 확인하고 취소하세요." },
+      {
+        property: "og:description",
+        content: "예약번호와 연락처로 예약 내역을 확인하고 취소하세요.",
+      },
     ],
   }),
   component: LookupPage,
 });
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "예약 접수 완료 (결제 대기)",
-  confirmed: "예약 확정",
-  cancelled: "예약 취소됨",
+const STATUS_META: Record<string, { label: string; className: string }> = {
+  pending: { label: "예약 접수 (결제 대기)", className: "bg-accent text-accent-foreground" },
+  confirmed: { label: "예약 확정", className: "bg-forest text-forest-foreground" },
+  cancelled: { label: "예약 취소됨", className: "bg-muted text-muted-foreground" },
 };
 
 function LookupPage() {
@@ -92,43 +100,57 @@ function LookupPage() {
     }
   }
 
+  const meta = result
+    ? (STATUS_META[result.status] ?? {
+        label: result.status,
+        className: "bg-secondary text-secondary-foreground",
+      })
+    : null;
+
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-12">
-      <CollapsingTitle>내 예약 조회</CollapsingTitle>
-      <p className="mt-2 text-sm text-muted-foreground">
-        예약번호와 예약 시 입력한 연락처를 넣으면 내역을 확인하고 취소할 수 있어요.
+    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
+      <CollapsingTitle>비회원 예약 조회 · 취소</CollapsingTitle>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        발급받으신 예약번호와 예약자 연락처로 탑승 정보 확인 및 취소 신청이 가능합니다.
       </p>
 
-      <form onSubmit={handleLookup} className="mt-6 space-y-4 rounded-2xl bg-card p-6 shadow-soft">
-        <div>
-          <Label htmlFor="rnum">예약번호</Label>
-          <Input
-            id="rnum"
-            value={reservationNumber}
-            maxLength={30}
-            onChange={(e) => setReservationNumber(e.target.value.toUpperCase())}
-            placeholder="NB-K7Q2-M9XA"
-          />
-        </div>
-        <div>
-          <Label htmlFor="rphone">연락처</Label>
-          <Input
-            id="rphone"
-            value={phone}
-            maxLength={20}
-            inputMode="tel"
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="010-1234-5678"
-          />
+      <form
+        onSubmit={handleLookup}
+        className="mt-5 space-y-4 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6"
+      >
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="rnum">예약번호</Label>
+            <Input
+              id="rnum"
+              className="mt-1.5 font-mono uppercase tabular-nums"
+              value={reservationNumber}
+              maxLength={30}
+              onChange={(e) => setReservationNumber(e.target.value.toUpperCase())}
+              placeholder="NB-K7Q2-M9XA"
+            />
+          </div>
+          <div>
+            <Label htmlFor="rphone">예약자 연락처</Label>
+            <Input
+              id="rphone"
+              className="mt-1.5 tabular-nums"
+              value={phone}
+              maxLength={20}
+              inputMode="tel"
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="010-1234-5678"
+            />
+          </div>
         </div>
         <Button type="submit" size="lg" className="w-full gap-2" disabled={loading}>
           <Search className="h-4 w-4" aria-hidden="true" />
-          {loading ? "조회 중..." : "예약 조회하기"}
+          {loading ? "예약 원장 조회 중..." : "예약 내역 조회하기"}
         </Button>
       </form>
 
-      {result && (
-        <div className="mt-8 overflow-hidden rounded-2xl bg-card shadow-lift">
+      {result && meta && (
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-lift tabular-nums">
           {result.tour && (
             <img
               src={result.tour.coverImage}
@@ -137,36 +159,50 @@ function LookupPage() {
               className="h-44 w-full object-cover"
             />
           )}
-          <div className="space-y-3 p-6">
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium">
-                {STATUS_LABEL[result.status] ?? result.status}
+          <div className="space-y-4 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
+              <span className={`rounded-md px-2.5 py-1 text-xs font-semibold ${meta.className}`}>
+                {meta.label}
               </span>
-              <span className="font-display text-sm font-semibold tracking-wider">{result.reservationNumber}</span>
+              <span className="font-mono text-sm font-bold tracking-wider text-foreground">
+                {result.reservationNumber}
+              </span>
             </div>
-            <h2 className="text-xl font-bold">{result.tour?.title ?? "투어 정보 없음"}</h2>
-            <div className="space-y-1.5 text-sm text-muted-foreground">
-              {result.tour && (
+
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">
+                {result.tour?.title ?? "투어 정보 없음"}
+              </h2>
+              <div className="mt-2.5 grid gap-1.5 text-sm text-muted-foreground">
+                {result.tour && (
+                  <p className="flex items-center gap-1.5">
+                    <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
+                    {formatFullDate(result.tour.departDate)}
+                  </p>
+                )}
                 <p className="flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                  {formatFullDate(result.tour.departDate)}
+                  <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                  승차 지점:{" "}
+                  <strong className="font-medium text-foreground">{result.boardingPoint}</strong>
                 </p>
-              )}
-              <p className="flex items-center gap-1.5">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                탑승 위치 {result.boardingPoint}
-              </p>
-              <p className="flex items-center gap-1.5">
-                <Users className="h-4 w-4" aria-hidden="true" />
-                {result.customerName}님 · 총 {result.headcount}명
-              </p>
+                <p className="flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-primary" aria-hidden="true" />
+                  {result.customerName}님 · 총 {result.headcount}명
+                </p>
+              </div>
             </div>
+
             {result.note && (
-              <p className="rounded-xl bg-secondary p-3 text-sm text-muted-foreground">요청사항: {result.note}</p>
+              <p className="rounded-lg bg-secondary/65 p-3 text-xs text-muted-foreground sm:text-sm">
+                요청사항: {result.note}
+              </p>
             )}
-            <div className="flex items-center justify-between border-t border-border pt-4">
-              <span className="text-sm text-muted-foreground">총 금액</span>
-              <span className="text-lg font-bold">{formatPrice(result.totalPrice)}</span>
+
+            <div className="flex items-baseline justify-between rounded-lg border border-border/80 bg-secondary/40 px-4 py-3">
+              <span className="text-xs font-semibold text-muted-foreground">총 예약 금액</span>
+              <span className="text-lg font-bold text-foreground">
+                {formatPrice(result.totalPrice)}
+              </span>
             </div>
 
             {result.status !== "cancelled" && result.tour?.openChatUrl && (
@@ -174,62 +210,72 @@ function LookupPage() {
             )}
 
             {result.discountAmount > 0 && (
-              <p className="rounded-xl bg-secondary p-3 text-sm text-muted-foreground">
-                재참여 할인 코드 {result.discountCode} 적용 · {formatPrice(result.discountAmount)} 할인
+              <p className="rounded-lg border border-primary/15 bg-accent/50 p-3 text-xs font-medium text-accent-foreground">
+                할인 코드 <span className="font-mono font-bold">{result.discountCode}</span> 적용 ·{" "}
+                {formatPrice(result.discountAmount)} 할인 반영됨
               </p>
             )}
 
             {result.status === "cancelled" ? (
-              <div className="space-y-2 text-center text-sm text-muted-foreground">
-                <p>이미 취소된 예약이에요.</p>
+              <div className="rounded-lg bg-secondary/60 p-4 text-center text-sm text-muted-foreground">
+                <p className="font-semibold text-foreground">취소 처리가 완료된 예약입니다.</p>
                 {result.refundAmount > 0 && (
-                  <p className="font-medium text-foreground">
-                    환불 {formatPrice(result.refundAmount)} ({result.refundRate}%) 처리됨
+                  <p className="mt-1 text-xs font-medium text-primary">
+                    환불 금액 {formatPrice(result.refundAmount)} ({result.refundRate}%) 처리됨
                   </p>
                 )}
-                {result.cancelReason && <p className="text-xs">사유: {result.cancelReason}</p>}
+                {result.cancelReason && <p className="mt-1 text-xs">사유: {result.cancelReason}</p>}
               </div>
             ) : (
-              <>
+              <div className="space-y-3 pt-1">
                 <RefundPolicyCard />
                 {result.paymentStatus === "paid" && (
-                  <p className="rounded-xl bg-secondary p-3 text-sm">
-                    지금 취소하면{" "}
-                    <span className="font-bold">{formatPrice(refundQuote.amount)}</span> 환불돼요 (
-                    {refundQuote.label}).
+                  <p className="rounded-lg border border-border bg-secondary/50 p-3 text-xs sm:text-sm">
+                    현재 시점 취소 시 예상 환불액:{" "}
+                    <strong className="font-bold text-primary">
+                      {formatPrice(refundQuote.amount)}
+                    </strong>{" "}
+                    ({refundQuote.label})
                   </p>
                 )}
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="outline" className="w-full">
-                      예약 취소하기
+                    <Button
+                      variant="outline"
+                      className="w-full text-destructive hover:text-destructive"
+                    >
+                      예약 취소 신청하기
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>예약을 취소할까요?</AlertDialogTitle>
+                      <AlertDialogTitle>예약을 취소하시겠습니까?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        취소하면 좌석이 다시 열리고, 되돌릴 수 없어요.
+                        취소 즉시 배정된 좌석이 반환되며 복구할 수 없습니다.
                         {result.paymentStatus === "paid" &&
-                          ` 취소 · 환불 정책에 따라 ${formatPrice(refundQuote.amount)}(${refundQuote.label})이 환불됩니다.`}
+                          ` 취소·환불 규정에 따라 ${formatPrice(refundQuote.amount)}(${refundQuote.label})이 환불 처리됩니다.`}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>돌아가기</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleCancel}>예약 취소</AlertDialogAction>
+                      <AlertDialogAction onClick={handleCancel}>예약 취소 확정</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-              </>
+              </div>
             )}
           </div>
         </div>
       )}
 
-      <p className="mt-8 text-center text-sm text-muted-foreground">
-        아직 예약한 투어가 없다면{" "}
-        <Link to="/tours" search={{ q: "", date: "", theme: "", price: "all" }} className="font-medium text-primary">
-          투어 둘러보기
+      <p className="mt-8 text-center text-xs text-muted-foreground sm:text-sm">
+        새로운 주말 출발 일정을 찾고 계신가요?{" "}
+        <Link
+          to="/tours"
+          search={{ q: "", date: "", theme: "", price: "all" }}
+          className="font-semibold text-primary hover:underline"
+        >
+          전체 노선 보기
         </Link>
       </p>
     </div>

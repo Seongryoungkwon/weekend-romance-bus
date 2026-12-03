@@ -11,17 +11,28 @@ function selectedDate(value: string) {
   return isValid(parsed) ? parsed : undefined;
 }
 
-export function TourDatePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function TourDatePicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const selected = selectedDate(value);
 
   return (
-    <div className="flex gap-2 sm:w-60">
+    <div className="flex gap-1.5 sm:w-56">
       <Popover>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="min-w-0 flex-1 justify-start bg-background font-normal">
-            <CalendarDays className="h-4 w-4" aria-hidden="true" />
-            <span className={selected ? "truncate" : "truncate text-muted-foreground"}>
-              {selected ? format(selected, "yyyy년 M월 d일 (EEE)", { locale: ko }) : "출발 날짜 선택"}
+          <Button
+            variant="outline"
+            className="min-w-0 flex-1 justify-start bg-card font-medium tabular-nums"
+          >
+            <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span
+              className={selected ? "truncate text-foreground" : "truncate text-muted-foreground"}
+            >
+              {selected ? format(selected, "yyyy.MM.dd (EEE)", { locale: ko }) : "출발일 전체"}
             </span>
           </Button>
         </PopoverTrigger>
@@ -36,7 +47,13 @@ export function TourDatePicker({ value, onChange }: { value: string; onChange: (
         </PopoverContent>
       </Popover>
       {selected && (
-        <Button type="button" variant="ghost" size="icon" onClick={() => onChange("")} aria-label="선택한 날짜 지우기">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => onChange("")}
+          aria-label="선택한 날짜 지우기"
+        >
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>
       )}
