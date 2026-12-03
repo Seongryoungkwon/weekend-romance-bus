@@ -12,11 +12,11 @@ export const Route = createFileRoute("/guide/$token")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "탑승자 명단 | 낭만버스 가이드" },
-      { name: "description", content: "낭만버스 가이드·기사님 전용 탑승자 명단" },
+      { title: "탑승자 명단 | 재미로여행 가이드" },
+      { name: "description", content: "재미로여행 가이드·기사님 전용 탑승자 명단" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
-      { property: "og:title", content: "낭만버스 가이드 명단" },
+      { property: "og:title", content: "재미로여행 가이드 명단" },
       { property: "og:description", content: "가이드·기사님 전용 페이지입니다." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -70,7 +70,7 @@ function GuidePage() {
       <div className="mb-4 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-md bg-navy px-2.5 py-1 text-xs font-semibold text-navy-foreground">
           <ClipboardCheck className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
-          낭만버스 · 현장 인솔/승무원 전용 명단
+          재미로여행 · 현장 인솔/승무원 전용 명단
         </span>
         {roster && (
           <Button variant="outline" size="sm" className="gap-1.5" onClick={load}>

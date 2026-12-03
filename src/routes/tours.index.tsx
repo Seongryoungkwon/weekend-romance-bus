@@ -38,13 +38,13 @@ export const Route = createFileRoute("/tours/")({
   validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [
-      { title: "주말 당일버스투어 전체보기 — 낭만버스" },
+      { title: "주말 당일버스투어 전체보기 — 재미로여행" },
       {
         name: "description",
         content:
           "날짜·테마·가격대로 골라보는 주말 당일치기 버스투어 목록. 잔여 좌석을 실시간으로 확인하세요.",
       },
-      { property: "og:title", content: "주말 당일버스투어 전체보기 — 낭만버스" },
+      { property: "og:title", content: "주말 당일버스투어 전체보기 — 재미로여행" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {

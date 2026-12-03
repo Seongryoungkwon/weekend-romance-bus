@@ -13,12 +13,12 @@ export const Route = createFileRoute("/payment/fail")({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "결제 실패 — 낭만버스" },
+      { title: "결제 실패 — 재미로여행" },
       {
         name: "description",
         content: "결제가 완료되지 않았어요. 다시 시도하거나 예약 내역을 확인해 주세요.",
       },
-      { property: "og:title", content: "결제 실패 — 낭만버스" },
+      { property: "og:title", content: "결제 실패 — 재미로여행" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:description", content: "결제가 완료되지 않았어요. 다시 시도해 주세요." },

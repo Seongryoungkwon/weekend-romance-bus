@@ -64,10 +64,10 @@ import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 export const Route = createFileRoute("/tours/$tourId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(tourQuery(params.tourId)),
   head: ({ loaderData: tour, params }) => {
-    const title = tour ? `${tour.title} — 낭만버스` : "투어를 찾을 수 없어요 — 낭만버스";
+    const title = tour ? `${tour.title} — 재미로여행` : "투어를 찾을 수 없어요 — 재미로여행";
     const description = tour
       ? `${formatShortDate(tour.depart_date)} 출발 · ${tour.summary}`
-      : "낭만버스의 다른 주말 투어를 확인해 주세요.";
+      : "재미로여행의 다른 주말 투어를 확인해 주세요.";
     const url = `https://weekend-romance-bus.lovable.app/tours/${encodeURIComponent(params.tourId)}`;
     const localCovers = [
       "tour-gapyeong.jpg",

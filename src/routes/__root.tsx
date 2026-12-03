@@ -104,25 +104,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "낭만버스 — 주말 당일버스투어" },
+      { title: "재미로여행 — 주말 당일버스투어" },
       {
         name: "description",
         content: "주말 하루, 버스 타고 떠나는 근교 당일치기 테마투어 예약 서비스",
       },
-      { name: "author", content: "낭만버스" },
-      { property: "og:title", content: "낭만버스 — 주말 당일버스투어" },
+      { name: "author", content: "재미로여행" },
+      { property: "og:title", content: "재미로여행 — 주말 당일버스투어" },
       {
         property: "og:description",
         content: "주말 하루, 버스 타고 떠나는 근교 당일치기 테마투어 예약 서비스",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "재미로여행" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#1c2b52" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "낭만버스" },
+      { name: "apple-mobile-web-app-title", content: "재미로여행" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "application-name", content: "낭만버스" },
+      { name: "application-name", content: "재미로여행" },
     ],
     links: [
       {

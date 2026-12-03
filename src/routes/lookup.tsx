@@ -31,13 +31,13 @@ import {
 export const Route = createFileRoute("/lookup")({
   head: () => ({
     meta: [
-      { title: "예약 조회 · 취소 — 낭만버스" },
+      { title: "예약 조회 · 취소 — 재미로여행" },
       {
         name: "description",
         content:
-          "예약번호와 연락처만 있으면 회원가입 없이 낭만버스 예약 내역을 확인하고 취소할 수 있어요.",
+          "예약번호와 연락처만 있으면 회원가입 없이 재미로여행 예약 내역을 확인하고 취소할 수 있어요.",
       },
-      { property: "og:title", content: "예약 조회 · 취소 — 낭만버스" },
+      { property: "og:title", content: "예약 조회 · 취소 — 재미로여행" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {

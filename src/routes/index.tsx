@@ -11,13 +11,13 @@ import { reservedCount, THEMES, toursQuery } from "@/lib/tours";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "낭만버스 — 주말 당일버스투어 예약" },
+      { title: "재미로여행 — 주말 당일버스투어 예약" },
       {
         name: "description",
         content:
           "자차 없이 편하게 떠나는 주말 당일치기 버스투어. 가평·강화·파주·양평 근교 나들이를 좌석 실시간 확인하고 바로 예약하세요.",
       },
-      { property: "og:title", content: "낭만버스 — 주말 당일버스투어 예약" },
+      { property: "og:title", content: "재미로여행 — 주말 당일버스투어 예약" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
@@ -93,7 +93,7 @@ function Home() {
       <section className="relative overflow-hidden bg-navy text-navy-foreground">
         <img
           src="/images/hero-bus.jpg"
-          alt="주말 근교로 떠나는 낭만버스 승차 모습"
+          alt="주말 근교로 떠나는 재미로여행 승차 모습"
           width={1600}
           height={912}
           className="absolute inset-0 h-full w-full object-cover object-center"

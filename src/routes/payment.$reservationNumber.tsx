@@ -22,12 +22,12 @@ import {
 export const Route = createFileRoute("/payment/$reservationNumber")({
   head: () => ({
     meta: [
-      { title: "결제하기 — 낭만버스" },
+      { title: "결제하기 — 재미로여행" },
       {
         name: "description",
         content: "예약한 주말 당일버스투어 좌석의 결제를 안전하게 진행하세요.",
       },
-      { property: "og:title", content: "결제하기 — 낭만버스" },
+      { property: "og:title", content: "결제하기 — 재미로여행" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:description", content: "예약한 투어 좌석의 결제를 안전하게 진행하세요." },

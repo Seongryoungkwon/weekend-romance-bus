@@ -69,7 +69,7 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
 
     return {
       reservationNumber: row.reservation_number,
-      orderName: tour ? `${tour.title} ${row.headcount}명` : `낭만버스 투어 ${row.headcount}명`,
+      orderName: tour ? `${tour.title} ${row.headcount}명` : `재미로여행 투어 ${row.headcount}명`,
       amount: row.total_price,
       headcount: row.headcount,
       status: row.status,

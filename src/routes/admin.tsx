@@ -78,12 +78,12 @@ import { AdminPhotoField } from "@/components/admin-photo-field";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "운영 관리 — 낭만버스" },
+      { title: "운영 관리 — 재미로여행" },
       {
         name: "description",
         content: "최소출발인원 미달 투어를 확인하고 전액 환불로 투어를 취소합니다.",
       },
-      { property: "og:title", content: "운영 관리 — 낭만버스" },
+      { property: "og:title", content: "운영 관리 — 재미로여행" },
       { property: "og:description", content: "최소출발인원 미달 투어 현황 관리 화면이에요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -136,7 +136,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
             ADMINISTRATION PORTAL
           </span>
           <h1 className="mt-1 text-xl font-bold tracking-tight text-white">
-            낭만버스 운영 관리 콘솔
+            재미로여행 운영 관리 콘솔
           </h1>
           <p className="mt-1 text-xs text-navy-foreground/75">
             사전 승인된 관리자 이메일 일회용 인증(OTP)으로 접속합니다.

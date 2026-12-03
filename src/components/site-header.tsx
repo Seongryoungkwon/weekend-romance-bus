@@ -91,7 +91,7 @@ export function SiteHeader() {
                   compact ? "scale-[0.97] text-base md:scale-100" : "scale-100 text-lg",
                 )}
               >
-                낭만버스
+                재미로여행
               </span>
               <span className="hidden rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-accent-foreground uppercase sm:inline-block">
                 TOUR DESK
@@ -201,7 +201,7 @@ export function SiteFooter() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-navy-foreground">
                 <Bus className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="text-base font-bold tracking-tight">낭만버스</span>
+              <span className="text-base font-bold tracking-tight">재미로여행</span>
             </div>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-navy-foreground/75">
               주말 하루, 자차 없이 떠나는 프리미엄 근교 당일치기 테마 버스투어. 실시간 잔여 좌석
@@ -271,7 +271,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 text-xs text-navy-foreground/50 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} 낭만버스 (Weekend Romance Bus). All rights reserved.</p>
+          <p>© {new Date().getFullYear()} 재미로여행. All rights reserved.</p>
           <p>안전한 여행 · 투명한 정산 · 정시 출발 원칙</p>
         </div>
       </div>

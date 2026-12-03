@@ -27,7 +27,7 @@ export function BoardingFindGuide({
       )}
       <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
         <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-        버스 전면의 &lsquo;낭만버스&rsquo; 행선판과 인솔자 안내 표식을 확인해 주세요.
+        버스 전면의 &lsquo;재미로여행&rsquo; 행선판과 인솔자 안내 표식을 확인해 주세요.
       </p>
     </div>
   );

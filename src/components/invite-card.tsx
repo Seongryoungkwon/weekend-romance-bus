@@ -38,7 +38,7 @@ export function InviteCard({
   if (!summary?.code) return null;
 
   const url = buildInviteUrl(summary.code);
-  const shareText = `낭만버스 주말 당일버스투어 같이 가요! 이 링크로 예약하면 ${formatPrice(
+  const shareText = `재미로여행 주말 당일버스투어 같이 가요! 이 링크로 예약하면 ${formatPrice(
     INVITE_CONFIG.discountWon,
   )} 할인 코드를 받아요.`;
 
@@ -54,7 +54,7 @@ export function InviteCard({
   async function handleShare() {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "낭만버스 초대", text: shareText, url });
+        await navigator.share({ title: "재미로여행 초대", text: shareText, url });
         return;
       } catch {
         return;

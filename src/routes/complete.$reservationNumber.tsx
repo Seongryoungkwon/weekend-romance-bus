@@ -14,12 +14,12 @@ import type { ReservationDetail } from "@/lib/reservations.functions";
 export const Route = createFileRoute("/complete/$reservationNumber")({
   head: () => ({
     meta: [
-      { title: "예약 완료 — 낭만버스" },
+      { title: "예약 완료 — 재미로여행" },
       {
         name: "description",
-        content: "낭만버스 주말 당일버스투어 예약이 정상적으로 접수되었습니다.",
+        content: "재미로여행 주말 당일버스투어 예약이 정상적으로 접수되었습니다.",
       },
-      { property: "og:title", content: "예약 완료 — 낭만버스" },
+      { property: "og:title", content: "예약 완료 — 재미로여행" },
       { property: "og:description", content: "주말 당일버스투어 예약 접수 완료 안내." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

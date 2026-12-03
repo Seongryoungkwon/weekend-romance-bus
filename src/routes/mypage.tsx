@@ -24,13 +24,13 @@ import {
 export const Route = createFileRoute("/mypage")({
   head: () => ({
     meta: [
-      { title: "마이페이지 — 낭만버스" },
+      { title: "마이페이지 — 재미로여행" },
       {
         name: "description",
         content:
-          "이 기기에서 예약한 낭만버스 투어 기록과 취소 · 환불 정책, 예약 문의 안내를 확인하세요.",
+          "이 기기에서 예약한 재미로여행 투어 기록과 취소 · 환불 정책, 예약 문의 안내를 확인하세요.",
       },
-      { property: "og:title", content: "마이페이지 — 낭만버스" },
+      { property: "og:title", content: "마이페이지 — 재미로여행" },
       {
         property: "og:description",
         content: "최근 예약 기록과 취소 · 환불 정책을 한곳에서 확인해요.",

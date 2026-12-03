@@ -18,9 +18,9 @@ export const Route = createFileRoute("/payment/success")({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "결제 확인 중 — 낭만버스" },
+      { title: "결제 확인 중 — 재미로여행" },
       { name: "description", content: "결제 승인 결과를 확인하고 예약을 확정하는 중입니다." },
-      { property: "og:title", content: "결제 확인 중 — 낭만버스" },
+      { property: "og:title", content: "결제 확인 중 — 재미로여행" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {
