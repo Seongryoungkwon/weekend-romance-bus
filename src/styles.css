@@ -206,10 +206,26 @@
 @utility photo-overlay {
   background-image: linear-gradient(
     to top,
-    oklch(0.155 0.042 262 / 0.92) 0%,
-    oklch(0.175 0.042 262 / 0.58) 48%,
-    oklch(0.175 0.038 262 / 0.22) 100%
+    oklch(0.15 0.04 262 / 0.82) 0%,
+    oklch(0.16 0.035 262 / 0.24) 44%,
+    transparent 72%
   );
+}
+
+@utility hero-overlay {
+  background-image:
+    linear-gradient(
+      to top,
+      oklch(0.145 0.04 262 / 0.84) 0%,
+      oklch(0.16 0.035 262 / 0.32) 45%,
+      oklch(0.16 0.03 262 / 0.06) 100%
+    ),
+    linear-gradient(
+      to right,
+      oklch(0.145 0.04 262 / 0.52) 0%,
+      oklch(0.145 0.04 262 / 0.16) 52%,
+      transparent 100%
+    );
 }
 
 @utility surface-panel {
