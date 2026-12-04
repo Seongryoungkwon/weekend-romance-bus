@@ -1,9 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bus, Heart, Phone, ShieldCheck } from "lucide-react";
+import { Bus, Heart, Mail, Phone, ShieldCheck } from "lucide-react";
+import { BUSINESS, contactPhone, ftcBusinessInfoUrl, mailOrderLabel } from "@/lib/business-info";
 import { loadWishlist, subscribeWishlist } from "@/lib/wishlist";
 import { WishlistSheet } from "@/components/wishlist-sheet";
 import { cn } from "@/lib/utils";
+
+const supportPhone = contactPhone();
 
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -47,10 +50,23 @@ export function SiteHeader() {
               </span>
             </div>
             <div className="flex items-center gap-4 tabular-nums">
-              <span className="inline-flex items-center gap-1 text-navy-foreground/75">
-                <Phone className="h-3 w-3" aria-hidden="true" />
-                고객센터 1544-0000 (평일 09:00–18:00)
-              </span>
+              {supportPhone ? (
+                <a
+                  href={`tel:${supportPhone}`}
+                  className="inline-flex items-center gap-1 text-navy-foreground/75 hover:text-navy-foreground"
+                >
+                  <Phone className="h-3 w-3" aria-hidden="true" />
+                  고객센터 {supportPhone}
+                </a>
+              ) : (
+                <a
+                  href={`mailto:${BUSINESS.email}`}
+                  className="inline-flex items-center gap-1 text-navy-foreground/75 hover:text-navy-foreground"
+                >
+                  <Mail className="h-3 w-3" aria-hidden="true" />
+                  문의 {BUSINESS.email}
+                </a>
+              )}
               <span className="h-3 w-px bg-navy-foreground/20" aria-hidden="true" />
               <Link
                 to="/admin"
@@ -255,14 +271,22 @@ export function SiteFooter() {
 
           <div>
             <p className="text-xs font-semibold tracking-wider text-navy-foreground/55 uppercase">
-              고객 지원 센터
+              고객 문의
             </p>
-            <p className="mt-2.5 text-xl font-bold tracking-tight text-white tabular-nums">
-              1544-0000
-            </p>
-            <p className="mt-1 text-xs text-navy-foreground/70 tabular-nums">
-              평일 09:00 – 18:00 (주말·공휴일 운행 긴급안내 전용)
-            </p>
+            {supportPhone && (
+              <a
+                href={`tel:${supportPhone}`}
+                className="mt-2.5 block text-xl font-bold tracking-tight text-white tabular-nums"
+              >
+                {supportPhone}
+              </a>
+            )}
+            <a
+              href={`mailto:${BUSINESS.email}`}
+              className="mt-2.5 block text-sm font-semibold break-all text-white hover:underline"
+            >
+              {BUSINESS.email}
+            </a>
             <p className="mt-3 text-xs leading-relaxed text-navy-foreground/65">
               모든 결제는 토스페이먼츠 보안 결제망을 통해 안전하게 처리되며, 출발 3일 전까지 전액
               환불 규정이 적용됩니다.
@@ -270,7 +294,71 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/10 pt-6 text-xs text-navy-foreground/50 sm:flex-row sm:items-center">
+        <nav
+          aria-label="약관 및 정책"
+          className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-6 text-sm text-navy-foreground/80"
+        >
+          <Link to="/terms" className="transition-colors hover:text-white">
+            이용약관
+          </Link>
+          <Link to="/privacy" className="font-bold text-white hover:underline">
+            개인정보처리방침
+          </Link>
+          <Link to="/refund" className="transition-colors hover:text-white">
+            취소·환불 규정
+          </Link>
+        </nav>
+
+        <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed break-keep text-navy-foreground/65 sm:grid-cols-2">
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 text-navy-foreground/45">상호</dt>
+            <dd>
+              {BUSINESS.companyName} ({BUSINESS.companyNameEn})
+            </dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 text-navy-foreground/45">대표자</dt>
+            <dd>{BUSINESS.representative}</dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 text-navy-foreground/45">사업자등록번호</dt>
+            <dd className="tabular-nums">
+              {BUSINESS.businessNumber}{" "}
+              <a
+                href={ftcBusinessInfoUrl()}
+                target="_blank"
+                rel="noreferrer"
+                className="whitespace-nowrap underline underline-offset-2 hover:text-white"
+              >
+                사업자정보 확인
+              </a>
+            </dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 text-navy-foreground/45">통신판매업</dt>
+            <dd>{mailOrderLabel()}</dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 text-navy-foreground/45">관광사업 등록</dt>
+            <dd>
+              {BUSINESS.tourismLicense} ({BUSINESS.tourismLicenseIssuer})
+            </dd>
+          </div>
+          <div className="flex gap-1.5">
+            <dt className="shrink-0 text-navy-foreground/45">문의</dt>
+            <dd className="break-all">
+              <a href={`mailto:${BUSINESS.email}`} className="hover:text-white">
+                {BUSINESS.email}
+              </a>
+            </dd>
+          </div>
+          <div className="flex gap-1.5 sm:col-span-2">
+            <dt className="shrink-0 text-navy-foreground/45">주소</dt>
+            <dd>{BUSINESS.address}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-white/10 pt-5 text-xs text-navy-foreground/50 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} 재미로여행. All rights reserved.</p>
           <p>안전한 여행 · 투명한 정산 · 정시 출발 원칙</p>
         </div>

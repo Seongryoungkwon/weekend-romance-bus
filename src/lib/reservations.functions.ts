@@ -13,6 +13,7 @@ import {
 } from "@/lib/reservation-detail";
 import { quoteRefund } from "@/lib/refund-policy";
 import { marketingConsentSchema } from "@/lib/marketing-consent";
+import { requiredConsentSchema } from "@/lib/required-consent";
 import { normalizeReservationNumber } from "@/lib/reservation-number";
 import { ageGroupSchema, genderSchema } from "@/lib/reservation-demographics";
 
@@ -38,7 +39,9 @@ const createSchema = z.object({
   headcount: z.number().int().min(1).max(20),
   boardingPoint: z.string().trim().min(1).max(120),
   note: z.string().trim().max(300).optional().default(""),
-  policyAgreed: z.literal(true, { message: "취소 · 환불 정책에 동의해 주세요." }),
+  // 필수 동의: 둘 다 true가 아니면 예약을 만들지 않습니다 (DB 함수에서도 다시 확인).
+  termsAgreed: requiredConsentSchema,
+  privacyAgreed: requiredConsentSchema,
   marketingConsent: marketingConsentSchema,
   referralCode: z.string().trim().max(40).optional().default(""),
   // 모든 투어에서 필수로 받는 예약자 기본 정보
@@ -67,7 +70,7 @@ export const createReservation = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ReservationDetail> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_full", {
+    const { data: created, error } = await supabaseAdmin.rpc("create_reservation_with_consents", {
       p_tour_id: data.tourId,
       p_name: data.name,
       p_phone: data.phone,
@@ -79,6 +82,8 @@ export const createReservation = createServerFn({ method: "POST" })
       p_age_group: data.ageGroup,
       p_gender: data.gender,
       p_child_count: data.childCount ?? 0,
+      p_terms_agreed: data.termsAgreed,
+      p_privacy_agreed: data.privacyAgreed,
     });
 
     if (error) throw new Error(friendly(error.message));
@@ -96,11 +101,10 @@ export const createReservation = createServerFn({ method: "POST" })
     row.traveler_phone = travelerPhone || null;
     row.traveler_name = travelerPhone && travelerName ? travelerName : null;
 
-    // 취소 · 환불 정책 동의 시각과 실제 탑승 대표자 정보를 기록합니다.
+    // 필수 동의 시각은 DB 함수가 DB 시간으로 기록합니다. 여기서는 실제 탑승 대표자 정보만 저장합니다.
     await supabaseAdmin
       .from("reservations")
       .update({
-        policy_agreed_at: new Date().toISOString(),
         traveler_phone: row.traveler_phone,
         traveler_name: row.traveler_name,
       })

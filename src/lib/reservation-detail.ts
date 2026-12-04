@@ -163,6 +163,7 @@ export const RESERVATION_ERRORS: Record<string, string> = {
   INVALID_HEADCOUNT: "인원 수를 다시 확인해 주세요.",
   AGE_GROUP_REQUIRED: "나이대를 선택해 주세요.",
   GENDER_REQUIRED: "성별을 선택해 주세요.",
+  REQUIRED_CONSENT_MISSING: "필수 동의 항목에 모두 동의해 주세요.",
 };
 
 export function friendlyReservationError(message: string) {

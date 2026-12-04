@@ -36,7 +36,7 @@ import {
   seatLabel,
 } from "@/lib/format";
 
-import { RefundPolicyCard } from "@/components/refund-policy-card";
+import { BookingConsents } from "@/components/booking-consents";
 import { createReservation } from "@/lib/reservations.functions";
 import { rememberBookingContact } from "@/lib/booking-contact";
 import { saveRecentReservation } from "@/lib/recent-reservations";
@@ -128,7 +128,8 @@ function TourDetail() {
     enabled: Boolean(tour?.title),
   });
 
-  const [policyAgreed, setPolicyAgreed] = useState(false);
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [headcount, setHeadcount] = useState(1);
   const [children, setChildren] = useState(0);
@@ -293,8 +294,8 @@ function TourDetail() {
       toast.error(`좌석을 ${headcount}개 골라 주세요. (지금 ${seats.length}개)`);
       return;
     }
-    if (!policyAgreed) {
-      toast.error("취소 · 환불 정책에 동의해 주세요.");
+    if (!termsAgreed || !privacyAgreed) {
+      toast.error("필수 동의 항목에 모두 동의해 주세요.");
       return;
     }
 
@@ -308,7 +309,8 @@ function TourDetail() {
           headcount,
           boardingPoint,
           note: note.trim(),
-          policyAgreed: true,
+          termsAgreed,
+          privacyAgreed,
           marketingConsent,
           referralCode: getStoredReferral(),
           ageGroup,
@@ -976,7 +978,12 @@ function TourDetail() {
                   </div>
                 </div>
 
-                <RefundPolicyCard agreed={policyAgreed} onAgreedChange={setPolicyAgreed} />
+                <BookingConsents
+                  termsAgreed={termsAgreed}
+                  onTermsChange={setTermsAgreed}
+                  privacyAgreed={privacyAgreed}
+                  onPrivacyChange={setPrivacyAgreed}
+                />
 
                 <div className="border-t border-border pt-3.5">
                   <div className="flex items-start gap-2.5">
@@ -1053,7 +1060,8 @@ function TourDetail() {
                   disabled={
                     soldOut ||
                     submitting ||
-                    !policyAgreed ||
+                    !termsAgreed ||
+                    !privacyAgreed ||
                     !ageGroup ||
                     !gender ||
                     (seatMode && seats.length !== headcount)

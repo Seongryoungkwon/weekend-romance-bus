@@ -247,6 +247,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -282,6 +283,7 @@ export type Database = {
           payment_status?: string
           phone: string
           policy_agreed_at?: string | null
+          privacy_agreed_at?: string | null
           refund_amount?: number
           refund_rate?: number
           reservation_number: string
@@ -316,6 +318,7 @@ export type Database = {
           payment_status?: string
           phone?: string
           policy_agreed_at?: string | null
+          privacy_agreed_at?: string | null
           refund_amount?: number
           refund_rate?: number
           reservation_number?: string
@@ -1002,6 +1005,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1045,6 +1049,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1094,6 +1099,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1144,6 +1150,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1199,6 +1206,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1252,6 +1260,65 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_reservation_with_consents: {
+        Args: {
+          p_age_group: string
+          p_boarding_point: string
+          p_child_count: number
+          p_gender: string
+          p_headcount: number
+          p_marketing_consent: boolean
+          p_name: string
+          p_note: string
+          p_phone: string
+          p_privacy_agreed: boolean
+          p_seats: number[]
+          p_terms_agreed: boolean
+          p_tour_id: string
+        }
+        Returns: {
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          child_count: number
+          child_discount: number
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1306,6 +1373,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1357,6 +1425,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1409,6 +1478,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1484,6 +1554,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string
@@ -1527,6 +1598,7 @@ export type Database = {
           payment_status: string
           phone: string
           policy_agreed_at: string | null
+          privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
           reservation_number: string

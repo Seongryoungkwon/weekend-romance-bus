@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as MypageRouteImport } from './routes/mypage'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundRouteImport } from './routes/refund'
 import { Route as StatusRouteImport } from './routes/status'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CompleteReservationNumberRouteImport } from './routes/complete.$reservationNumber'
 import { Route as GuideTokenRouteImport } from './routes/guide.$token'
 import { Route as PaymentReservationNumberRouteImport } from './routes/payment.$reservationNumber'
@@ -43,9 +46,24 @@ const MypageRoute = MypageRouteImport.update({
   path: '/mypage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundRoute = RefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompleteReservationNumberRoute =
@@ -97,7 +115,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/status': typeof StatusRoute
+  '/terms': typeof TermsRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/guide/$token': typeof GuideTokenRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
@@ -112,7 +133,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/status': typeof StatusRoute
+  '/terms': typeof TermsRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/guide/$token': typeof GuideTokenRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
@@ -128,7 +152,10 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
   '/status': typeof StatusRoute
+  '/terms': typeof TermsRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
   '/guide/$token': typeof GuideTokenRoute
   '/payment/$reservationNumber': typeof PaymentReservationNumberRoute
@@ -145,7 +172,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lookup'
     | '/mypage'
+    | '/privacy'
+    | '/refund'
     | '/status'
+    | '/terms'
     | '/complete/$reservationNumber'
     | '/guide/$token'
     | '/payment/$reservationNumber'
@@ -160,7 +190,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lookup'
     | '/mypage'
+    | '/privacy'
+    | '/refund'
     | '/status'
+    | '/terms'
     | '/complete/$reservationNumber'
     | '/guide/$token'
     | '/payment/$reservationNumber'
@@ -175,7 +208,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/lookup'
     | '/mypage'
+    | '/privacy'
+    | '/refund'
     | '/status'
+    | '/terms'
     | '/complete/$reservationNumber'
     | '/guide/$token'
     | '/payment/$reservationNumber'
@@ -191,7 +227,10 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   LookupRoute: typeof LookupRoute
   MypageRoute: typeof MypageRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundRoute: typeof RefundRoute
   StatusRoute: typeof StatusRoute
+  TermsRoute: typeof TermsRoute
   CompleteReservationNumberRoute: typeof CompleteReservationNumberRoute
   GuideTokenRoute: typeof GuideTokenRoute
   PaymentReservationNumberRoute: typeof PaymentReservationNumberRoute
@@ -232,11 +271,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MypageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund': {
+      id: '/refund'
+      path: '/refund'
+      fullPath: '/refund'
+      preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/status': {
       id: '/status'
       path: '/status'
       fullPath: '/status'
       preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/complete/$reservationNumber': {
@@ -303,7 +363,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   LookupRoute: LookupRoute,
   MypageRoute: MypageRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundRoute: RefundRoute,
   StatusRoute: StatusRoute,
+  TermsRoute: TermsRoute,
   CompleteReservationNumberRoute: CompleteReservationNumberRoute,
   GuideTokenRoute: GuideTokenRoute,
   PaymentReservationNumberRoute: PaymentReservationNumberRoute,

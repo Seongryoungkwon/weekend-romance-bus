@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BusFront, CalendarCheck, ChevronRight, Gift, Phone, Ticket, Trash2 } from "lucide-react";
+import { BusFront, CalendarCheck, ChevronRight, Gift, Mail, Phone, Ticket, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { parseRewardIdentity } from "@/lib/reward-identity";
 import { InviteCard } from "@/components/invite-card";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
+import { BUSINESS, contactPhone } from "@/lib/business-info";
 import { WishlistSection } from "@/components/wishlist-section";
 import { formatFullDate } from "@/lib/format";
 import { CollapsingTitle } from "@/components/collapsing-title";
@@ -307,12 +308,24 @@ function MyPage() {
             <h2 className="text-sm font-bold sm:text-base">고객 지원 센터</h2>
             <p className="mt-1 text-xs text-muted-foreground">예약 변경 및 단체 문의</p>
           </div>
-          <div className="mt-4 tabular-nums">
-            <p className="inline-flex items-center gap-1.5 text-lg font-bold text-primary">
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              1544-0000
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">평일 09:00 – 18:00</p>
+          <div className="mt-4">
+            {contactPhone() && (
+              <a
+                href={`tel:${contactPhone()}`}
+                className="inline-flex items-center gap-1.5 text-lg font-bold text-primary tabular-nums"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                {contactPhone()}
+              </a>
+            )}
+            <a
+              href={`mailto:${BUSINESS.email}`}
+              className="flex items-center gap-1.5 text-sm font-bold break-all text-primary"
+            >
+              <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {BUSINESS.email}
+            </a>
+            <p className="mt-0.5 text-xs text-muted-foreground">이메일로 문의해 주세요.</p>
           </div>
         </div>
       </section>
