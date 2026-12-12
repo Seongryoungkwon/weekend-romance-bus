@@ -9,6 +9,7 @@ import type { RosterRow } from "@/lib/roster";
 import { getRosterByToken, setCheckInByToken, type RosterData } from "@/lib/roster.functions";
 
 export const Route = createFileRoute("/guide/$token")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   head: () => ({
     meta: [

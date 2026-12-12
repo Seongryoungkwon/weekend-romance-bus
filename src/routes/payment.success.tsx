@@ -15,9 +15,11 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/payment/success")({
+  staticData: { sitemap: false },
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex" },
       { title: "결제 확인 중 — 재미로여행" },
       { name: "description", content: "결제 승인 결과를 확인하고 예약을 확정하는 중입니다." },
       { property: "og:title", content: "결제 확인 중 — 재미로여행" },

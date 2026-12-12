@@ -29,6 +29,7 @@ import {
 } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/lookup")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "예약 조회 · 취소 — 재미로여행" },

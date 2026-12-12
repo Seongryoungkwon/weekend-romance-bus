@@ -12,6 +12,7 @@ import { formatReservationNumber } from "@/lib/reservation-number";
 import type { ReservationDetail } from "@/lib/reservations.functions";
 
 export const Route = createFileRoute("/complete/$reservationNumber")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "예약 완료 — 재미로여행" },

@@ -7,6 +7,7 @@ const TITLE = `개인정보처리방침 — ${BUSINESS.serviceName}`;
 const DESCRIPTION = `${BUSINESS.serviceName}가 예약·결제·투어 진행 과정에서 수집하는 개인정보 항목, 이용 목적, 보유 기간, 위탁·국외 이전, 이용자 권리를 안내합니다.`;
 
 export const Route = createFileRoute("/privacy")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },

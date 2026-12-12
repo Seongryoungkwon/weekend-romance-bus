@@ -76,6 +76,7 @@ import { AdminTourContent } from "@/components/admin-tour-content";
 import { AdminPhotoField } from "@/components/admin-photo-field";
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: "exclude-subtree" },
   head: () => ({
     meta: [
       { title: "운영 관리 — 재미로여행" },

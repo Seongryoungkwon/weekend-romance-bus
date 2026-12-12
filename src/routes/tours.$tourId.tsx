@@ -62,6 +62,7 @@ import { isBookingClosed } from "@/lib/booking-window";
 import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 
 export const Route = createFileRoute("/tours/$tourId")({
+  staticData: { sitemap: true },
   loader: ({ context, params }) => context.queryClient.ensureQueryData(tourQuery(params.tourId)),
   head: ({ loaderData: tour, params }) => {
     const title = tour ? `${tour.title} — 재미로여행` : "투어를 찾을 수 없어요 — 재미로여행";

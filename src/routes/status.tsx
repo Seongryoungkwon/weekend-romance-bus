@@ -28,6 +28,7 @@ import {
 } from "@/lib/departure-status.functions";
 
 export const Route = createFileRoute("/status")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({
     rnum: typeof search["rnum"] === "string" ? search["rnum"] : "",
   }),

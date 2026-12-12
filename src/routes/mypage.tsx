@@ -23,6 +23,7 @@ import {
 } from "@/lib/recent-reservations";
 
 export const Route = createFileRoute("/mypage")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "마이페이지 — 재미로여행" },

@@ -32,3 +32,4 @@
 - Business identity/contact values come only from src/lib/business-info.ts (its helpers hide an empty phone and show a missing mail-order number as pending); why: one edit updates footer, legal pages and contact blocks.
 - Bookings go through create_reservation_with_consents (service-role only): it rejects missing required consents and stamps both consent times with DB time; why: consent evidence must not depend on the client.
 - Legal pages and the booking consent box render rules from src/lib/refund-policy.ts and src/lib/required-consent.ts; why: legal text and enforced rules must not drift.
+- Keep sitemap static paths router-derived with required staticData.sitemap decisions; query dynamic tour IDs in stable paginated order using a session-free public client, returning 503 on any query failure and omitting lastmod without page-specific evidence; why: discovery must stay complete without exposing private routes or inventing freshness.

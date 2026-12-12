@@ -15,6 +15,7 @@ import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as MypageRouteImport } from './routes/mypage'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundRouteImport } from './routes/refund'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CompleteReservationNumberRouteImport } from './routes/complete.$reservationNumber'
@@ -54,6 +55,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const RefundRoute = RefundRouteImport.update({
   id: '/refund',
   path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatusRoute = StatusRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/complete/$reservationNumber': typeof CompleteReservationNumberRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/mypage'
     | '/privacy'
     | '/refund'
+    | '/sitemap.xml'
     | '/status'
     | '/terms'
     | '/complete/$reservationNumber'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/mypage'
     | '/privacy'
     | '/refund'
+    | '/sitemap.xml'
     | '/status'
     | '/terms'
     | '/complete/$reservationNumber'
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/mypage'
     | '/privacy'
     | '/refund'
+    | '/sitemap.xml'
     | '/status'
     | '/terms'
     | '/complete/$reservationNumber'
@@ -229,6 +241,7 @@ export interface RootRouteChildren {
   MypageRoute: typeof MypageRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundRoute: typeof RefundRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
   CompleteReservationNumberRoute: typeof CompleteReservationNumberRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       path: '/refund'
       fullPath: '/refund'
       preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/status': {
@@ -365,6 +385,7 @@ const rootRouteChildren: RootRouteChildren = {
   MypageRoute: MypageRoute,
   PrivacyRoute: PrivacyRoute,
   RefundRoute: RefundRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatusRoute: StatusRoute,
   TermsRoute: TermsRoute,
   CompleteReservationNumberRoute: CompleteReservationNumberRoute,

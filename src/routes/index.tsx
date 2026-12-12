@@ -9,6 +9,7 @@ import { isLikelyDeparture } from "@/lib/format";
 import { reservedCount, THEMES, toursQuery } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "재미로여행 — 주말 당일버스투어 예약" },

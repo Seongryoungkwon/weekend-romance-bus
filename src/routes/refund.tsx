@@ -7,6 +7,7 @@ const TITLE = `취소·환불 규정 — ${BUSINESS.serviceName}`;
 const DESCRIPTION = `${BUSINESS.serviceName} 당일 버스투어의 취소 기한별 환불 기준과 환불 방법을 안내합니다.`;
 
 export const Route = createFileRoute("/refund")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },

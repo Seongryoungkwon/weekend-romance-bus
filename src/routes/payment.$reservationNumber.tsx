@@ -20,8 +20,10 @@ import {
 } from "@/lib/payments-config";
 
 export const Route = createFileRoute("/payment/$reservationNumber")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex" },
       { title: "결제하기 — 재미로여행" },
       {
         name: "description",

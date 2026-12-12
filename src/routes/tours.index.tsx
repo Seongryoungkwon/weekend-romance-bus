@@ -35,6 +35,7 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/tours/")({
+  staticData: { sitemap: true },
   validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [

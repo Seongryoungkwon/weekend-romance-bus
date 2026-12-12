@@ -7,6 +7,7 @@ const TITLE = `이용약관 — ${BUSINESS.serviceName}`;
 const DESCRIPTION = `${BUSINESS.serviceName} 당일 버스투어 예약·결제, 최소출발인원, 취소·환불, 회사와 여행자의 책임에 관한 이용약관입니다.`;
 
 export const Route = createFileRoute("/terms")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },

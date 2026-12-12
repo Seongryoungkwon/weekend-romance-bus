@@ -10,9 +10,11 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/payment/fail")({
+  staticData: { sitemap: false },
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex" },
       { title: "결제 실패 — 재미로여행" },
       {
         name: "description",
