@@ -97,10 +97,7 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
     const { verifyRewardIdentity } = await import("@/lib/reward-identity.server");
     await verifyRewardIdentity(data);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await issueRewardCodes();
-    const { issueInviteRewards } = await import("@/lib/referrals.functions");
-    await issueInviteRewards();
-
+    // 조회는 읽기만 합니다. 발급은 결제 승인 시점과 매일 실행되는 종료 처리 작업이 맡습니다.
 
     // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.
     const { data: rows, error } = await supabaseAdmin

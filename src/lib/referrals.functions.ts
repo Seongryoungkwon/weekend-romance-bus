@@ -26,7 +26,6 @@ export const getInviteSummary = createServerFn({ method: "POST" })
     const { verifyRewardIdentity } = await import("@/lib/reward-identity.server");
     const reservation = await verifyRewardIdentity(data);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await issueInviteRewards();
 
     // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.
     const { data: code, error } = await supabaseAdmin.rpc("get_or_create_referral_code", {

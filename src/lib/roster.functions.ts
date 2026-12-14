@@ -90,6 +90,9 @@ async function setCheckIn(tourId: string, reservationId: string, checked: boolea
     .update({ checked_in_at: checked ? new Date().toISOString() : null })
     .eq("id", reservationId)
     .eq("tour_id", tourId)
+    // 명단(loadRoster)과 같은 조건: 결제 완료되고 취소되지 않은 예약만 탑승 확인할 수 있습니다.
+    .eq("payment_status", "paid")
+    .neq("status", "cancelled")
     .select("id");
   if (error) throw new Error(error.message);
   if (!data?.length) throw new Error("예약을 찾을 수 없어요.");

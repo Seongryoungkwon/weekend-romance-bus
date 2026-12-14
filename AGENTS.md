@@ -33,3 +33,4 @@
 - Bookings go through create_reservation_with_consents (service-role only): it rejects missing required consents and stamps both consent times with DB time; why: consent evidence must not depend on the client.
 - Legal pages and the booking consent box render rules from src/lib/refund-policy.ts and src/lib/required-consent.ts; why: legal text and enforced rules must not drift.
 - Keep sitemap static paths router-derived with required staticData.sitemap decisions; query dynamic tour IDs in stable paginated order using a session-free public client, returning 503 on any query failure and omitting lastmod without page-specific evidence; why: discovery must stay complete without exposing private routes or inventing freshness.
+- Public/customer read handlers never run expiry or reward-issuance RPCs: filter expired holds with src/lib/seat-hold.ts; rewards are issued at payment approval and by the daily job; why: reads must not trigger global writes.

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { isHoldExpired, type SeatHold } from "@/lib/seat-hold";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-auth";
 
@@ -28,10 +29,21 @@ export const getTakenSeats = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ tourId: z.string().uuid() }).parse(d))
   .handler(async ({ data }): Promise<number[]> => {
     const db = await admin();
-    await db.rpc("expire_unpaid_reservations");
-    const { data: rows, error } = await db.from("reservation_seats").select("seat_no").eq("tour_id", data.tourId);
+    // 공개 조회는 읽기만 합니다. 만료된 결제 대기 좌석은 여기서 걸러 내고,
+    // 실제 정리는 예약 생성 DB 함수가 시작할 때 수행합니다.
+    const { data: rows, error } = await db
+      .from("reservation_seats")
+      .select("seat_no, reservations!inner ( status, payment_status, hold_expires_at )")
+      .eq("tour_id", data.tourId);
     if (error) throw new Error("좌석 정보를 불러오지 못했어요.");
-    return (rows ?? []).map((r) => r.seat_no).sort((a, b) => a - b);
+    const now = Date.now();
+    return ((rows ?? []) as unknown as { seat_no: number; reservations: SeatHold | SeatHold[] | null }[])
+      .filter((r) => {
+        const hold = Array.isArray(r.reservations) ? r.reservations[0] : r.reservations;
+        return !hold || !isHoldExpired(hold, now);
+      })
+      .map((r) => r.seat_no)
+      .sort((a, b) => a - b);
   });
 
 const adminTour = z.object({ tourId: z.string().uuid() });
