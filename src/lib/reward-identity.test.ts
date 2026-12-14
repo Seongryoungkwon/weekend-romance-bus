@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { IDENTITY_ERROR, maskRewardName, matchesReservationPhone, parseRewardIdentity } from "./reward-identity";
+import {
+  IDENTITY_ERROR,
+  isPaidActiveReservation,
+  maskRewardName,
+  matchesReservationPhone,
+  parseRewardIdentity,
+} from "./reward-identity";
 
 describe("reward identity", () => {
   const reservation = { phone: "010-1234-5678", traveler_phone: "010 8765 4321" };
@@ -21,6 +27,12 @@ describe("reward identity", () => {
   it("normalizes a valid pair", () => {
     expect(parseRewardIdentity({ reservationNumber: " nb12345678 ", phone: "010 1234-5678" }))
       .toEqual({ reservationNumber: "NB12345678", phone: "01012345678" });
+  });
+  it("only a paid, non-cancelled reservation can open rewards", () => {
+    expect(isPaidActiveReservation({ status: "confirmed", payment_status: "paid" })).toBe(true);
+    expect(isPaidActiveReservation({ status: "pending", payment_status: "unpaid" })).toBe(false);
+    expect(isPaidActiveReservation({ status: "cancelled", payment_status: "expired" })).toBe(false);
+    expect(isPaidActiveReservation({ status: "cancelled", payment_status: "paid" })).toBe(false);
   });
   it("masks customer names", () => {
     expect(maskRewardName("김민수")).toBe("김*수");

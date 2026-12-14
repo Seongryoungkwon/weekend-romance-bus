@@ -24,7 +24,7 @@ export const getInviteSummary = createServerFn({ method: "POST" })
   .inputValidator(parseRewardIdentity)
   .handler(async ({ data }): Promise<InviteSummary> => {
     const { verifyRewardIdentity } = await import("@/lib/reward-identity.server");
-    const reservation = await verifyRewardIdentity(data);
+    const reservation = await verifyRewardIdentity(data, { requirePaid: true });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.

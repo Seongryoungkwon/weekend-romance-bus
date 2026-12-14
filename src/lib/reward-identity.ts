@@ -16,6 +16,13 @@ export function matchesReservationPhone(
     [reservation.phone, reservation.traveler_phone].some((value) => normalizePhone(value) === normalized);
 }
 
+export const UNPAID_IDENTITY_ERROR = "결제를 완료한 예약으로만 혜택을 확인할 수 있어요.";
+
+/** 혜택·초대 조회는 결제가 끝나고 취소되지 않은 예약으로만 본인확인합니다. */
+export function isPaidActiveReservation(reservation: { status: string; payment_status: string }): boolean {
+  return reservation.payment_status === "paid" && reservation.status !== "cancelled";
+}
+
 export function maskRewardName(name: string): string {
   const chars = Array.from(name.trim());
   if (chars.length <= 1) return chars.length ? "*" : "";

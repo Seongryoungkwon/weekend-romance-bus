@@ -95,7 +95,7 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
   .inputValidator(parseRewardIdentity)
   .handler(async ({ data }): Promise<MyRewardCode[]> => {
     const { verifyRewardIdentity } = await import("@/lib/reward-identity.server");
-    await verifyRewardIdentity(data);
+    await verifyRewardIdentity(data, { requirePaid: true });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // 조회는 읽기만 합니다. 발급은 결제 승인 시점과 매일 실행되는 종료 처리 작업이 맡습니다.
 
