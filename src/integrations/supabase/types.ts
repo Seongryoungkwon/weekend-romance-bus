@@ -127,6 +127,7 @@ export type Database = {
           customer_name: string
           id: string
           phone: string
+          reservation_number: string | null
         }
         ComputedFields: never
         Insert: {
@@ -135,6 +136,7 @@ export type Database = {
           customer_name?: string
           id?: string
           phone: string
+          reservation_number?: string | null
         }
         Update: {
           code?: string
@@ -142,6 +144,7 @@ export type Database = {
           customer_name?: string
           id?: string
           phone?: string
+          reservation_number?: string | null
         }
         Relationships: []
       }
@@ -154,6 +157,7 @@ export type Database = {
           invitee_reservation_number: string
           referrer_code: string
           referrer_phone: string
+          referrer_reservation_number: string | null
           rewarded_at: string | null
         }
         ComputedFields: never
@@ -165,6 +169,7 @@ export type Database = {
           invitee_reservation_number: string
           referrer_code: string
           referrer_phone: string
+          referrer_reservation_number?: string | null
           rewarded_at?: string | null
         }
         Update: {
@@ -175,6 +180,7 @@ export type Database = {
           invitee_reservation_number?: string
           referrer_code?: string
           referrer_phone?: string
+          referrer_reservation_number?: string | null
           rewarded_at?: string | null
         }
         Relationships: []
@@ -349,6 +355,7 @@ export type Database = {
           id: string
           issued_at: string
           kind: string
+          owner_reservation_number: string | null
           phone: string
           source_reservation_number: string
           source_tour_id: string
@@ -365,6 +372,7 @@ export type Database = {
           id?: string
           issued_at?: string
           kind?: string
+          owner_reservation_number?: string | null
           phone: string
           source_reservation_number: string
           source_tour_id: string
@@ -380,6 +388,7 @@ export type Database = {
           id?: string
           issued_at?: string
           kind?: string
+          owner_reservation_number?: string | null
           phone?: string
           source_reservation_number?: string
           source_tour_id?: string
@@ -1509,8 +1518,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      generate_reward_code: { Args: { p_prefix: string }; Returns: string }
       get_or_create_referral_code: {
         Args: { p_name: string; p_phone: string }
+        Returns: string
+      }
+      get_or_create_referral_code_for_reservation: {
+        Args: { p_reservation_number: string }
         Returns: string
       }
       issue_invite_rewards: {

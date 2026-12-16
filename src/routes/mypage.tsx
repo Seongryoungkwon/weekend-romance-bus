@@ -243,7 +243,7 @@ function MyPage() {
 
         {rewards && rewards.length === 0 && (
           <p className="mt-4 rounded-lg bg-secondary/55 p-4 text-xs text-muted-foreground sm:text-sm">
-            현재 발급된 할인 코드가 없습니다. 참여하신 투어가 종료되면 자동 발급됩니다.
+            이 예약으로 받은 할인 코드가 없습니다. 참여하신 투어가 종료되면 자동 발급되며, 혜택은 받은 예약의 예약번호로 조회할 수 있어요.
           </p>
         )}
 

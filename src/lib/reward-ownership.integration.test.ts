@@ -34,7 +34,7 @@ it.skipIf(!url || !key)("database rejects another customer's reward and accepts 
   expect(sourceError).toBeNull();
   try {
     const { error: codeError } = await client.from("reward_codes").insert({
-      code, source_reservation_number: source, source_tour_id: tour,
+      code, source_reservation_number: source, owner_reservation_number: source, source_tour_id: tour,
       phone: "010 1111-2222", discount_percent: 10,
       expires_at: new Date(Date.now() + 86400000).toISOString(),
     });

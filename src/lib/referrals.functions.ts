@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { INVITE_CONFIG } from "@/lib/invite-config";
-import { normalizePhone, parseRewardIdentity } from "@/lib/reward-identity";
+import { parseRewardIdentity } from "@/lib/reward-identity";
 
 export type InviteSummary = {
   code: string;
@@ -24,26 +24,25 @@ export const getInviteSummary = createServerFn({ method: "POST" })
   .inputValidator(parseRewardIdentity)
   .handler(async ({ data }): Promise<InviteSummary> => {
     const { verifyRewardIdentity } = await import("@/lib/reward-identity.server");
-    const reservation = await verifyRewardIdentity(data, { requirePaid: true });
+    await verifyRewardIdentity(data, { requirePaid: true });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.
-    const { data: code, error } = await supabaseAdmin.rpc("get_or_create_referral_code", {
-      p_phone: data.phone,
-      p_name: normalizePhone(reservation.phone) === data.phone
-        ? reservation.customer_name : reservation.traveler_name ?? "",
+    // 초대 링크와 초대 현황의 주인은 전화번호가 아니라 결제 완료된 이 예약입니다.
+    const { data: code, error } = await supabaseAdmin.rpc("get_or_create_referral_code_for_reservation", {
+      p_reservation_number: data.reservationNumber,
     });
     if (error) throw new Error("초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
 
     const { data: referralRows, error: referralError } = await supabaseAdmin
       .from("referrals")
-      .select("referrer_phone, rewarded_at")
-      .eq("referrer_phone", data.phone);
+      .select("rewarded_at")
+      .eq("referrer_reservation_number", data.reservationNumber);
 
     const { data: rewardRows, error: rewardError } = await supabaseAdmin
       .from("reward_codes")
-      .select("phone, discount_won")
-      .eq("phone", data.phone)
+      .select("discount_won")
+      .eq("owner_reservation_number", data.reservationNumber)
+      .like("source_reservation_number", "REF-%")
       .eq("kind", "invite");
 
     if (referralError || rewardError) throw new Error("초대 현황을 불러오지 못했어요.");

@@ -90,7 +90,7 @@ export async function issueRewardCodes() {
   });
 }
 
-/** 예약번호와 연락처를 확인한 뒤 해당 연락처의 혜택만 반환합니다. */
+/** 예약번호와 연락처를 확인한 뒤, 그 예약으로 받은 혜택만 반환합니다. */
 export const listMyRewardCodes = createServerFn({ method: "POST" })
   .inputValidator(parseRewardIdentity)
   .handler(async ({ data }): Promise<MyRewardCode[]> => {
@@ -99,11 +99,11 @@ export const listMyRewardCodes = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // 조회는 읽기만 합니다. 발급은 결제 승인 시점과 매일 실행되는 종료 처리 작업이 맡습니다.
 
-    // 연락처는 DB에 숫자만 저장되고 data.phone도 정규화된 값이므로 단순 비교로 충분합니다.
+    // 혜택의 주인은 전화번호가 아니라 결제 완료된 예약입니다. 같은 번호를 적은 다른 예약으로는 볼 수 없습니다.
     const { data: rows, error } = await supabaseAdmin
       .from("reward_codes")
       .select(REWARD_SELECT)
-      .eq("phone", data.phone)
+      .eq("owner_reservation_number", data.reservationNumber)
       .order("issued_at", { ascending: false });
     if (error) throw new Error("혜택을 불러오지 못했어요.");
 
