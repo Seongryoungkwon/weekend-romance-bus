@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { ADMIN_DENIED_MESSAGE } from "@/lib/admin-access";
 import { getMyAdminStatus } from "@/lib/admin-session.functions";
+import {
+  ADMIN_AUTH_RETURN_PATH,
+  clearAuthReturnPath,
+  rememberAuthReturnPath,
+} from "@/lib/auth-return";
 
 type Stage =
   | { kind: "checking" }
@@ -25,7 +31,7 @@ function authErrorMessage(message: string) {
   return "로그인을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 
-/** 관리자 화면 입구: 이메일 코드 로그인 → 관리자 허용 목록 확인 → 통과하면 children 표시 */
+/** 관리자 화면 입구: Google 또는 이메일 코드 로그인 → 관리자 허용 목록 확인 → 통과하면 children 표시 */
 export function AdminGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const checkAdmin = useServerFn(getMyAdminStatus);
@@ -58,6 +64,26 @@ export function AdminGate({ children }: { children: ReactNode }) {
     void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  async function signInWithGoogle() {
+    setBusy(true);
+    rememberAuthReturnPath(ADMIN_AUTH_RETURN_PATH);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: window.location.origin,
+      extraParams: { prompt: "select_account" },
+    });
+    if (result.error) {
+      clearAuthReturnPath();
+      setBusy(false);
+      toast.error("Google 로그인을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+    if (result.redirected) return;
+
+    setStage({ kind: "checking" });
+    await refresh();
+    setBusy(false);
+  }
 
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
@@ -139,7 +165,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
             재미로여행 운영 관리 콘솔
           </h1>
           <p className="mt-1 text-xs text-navy-foreground/75">
-            사전 승인된 관리자 이메일 일회용 인증(OTP)으로 접속합니다.
+            사전 승인된 관리자 이메일의 Google 계정 또는 일회용 인증(OTP)으로 접속합니다.
           </p>
         </div>
 
@@ -172,38 +198,78 @@ export function AdminGate({ children }: { children: ReactNode }) {
           )}
 
           {stage.kind === "signedOut" && !sentTo && (
-            <form onSubmit={sendCode} className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                  1
-                </span>
-                관리자 이메일 입력 (비밀번호 미사용)
-              </div>
-              <div>
-                <Label htmlFor="admin-email">관리자 이메일</Label>
-                <Input
-                  id="admin-email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  maxLength={200}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
-                  className="mt-1.5 h-11"
-                />
-              </div>
+            <>
               <Button
-                type="submit"
+                type="button"
+                variant="outline"
                 size="lg"
-                className="w-full"
-                disabled={busy || !email.includes("@")}
+                className="w-full gap-2.5 border-[#747775] bg-white px-3 font-medium text-[#1F1F1F] shadow-none hover:bg-[#F8F8F8]"
+                disabled={busy}
+                onClick={signInWithGoogle}
               >
-                <Mail className="h-4 w-4" aria-hidden="true" />{" "}
-                {busy ? "인증 코드 발송 중..." : "로그인 코드 요청"}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  className="!size-[18px]"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                  />
+                </svg>
+                <span className="text-sm leading-5">Google로 로그인</span>
               </Button>
-            </form>
+              <div className="my-5 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-xs text-muted-foreground">또는 이메일 코드로 계속</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <form onSubmit={sendCode} className="space-y-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                    1
+                  </span>
+                  관리자 이메일 입력 (비밀번호 미사용)
+                </div>
+                <div>
+                  <Label htmlFor="admin-email">관리자 이메일</Label>
+                  <Input
+                    id="admin-email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    maxLength={200}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@example.com"
+                    className="mt-1.5 h-11"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={busy || !email.includes("@")}
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />{" "}
+                  {busy ? "인증 코드 발송 중..." : "로그인 코드 요청"}
+                </Button>
+              </form>
+            </>
           )}
 
           {stage.kind === "signedOut" && sentTo && (

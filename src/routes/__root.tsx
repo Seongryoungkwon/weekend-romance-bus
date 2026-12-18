@@ -17,6 +17,8 @@ import { SiteHeader, SiteFooter } from "@/components/site-header";
 import { BottomTabBar } from "@/components/bottom-tab-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { captureReferralFromUrl } from "@/lib/referral-link";
+import { supabase } from "@/integrations/supabase/client";
+import { consumeAuthReturnPath } from "@/lib/auth-return";
 
 function NotFoundComponent() {
   return (
@@ -164,6 +166,34 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    const completeAuthReturn = () => {
+      if (!active) return;
+      const to = consumeAuthReturnPath();
+      if (to) void router.navigate({ to, replace: true });
+    };
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      if (event === "SIGNED_IN") completeAuthReturn();
+    });
+
+    // 전체 페이지 OAuth에서 세션 복원이 리스너 등록보다 먼저 끝난 경우도 처리합니다.
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session) completeAuthReturn();
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [queryClient, router]);
 
   // 친구 초대 링크(?ref=...)로 들어온 경우 초대 코드를 기억해 둡니다.
   useEffect(() => {
