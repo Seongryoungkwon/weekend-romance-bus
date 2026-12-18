@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_action_logs: {
+        Row: {
+          action: string
+          admin_email: string
+          created_at: string
+          detail: NonNullable<Json>
+          id: string
+          reservation_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_email: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          reservation_number?: string | null
+        }
+        Update: {
+          action?: string
+          admin_email?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          id?: string
+          reservation_number?: string | null
+        }
+        Relationships: []
+      }
       admin_users: {
         Row: {
           created_at: string
@@ -230,6 +258,7 @@ export type Database = {
       }
       reservations: {
         Row: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -266,6 +295,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_memo?: string
           age_group?: string
           boarding_point: string
           cancel_reason?: string
@@ -301,6 +331,7 @@ export type Database = {
           traveler_phone?: string | null
         }
         Update: {
+          admin_memo?: string
           age_group?: string
           boarding_point?: string
           cancel_reason?: string
@@ -404,6 +435,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      site_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string
+          value?: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string
+          value?: string
+        }
+        Relationships: []
       }
       tour_boarding_points: {
         Row: {
@@ -757,6 +810,102 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_cancel_reservation: {
+        Args: {
+          p_admin_email: string
+          p_reason: string
+          p_refund_amount: number
+          p_refund_rate: number
+          p_reservation_number: string
+        }
+        Returns: {
+          admin_memo: string
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          child_count: number
+          child_discount: number
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          privacy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_confirm_bank_deposit: {
+        Args: { p_admin_email: string; p_reservation_number: string }
+        Returns: {
+          admin_memo: string
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          child_count: number
+          child_discount: number
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          privacy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_move_seat: {
         Args: { p_from: number; p_reservation_id: string; p_to: number }
         Returns: undefined
@@ -991,6 +1140,7 @@ export type Database = {
       apply_reward_code: {
         Args: { p_code: string; p_reservation_number: string }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1035,6 +1185,7 @@ export type Database = {
       cancel_reservation: {
         Args: { p_phone: string; p_reservation_number: string }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1085,6 +1236,7 @@ export type Database = {
           p_reservation_number: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1136,6 +1288,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1192,6 +1345,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1246,6 +1400,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1304,6 +1459,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1359,6 +1515,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1411,6 +1568,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1464,6 +1622,7 @@ export type Database = {
           p_tour_id: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1545,6 +1704,7 @@ export type Database = {
           p_reservation_number: string
         }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1589,6 +1749,7 @@ export type Database = {
       mark_reservation_refunded: {
         Args: { p_reservation_number: string }
         Returns: {
+          admin_memo: string
           age_group: string
           boarding_point: string
           cancel_reason: string
@@ -1631,6 +1792,7 @@ export type Database = {
         }
       }
       normalize_phone: { Args: { p_phone: string }; Returns: string }
+      payment_hold_until: { Args: { p_depart_date: string }; Returns: string }
       record_referral: {
         Args: { p_code: string; p_reservation_number: string }
         Returns: undefined
