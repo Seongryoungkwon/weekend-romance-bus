@@ -61,6 +61,43 @@ export type Database = {
         }
         Relationships: []
       }
+      club_workspaces: {
+        Row: {
+          group_id: string
+          payload: NonNullable<Json>
+          revision: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          payload: NonNullable<Json>
+          revision: number
+          updated_at?: string
+        }
+        Update: {
+          group_id?: string
+          payload?: NonNullable<Json>
+          revision?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_workspaces_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "club_workspaces_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       funnel_events: {
         Row: {
           created_at: string
@@ -1033,6 +1070,7 @@ export type Database = {
       travel_members: {
         Row: {
           approved: boolean
+          club_key: string
           group_id: string
           nickname: string
           user_id: string
@@ -1040,12 +1078,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approved?: boolean
+          club_key?: string
           group_id: string
           nickname: string
           user_id: string
         }
         Update: {
           approved?: boolean
+          club_key?: string
           group_id?: string
           nickname?: string
           user_id?: string
@@ -1945,6 +1985,17 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      club_commit: {
+        Args: {
+          p_actor: string
+          p_group: string
+          p_payload: Json
+          p_revision: number
+          p_settings: Json
+        }
+        Returns: number
+      }
+      club_read: { Args: { p_actor: string; p_group: string }; Returns: Json }
       create_reservation: {
         Args: {
           p_boarding_point: string

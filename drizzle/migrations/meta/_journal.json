@@ -267,6 +267,13 @@
       "when": 1798077500037,
       "tag": "0037_club_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798077541558,
+      "tag": "0038_apply_pending_club_workspace",
+      "breakpoints": true
     }
   ]
 }
