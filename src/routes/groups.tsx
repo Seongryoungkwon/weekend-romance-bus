@@ -1,0 +1,513 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { CalendarCheck, NotebookPen, Stamp, Users } from "lucide-react";
+import { z } from "zod";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { rememberAuthReturnPath, clearAuthReturnPath } from "@/lib/auth-return";
+import { getGroupRoom, updateGroup } from "@/lib/group-travel.functions";
+import { str, memberInput, type MemberAction } from "@/lib/group-travel";
+import { Panel, FromChannel, field, action, ghost, note } from "@/components/group-ui";
+import { TravelRoom } from "@/components/travel-room";
+
+const optionalId = z.string().uuid().optional().catch(undefined);
+const params = z.object({ invite: optionalId, survey: optionalId });
+export const Route = createFileRoute("/groups")({
+  staticData: { sitemap: "exclude-subtree" },
+  ssr: false,
+  validateSearch: (d: Record<string, unknown>) => params.parse(d),
+  head: () => ({
+    meta: [
+      { title: "모임 여행 · 재미로여행" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "referrer", content: "no-referrer" },
+    ],
+  }),
+  component: Groups,
+});
+const inviteKey = "jaemiro.group-invitation";
+function Groups() {
+  const { invite, survey } = Route.useSearch();
+  const [uid, setUid] = useState<string | null>();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      setUid(s?.user.id ?? null);
+      if (event === "SIGNED_OUT") sessionStorage.removeItem(inviteKey);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (!uid) return;
+    const pending = sessionStorage.getItem(inviteKey);
+    sessionStorage.removeItem(inviteKey);
+    if (!invite && !survey && pending) {
+      const query = params.parse(Object.fromEntries(new URLSearchParams(pending)));
+      if (query.invite || query.survey)
+        void navigate({ to: "/groups", search: query, replace: true });
+    }
+  }, [uid, invite, survey, navigate]);
+  return (
+    <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 pb-24">
+      {uid && !invite ? (
+        <div className="flex items-center justify-between">
+          <h1 className="flex items-center gap-2 text-xl font-bold">
+            <Users size={21} className="text-primary" />
+            모임 여행
+          </h1>
+          <Link className="text-sm font-semibold text-primary" to="/">
+            재미로여행 홈
+          </Link>
+        </div>
+      ) : (
+        <div className="relative overflow-hidden rounded-3xl bg-navy px-6 py-7 text-navy-foreground sm:p-9">
+          <div className="flex items-center gap-2 text-sm font-semibold text-sky-200">
+            <Users size={19} />
+            재미로클럽 · 모임 여행
+          </div>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            {invite ? "함께 떠날 모임에 초대받았어요" : "우리끼리 날짜를 정하고, 여행비는 각자"}
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-navy-foreground/85">
+            총무는 초대 링크만 공유하세요. 여행비 결제와 취소는 각자 진행하고, 다음 여행도 여기에서
+            정해요.
+          </p>
+        </div>
+      )}
+      {uid === undefined ? (
+        <p role="status">로그인 상태 확인 중…</p>
+      ) : uid ? (
+        <Workspace key={uid + (survey ?? "")} uid={uid} invite={invite} />
+      ) : (
+        <SignIn invite={invite} />
+      )}
+    </main>
+  );
+}
+function SignIn({ invite }: { invite: string | undefined }) {
+  const { survey } = Route.useSearch();
+  const [email, setEmail] = useState(""),
+    [code, setCode] = useState(""),
+    [sent, setSent] = useState(false),
+    [busy, setBusy] = useState(false);
+  async function login(google = false) {
+    setBusy(true);
+    try {
+      if (google) {
+        if (invite || survey) {
+          const query = new URLSearchParams();
+          if (invite) query.set("invite", invite);
+          if (survey) query.set("survey", survey);
+          sessionStorage.setItem(inviteKey, query.toString());
+        } else sessionStorage.removeItem(inviteKey);
+        rememberAuthReturnPath("/groups");
+        const r = await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: location.origin,
+          extraParams: { prompt: "select_account" },
+        });
+        if (r.error) throw r.error;
+      } else if (!sent) {
+        const r = await supabase.auth.signInWithOtp({
+          email: email.trim(),
+          options: { emailRedirectTo: location.href },
+        });
+        if (r.error) throw r.error;
+        setSent(true);
+      } else {
+        const r = await supabase.auth.verifyOtp({
+          email: email.trim(),
+          token: code.trim(),
+          type: "email",
+        });
+        if (r.error) throw r.error;
+      }
+    } catch {
+      if (google) {
+        clearAuthReturnPath();
+        sessionStorage.removeItem(inviteKey);
+      }
+      toast.error("로그인을 마치지 못했어요. 이메일 주소와 인증 번호를 다시 확인해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <Panel title="모임에 참여하기">
+        <p className={note}>
+          모임을 만들거나 초대를 수락할 때 본인을 확인합니다. 일반 투어는 비회원으로도 예약할 수
+          있어요.
+        </p>
+        <button className={ghost + " w-full"} disabled={busy} onClick={() => login(true)}>
+          Google로 계속하기
+        </button>
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void login();
+          }}
+        >
+          <label className="block text-sm font-semibold">
+            이메일
+            <input
+              className={field}
+              type="email"
+              required
+              value={email}
+              disabled={sent}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+            />
+          </label>
+          {sent && (
+            <label className="block text-sm font-semibold">
+              이메일로 받은 인증번호
+              <input
+                className={field}
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+              <span className={note}>메일에 로그인 링크가 오면 해당 링크를 열어 주세요.</span>
+            </label>
+          )}
+          <button disabled={busy} className={action + " w-full"}>
+            {sent ? "인증하고 들어가기" : "이메일 인증 받기"}
+          </button>
+          {sent && (
+            <button
+              type="button"
+              className={ghost}
+              onClick={() => {
+                setSent(false);
+                setCode("");
+              }}
+            >
+              다른 주소로 다시 받기
+            </button>
+          )}
+        </form>
+      </Panel>
+      <Panel title="모임에서 할 수 있는 일">
+        {(
+          [
+            [
+              CalendarCheck,
+              "여행 날짜 고르기",
+              "갈 수 있는 날을 모두 고르면 일행끼리 가능한 날짜가 보여요.",
+            ],
+            [
+              NotebookPen,
+              "총무 장부 함께 보기",
+              "공동경비를 나눌 때 각자 부담액을 확인해요. 회비 잔액은 총무만 봐요.",
+            ],
+            [
+              Stamp,
+              "여행여권 채우기",
+              "실제 탑승을 확인하면 도장을 받고 다음 여행지를 고를 수 있어요.",
+            ],
+          ] as const
+        ).map(([Icon, title, detail]) => {
+          return (
+            <div key={title} className="flex gap-3 border-t border-border pt-4">
+              <Icon className="shrink-0 text-primary" />
+              <div>
+                <b>{title}</b>
+                <p className={note}>{detail}</p>
+              </div>
+            </div>
+          );
+        })}
+        <Link to="/privacy" className="block text-sm underline">
+          개인정보 처리방침
+        </Link>
+      </Panel>
+    </div>
+  );
+}
+
+function Workspace({ uid, invite }: { uid: string; invite: string | undefined }) {
+  const navigate = useNavigate(),
+    qc = useQueryClient();
+  const { survey } = Route.useSearch();
+  const [groupId, setGroup] = useState<string | null>(null),
+    [campaignId, setCampaign] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const read = useServerFn(getGroupRoom),
+    write = useServerFn(updateGroup);
+  const query = useQuery({
+    queryKey: ["travel", uid, groupId, campaignId],
+    queryFn: () => read({ data: { groupId, campaignId } }),
+    gcTime: 0,
+    retry: false,
+    refetchInterval: 20000,
+  });
+  const data = query.data;
+  const current = data?.groups.find((g) => g.id === groupId);
+  const campaign = data?.campaigns.find((c) => c.id === campaignId);
+  useEffect(() => {
+    if (!data) return;
+    if (!campaignId)
+      setCampaign(data.campaigns.find((c) => c.id === survey)?.id ?? data.campaigns[0]?.id ?? null);
+    if (!groupId) setGroup(data.groups.find((g) => g.approved)?.id ?? null);
+  }, [campaignId, groupId, data, survey]);
+  const mutation = useMutation({
+    mutationFn: (input: MemberAction) => write({ data: memberInput.parse(input) }),
+    onSuccess: async (id, input) => {
+      if (input.action === "create") {
+        setGroup(id);
+        setCreating(false);
+      }
+      if (input.action === "join") {
+        void navigate({ to: "/groups", search: { survey }, replace: true });
+        toast.success("참여 요청을 보냈어요. 총무 승인 후 모임에 들어갈 수 있어요.");
+      } else if (input.action !== "post") toast.success("반영했어요.", { duration: 1500 });
+      await qc.invalidateQueries({ queryKey: ["travel", uid] });
+    },
+    onError: (e) => toast.error(e instanceof z.ZodError ? "입력한 값을 확인해 주세요." : e.message),
+  });
+  const send = async (v: MemberAction) => {
+    try {
+      await mutation.mutateAsync(v);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (query.isError)
+    return (
+      <Panel title="모임을 열지 못했어요">
+        <button
+          className={ghost}
+          onClick={() => {
+            setCampaign(null);
+            setGroup(null);
+            void query.refetch();
+          }}
+        >
+          다시 불러오기
+        </button>
+      </Panel>
+    );
+  if (
+    !data ||
+    (!campaignId && data.campaigns.length > 0) ||
+    (!groupId && data.groups.some((g) => g.approved))
+  )
+    return <p role="status">모임을 불러오는 중…</p>;
+  const waiting = data.groups.filter((g) => !g.approved);
+  const list = data.groups.filter((g) => g.approved);
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button className={ghost} onClick={() => setCreating(!creating)}>
+          {creating ? "닫기" : "+ 모임 만들기"}
+        </button>
+        <button className={ghost} onClick={() => void query.refetch()}>
+          새로고침
+        </button>
+        <button className="ml-auto text-sm underline" onClick={() => void supabase.auth.signOut()}>
+          로그아웃
+        </button>
+      </div>
+      {invite && (
+        <Panel title="모임 참여 요청">
+          <form
+            className="flex flex-wrap gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send({
+                action: "join",
+                invite,
+                nickname: str(new FormData(e.currentTarget), "nickname"),
+              });
+            }}
+          >
+            <input
+              className={field + " mt-0 flex-1 basis-40"}
+              name="nickname"
+              required
+              maxLength={16}
+              aria-label="모임에서 쓸 별명"
+              placeholder="모임에서 쓸 별명"
+            />
+            <button className={action} disabled={mutation.isPending}>
+              참여 요청하기
+            </button>
+            <Link className={ghost} to="/groups" search={{}}>
+              닫기
+            </Link>
+          </form>
+          <p className={note}>
+            모임에 별명과 작성한 글이 표시됩니다. 전화번호나 계좌번호는 쓰지 마세요.
+          </p>
+        </Panel>
+      )}
+      {waiting.map((g) => (
+        <p key={g.id} className="rounded-xl bg-accent p-4 text-sm font-semibold">
+          {g.name} · 총무 승인 대기 중
+        </p>
+      ))}
+      {(creating || (!invite && !data.groups.length)) && (
+        <Panel title="새 모임 만들기">
+          <form
+            className="grid gap-4 text-sm font-semibold sm:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void send({
+                action: "create",
+                name: str(f, "name"),
+                nickname: str(f, "nickname"),
+                channel: str(f, "channel") as MemberActionChannel,
+                size: Number(f.get("size")),
+                monthly: Number(f.get("monthly")),
+                preference: str(f, "preference"),
+              });
+            }}
+          >
+            <label>
+              모임 이름
+              <input
+                className={field}
+                required
+                maxLength={36}
+                name="name"
+                placeholder="예) 행복한 여섯 친구"
+              />
+            </label>
+            <label>
+              내 별명
+              <input
+                className={field}
+                required
+                maxLength={16}
+                name="nickname"
+                placeholder="모임장 별명"
+              />
+            </label>
+            <label>
+              평소 모임 인원
+              <input
+                className={field}
+                name="size"
+                type="number"
+                min={1}
+                max={100}
+                defaultValue={6}
+                required
+              />
+            </label>
+            <FromChannel />
+            <label>
+              월 회비 (원) · 선택
+              <input
+                className={field}
+                name="monthly"
+                type="number"
+                min={0}
+                max={10000000}
+                defaultValue={0}
+              />
+            </label>
+            <label>
+              선호하는 여행 · 선택
+              <input
+                className={field}
+                name="preference"
+                placeholder="부평 출발 · 2개월마다 · 사진과 맛집"
+                maxLength={80}
+              />
+            </label>
+            <button className={action + " sm:col-span-2"} disabled={mutation.isPending}>
+              무료 모임 만들기
+            </button>
+          </form>
+        </Panel>
+      )}
+      {list.length > 0 && (list.length > 1 || data.campaigns.length > 1) && (
+        <div className="grid grid-cols-1 gap-3 text-sm font-bold sm:grid-cols-2">
+          {list.length > 1 && (
+            <label>
+              내 모임
+              <select
+                className={field}
+                value={groupId ?? ""}
+                onChange={(e) => setGroup(e.target.value)}
+              >
+                {list.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                    {g.leader ? " · 총무" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {data.campaigns.length > 1 && (
+            <label>
+              여행 선택
+              <select
+                className={field}
+                value={campaignId ?? ""}
+                onChange={(e) => setCampaign(e.target.value)}
+              >
+                {data.campaigns.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.first.slice(0, 7)} · {c.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+      {current && campaign && data.room && (
+        <TravelRoom
+          key={current.id + campaign.id}
+          name={current.name}
+          groupId={current.id}
+          room={data.room}
+          campaign={campaign}
+          send={send}
+          busy={mutation.isPending}
+        />
+      )}
+      <Panel
+        title="나의 여행여권"
+        extra={
+          <strong className="text-primary">
+            {data.stamps.length}회 · {new Set(data.stamps.map((s) => s.region)).size}개 지역
+          </strong>
+        }
+      >
+        {!data.stamps.length ? (
+          <p className={note}>
+            모임에서 본인 이름으로 결제하고 출발과 귀가 탑승 확인을 마치면 여기에 기록돼요.
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {data.stamps.map((s) => (
+              <div key={s.id} className="flex items-center gap-4 rounded-2xl bg-accent p-4">
+                <Stamp className="size-12 -rotate-12 rounded-full border-2 border-current p-2 text-primary" />
+                <div>
+                  <b>
+                    {s.region} · {s.date}
+                  </b>
+                  <p className={note}>{s.title}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Panel>
+    </div>
+  );
+}
+type MemberActionChannel = Extract<MemberAction, { action: "create" }>["channel"];

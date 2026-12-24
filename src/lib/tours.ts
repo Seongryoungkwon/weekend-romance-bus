@@ -1,3 +1,4 @@
+import { inventory, InventoryNotReady } from "./group-rpc";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { coverOrDefault } from "@/lib/tour-content";
@@ -37,6 +38,9 @@ export type Tour = {
   gallery: string[];
   cover_image: string;
   price: number;
+  paid_seats?: number;
+  group_managed?: boolean;
+  departure_approved?: boolean;
   total_seats: number;
   remaining_seats: number;
   status: string;
@@ -53,9 +57,7 @@ export type Tour = {
   walking_level: string;
   walking_distance: string;
   walking_note: string;
-
 };
-
 
 const COLUMNS = "*";
 
@@ -63,7 +65,45 @@ function normalize(row: Record<string, unknown>): Tour {
   const itinerary = Array.isArray(row["itinerary"]) ? (row["itinerary"] as ItineraryStop[]) : [];
   const tour = row as unknown as Tour;
   // 대표사진이 비어 있는 투어는 깨진 이미지 대신 기본 이미지를 보여줍니다.
-  return { ...tour, itinerary, cover_image: coverOrDefault(tour.cover_image), gallery: (tour.gallery ?? []).filter(Boolean) };
+  return {
+    ...tour,
+    itinerary,
+    cover_image: coverOrDefault(tour.cover_image),
+    gallery: (tour.gallery ?? []).filter(Boolean),
+  };
+}
+
+async function withInventory(tours: Tour[]): Promise<Tour[]> {
+  const stats = await inventory(
+    supabase,
+    tours.map((t) => t.id),
+  ).catch((error: unknown) => {
+    if (error instanceof InventoryNotReady) return null;
+    throw error;
+  });
+  if (!stats) return tours;
+  return tours.map((t) => {
+    const row = stats.get(t.id);
+    if (!row) throw new Error("투어 인원을 다시 확인해 주세요.");
+    return {
+      ...t,
+      remaining_seats: row.available,
+      paid_seats: row.paid,
+      group_managed: row.managed,
+      departure_approved: row.approved,
+      status:
+        t.status === "closed" && t.remaining_seats === 0 && row.available > 0 ? "open" : t.status,
+    };
+  });
+}
+export function departureConfirmed(tour: Tour) {
+  return (
+    tour.status !== "cancelled" &&
+    tour.paid_seats != null &&
+    (tour.group_managed
+      ? !!tour.departure_approved
+      : reservedCount(tour) >= tour.min_departure_count)
+  );
 }
 
 function seoulToday() {
@@ -86,7 +126,9 @@ export const toursQuery = queryOptions({
       .select(COLUMNS)
       .order("depart_date", { ascending: true });
     if (error) throw new Error(error.message);
-    return withSamples((data ?? []).map((row) => normalize(row as Record<string, unknown>)));
+    return withSamples(
+      await withInventory((data ?? []).map((row) => normalize(row as Record<string, unknown>))),
+    );
   },
 });
 
@@ -95,9 +137,15 @@ export const tourQuery = (id: string) =>
     queryKey: ["tour", id],
     queryFn: async (): Promise<Tour | null> => {
       if (isSampleTour(id)) return withSamples([], (tour) => tour.id === id)[0] ?? null;
-      const { data, error } = await supabase.from("tours").select(COLUMNS).eq("id", id).maybeSingle();
+      const { data, error } = await supabase
+        .from("tours")
+        .select(COLUMNS)
+        .eq("id", id)
+        .maybeSingle();
       if (error) throw new Error(error.message);
-      return data ? normalize(data as Record<string, unknown>) : null;
+      return data
+        ? ((await withInventory([normalize(data as Record<string, unknown>)]))[0] ?? null)
+        : null;
     },
   });
 
@@ -115,7 +163,7 @@ export const tourRoundsQuery = (title: string) =>
         .order("depart_date", { ascending: true });
       if (error) throw new Error(error.message);
       return withSamples(
-        (data ?? []).map((row) => normalize(row as Record<string, unknown>)),
+        await withInventory((data ?? []).map((row) => normalize(row as Record<string, unknown>))),
         (tour) => tour.title === title,
       );
     },
@@ -135,9 +183,9 @@ export const tourStopsQuery = (tourId: string) =>
     },
   });
 
-/** 예약된 인원 수 (총좌석 - 잔여좌석) */
-export function reservedCount(tour: Pick<Tour, "total_seats" | "remaining_seats">) {
-  return Math.max(0, tour.total_seats - tour.remaining_seats);
+/** 취소·환불 대기와 미결제를 뺀 결제 인원 */
+export function reservedCount(tour: Pick<Tour, "paid_seats">) {
+  return tour.paid_seats ?? 0;
 }
 
 /** "11:00~11:50 (50분)" 형태의 라벨 */
@@ -162,12 +210,9 @@ export const PRICE_RANGES = [
   { key: "over70", label: "7만원 이상", min: 70000, max: Number.MAX_SAFE_INTEGER },
 ] as const;
 
-export function getTourStatus(tour: Pick<Tour, "status" | "remaining_seats" | "total_seats" | "min_departure_count">): TourStatus {
+export function getTourStatus(tour: Tour): TourStatus {
   if (tour.status !== "open" || tour.remaining_seats === 0) return "closed";
   if (tour.remaining_seats > 0 && tour.remaining_seats <= 5) return "almostFull";
-  const joined = Math.max(0, tour.total_seats - tour.remaining_seats);
-  if (joined >= tour.min_departure_count || (tour.min_departure_count > 0 && joined / tour.min_departure_count >= 0.8)) {
-    return "confirmed";
-  }
+  if (departureConfirmed(tour)) return "confirmed";
   return "recruiting";
 }

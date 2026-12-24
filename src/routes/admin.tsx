@@ -1,3 +1,4 @@
+import { AdminGroups } from "@/components/admin-groups";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -95,10 +96,11 @@ export const Route = createFileRoute("/admin")({
 });
 
 type SpecialDraft = { isSpecial: boolean; listPrice: string; limitCount: string; endsAt: string };
-type AdminTab = "all" | "ops" | "catalog" | "pricing" | "growth";
+type AdminTab = "groups" | "all" | "ops" | "catalog" | "pricing" | "growth";
 
 const ADMIN_TABS: { key: AdminTab; label: string }[] = [
   { key: "all", label: "전체 콘솔" },
+  { key: "groups", label: "모임 · 모객" },
   { key: "ops", label: "운행 · 현장명단" },
   { key: "catalog", label: "상품 · 노선관리" },
   { key: "pricing", label: "좌석 · 원가계산" },
@@ -453,6 +455,7 @@ function AdminDashboard() {
         ))}
       </div>
 
+      {tab === "groups" && <AdminGroups />}
       {/* 1. 운행 · 현장명단 영역 */}
       {showOps && (
         <div className="space-y-6">
@@ -586,8 +589,8 @@ function AdminDashboard() {
                           </p>
                           <p className="flex items-center gap-1.5">
                             <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                            모집 {tour.reservedCount}/{tour.minDepartureCount}명 · 결제완료{" "}
-                            {tour.paidReservations}명 · 잔여 {tour.remainingSeats}석
+                            결제완료 {tour.reservedCount}/{tour.minDepartureCount}명 · 잔여{" "}
+                            {tour.remainingSeats}석
                           </p>
                         </div>
                       </div>

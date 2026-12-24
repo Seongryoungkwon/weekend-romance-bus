@@ -91,15 +91,23 @@ export function TourCard({ tour }: { tour: Tour }) {
             </p>
             <SpecialPriceLine tour={tour} size="lg" />
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-card">
-            <div
-              className={`h-full rounded-full ${color.solid}`}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <p className="mt-1.5 text-xs font-medium text-muted-foreground">
-            예약 {joined}명 · 최소 출발 {tour.min_departure_count}명
-          </p>
+          {tour.paid_seats != null ? (
+            <>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-card">
+                <div
+                  className={`h-full rounded-full ${color.solid}`}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-xs font-medium text-muted-foreground">
+                결제 {joined}명 · 최소 출발 {tour.min_departure_count}명
+              </p>
+            </>
+          ) : (
+            <p className="mt-1.5 text-xs font-medium text-muted-foreground">
+              최소 출발 {tour.min_departure_count}명 · 인원 확인 중
+            </p>
+          )}
         </div>
       </div>
     </Link>

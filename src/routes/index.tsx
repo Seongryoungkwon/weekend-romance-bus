@@ -7,7 +7,7 @@ import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
 import { WeekendCarousel } from "@/components/weekend-carousel";
 import { isLikelyDeparture } from "@/lib/format";
-import { reservedCount, THEMES, toursQuery } from "@/lib/tours";
+import { departureConfirmed, reservedCount, THEMES, toursQuery } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -63,7 +63,7 @@ function Home() {
       openTours.filter((tour) => {
         const joined = reservedCount(tour);
         return (
-          joined >= tour.min_departure_count ||
+          departureConfirmed(tour) ||
           isLikelyDeparture(joined, tour.min_departure_count, tour.status)
         );
       }),

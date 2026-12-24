@@ -45,6 +45,8 @@ const COURSES = {
   yangpyeong: { title: "양평 물소리길 힐링", theme: "힐링", region: "양평", price: 62000 },
 } as const;
 
+const TOTAL_SEATS = 28;
+
 /** [코스, 첫 토요일부터 며칠 뒤, 잔여석] 28석, 최소 출발 20명 기준 */
 const SCHEDULE: [keyof typeof COURSES, number, number][] = [
   ["ganghwa", 0, 3], // 마감임박
@@ -90,7 +92,8 @@ export function sampleTours(today: string): Tour[] {
       gallery: [cover, "/images/hero-bus.jpg"],
       cover_image: cover,
       price: course.price,
-      total_seats: 28,
+      paid_seats: TOTAL_SEATS - remaining,
+      total_seats: TOTAL_SEATS,
       remaining_seats: remaining,
       status: "open",
       is_special: false,

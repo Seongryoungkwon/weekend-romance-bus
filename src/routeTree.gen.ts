@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as MypageRouteImport } from './routes/mypage'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsRoute = GroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LookupRoute = LookupRouteImport.update({
@@ -119,6 +125,7 @@ const ApiPublicJobsFinishPastToursRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/groups': typeof GroupsRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/groups': typeof GroupsRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/groups': typeof GroupsRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/groups'
     | '/lookup'
     | '/mypage'
     | '/privacy'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/groups'
     | '/lookup'
     | '/mypage'
     | '/privacy'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/groups'
     | '/lookup'
     | '/mypage'
     | '/privacy'
@@ -237,6 +249,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  GroupsRoute: typeof GroupsRoute
   LookupRoute: typeof LookupRoute
   MypageRoute: typeof MypageRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups': {
+      id: '/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof GroupsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lookup': {
@@ -381,6 +401,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  GroupsRoute: GroupsRoute,
   LookupRoute: LookupRoute,
   MypageRoute: MypageRoute,
   PrivacyRoute: PrivacyRoute,

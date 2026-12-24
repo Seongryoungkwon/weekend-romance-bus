@@ -1,3 +1,4 @@
+import type { Leg } from "@/lib/group-travel";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -48,17 +49,18 @@ function GuidePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  async function toggle(row: RosterRow) {
+  async function toggle(row: RosterRow, leg: Leg) {
+    if (
+      leg === "outbound" &&
+      row.checkedIn &&
+      row.legs?.length &&
+      !confirm("첫 탑승을 해제하면 이후 구간과 여행여권 도장도 사라져요. 계속할까요?")
+    )
+      return;
     setPending(row.id);
     try {
-      await checkFn({ data: { token, reservationId: row.id, checked: !row.checkedIn } });
-      setRoster(
-        (r) =>
-          r && {
-            ...r,
-            rows: r.rows.map((x) => (x.id === row.id ? { ...x, checkedIn: !x.checkedIn } : x)),
-          },
-      );
+      await checkFn({ data: { token, reservationId: row.id, checked: !row.checkedIn, leg } });
+      await load();
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -90,7 +92,7 @@ function GuidePage() {
           현장 탑승 명단을 불러오는 중입니다…
         </p>
       ) : (
-        <RosterView {...roster} onToggle={toggle} pendingId={pending} />
+        <RosterView key={roster.tourId} {...roster} onToggle={toggle} pendingId={pending} />
       )}
     </div>
   );
