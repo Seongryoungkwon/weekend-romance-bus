@@ -134,34 +134,6 @@ export type Database = {
           },
         ]
       }
-      payment_settings: {
-        Row: {
-          account_holder: string
-          account_number: string
-          bank_name: string
-          id: boolean
-          mode: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          account_holder?: string
-          account_number?: string
-          bank_name?: string
-          id?: boolean
-          mode?: string
-          updated_at?: string
-        }
-        Update: {
-          account_holder?: string
-          account_number?: string
-          bank_name?: string
-          id?: boolean
-          mode?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       payments: {
         Row: {
           amount: number
@@ -333,8 +305,6 @@ export type Database = {
           child_discount: number
           created_at: string
           customer_name: string
-          deposit_reported_at: string | null
-          depositor_name: string
           discount_amount: number
           discount_code: string
           gender: string
@@ -346,15 +316,12 @@ export type Database = {
           note: string
           paid_at: string | null
           payment_key: string | null
-          payment_method: string
           payment_status: string
           phone: string
           policy_agreed_at: string | null
           privacy_agreed_at: string | null
           refund_amount: number
           refund_rate: number
-          refund_transfer: string | null
-          refund_transferred_at: string | null
           reservation_number: string
           seat_surcharge: number
           status: Database["public"]["Enums"]["reservation_status"]
@@ -375,8 +342,6 @@ export type Database = {
           child_discount?: number
           created_at?: string
           customer_name: string
-          deposit_reported_at?: string | null
-          depositor_name?: string
           discount_amount?: number
           discount_code?: string
           gender?: string
@@ -388,15 +353,12 @@ export type Database = {
           note?: string
           paid_at?: string | null
           payment_key?: string | null
-          payment_method?: string
           payment_status?: string
           phone: string
           policy_agreed_at?: string | null
           privacy_agreed_at?: string | null
           refund_amount?: number
           refund_rate?: number
-          refund_transfer?: string | null
-          refund_transferred_at?: string | null
           reservation_number: string
           seat_surcharge?: number
           status?: Database["public"]["Enums"]["reservation_status"]
@@ -416,8 +378,6 @@ export type Database = {
           child_discount?: number
           created_at?: string
           customer_name?: string
-          deposit_reported_at?: string | null
-          depositor_name?: string
           discount_amount?: number
           discount_code?: string
           gender?: string
@@ -429,15 +389,12 @@ export type Database = {
           note?: string
           paid_at?: string | null
           payment_key?: string | null
-          payment_method?: string
           payment_status?: string
           phone?: string
           policy_agreed_at?: string | null
           privacy_agreed_at?: string | null
           refund_amount?: number
           refund_rate?: number
-          refund_transfer?: string | null
-          refund_transferred_at?: string | null
           reservation_number?: string
           seat_surcharge?: number
           status?: Database["public"]["Enums"]["reservation_status"]
@@ -1990,70 +1947,6 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
-      }
-      cancel_bank_reservation: {
-        Args: {
-          p_expected_paid: boolean
-          p_phone: string
-          p_reason: string
-          p_refund_amount: number
-          p_refund_rate: number
-          p_reservation_number: string
-        }
-        Returns: {
-          admin_memo: string
-          age_group: string
-          boarding_point: string
-          cancel_reason: string
-          cancelled_at: string | null
-          checked_in_at: string | null
-          child_count: number
-          child_discount: number
-          created_at: string
-          customer_name: string
-          discount_amount: number
-          discount_code: string
-          gender: string
-          headcount: number
-          hold_expires_at: string | null
-          id: string
-          marketing_consent: boolean
-          marketing_consent_at: string | null
-          note: string
-          paid_at: string | null
-          payment_key: string | null
-          payment_status: string
-          phone: string
-          policy_agreed_at: string | null
-          privacy_agreed_at: string | null
-          refund_amount: number
-          refund_rate: number
-          reservation_number: string
-          seat_surcharge: number
-          status: Database["public"]["Enums"]["reservation_status"]
-          total_price: number
-          tour_id: string
-          traveler_name: string | null
-          traveler_phone: string | null
-        }
-        SetofOptions: {
-          from: "*"
-          to: "reservations"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      complete_bank_refund: {
-        Args: { p_admin: string; p_reservation_number: string }
-        Returns: undefined
-      }
-      confirm_bank_deposit: {
-        Args: { p_admin: string; p_amount: number; p_reservation_number: string }
-        Returns: undefined
-      }
-      report_bank_deposit: {
-        Args: { p_depositor: string; p_reservation_number: string }
-        Returns: string
       }
       cancel_reservation_with_refund: {
         Args: {
