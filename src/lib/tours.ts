@@ -2,6 +2,7 @@ import { inventory, InventoryNotReady } from "./group-rpc";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { coverOrDefault } from "@/lib/tour-content";
+import { isSampleTour, samplesEnabled, sampleTours } from "@/lib/sample-tours";
 
 export type ItineraryStop = { time: string; title: string };
 
@@ -105,6 +106,18 @@ export function departureConfirmed(tour: Tour) {
   );
 }
 
+function seoulToday() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+}
+
+/** 미리보기 브라우저에서만 샘플 일정을 섞습니다. 실제 사이트에서는 그대로 돌려줍니다. */
+function withSamples(tours: Tour[], match: (tour: Tour) => boolean = () => true) {
+  if (!samplesEnabled()) return tours;
+  return [...tours, ...sampleTours(seoulToday()).filter(match)].sort((a, b) =>
+    a.depart_date.localeCompare(b.depart_date),
+  );
+}
+
 export const toursQuery = queryOptions({
   queryKey: ["tours"],
   queryFn: async (): Promise<Tour[]> => {
@@ -113,7 +126,9 @@ export const toursQuery = queryOptions({
       .select(COLUMNS)
       .order("depart_date", { ascending: true });
     if (error) throw new Error(error.message);
-    return withInventory((data ?? []).map((row) => normalize(row as Record<string, unknown>)));
+    return withSamples(
+      await withInventory((data ?? []).map((row) => normalize(row as Record<string, unknown>))),
+    );
   },
 });
 
@@ -121,6 +136,7 @@ export const tourQuery = (id: string) =>
   queryOptions({
     queryKey: ["tour", id],
     queryFn: async (): Promise<Tour | null> => {
+      if (isSampleTour(id)) return withSamples([], (tour) => tour.id === id)[0] ?? null;
       const { data, error } = await supabase
         .from("tours")
         .select(COLUMNS)
@@ -137,7 +153,7 @@ export const tourRoundsQuery = (title: string) =>
   queryOptions({
     queryKey: ["tour-rounds", title],
     queryFn: async (): Promise<Tour[]> => {
-      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+      const today = seoulToday();
       const { data, error } = await supabase
         .from("tours")
         .select(COLUMNS)
@@ -146,7 +162,10 @@ export const tourRoundsQuery = (title: string) =>
         .gt("depart_date", today)
         .order("depart_date", { ascending: true });
       if (error) throw new Error(error.message);
-      return withInventory((data ?? []).map((row) => normalize(row as Record<string, unknown>)));
+      return withSamples(
+        await withInventory((data ?? []).map((row) => normalize(row as Record<string, unknown>))),
+        (tour) => tour.title === title,
+      );
     },
   });
 
