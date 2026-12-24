@@ -1,6 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copy, MapPin, Wallet, Users, MessagesSquare } from "lucide-react";
+import { ChevronRight, Copy, MapPin, Wallet, Users, MessagesSquare } from "lucide-react";
 import { toast } from "sonner";
 import { formatFullDate, formatPrice as won } from "@/lib/format";
 import { koreaToday } from "@/lib/reviews";
@@ -9,36 +9,45 @@ import {
   funding,
   splitExpense,
   kst,
+  nextStep,
+  type GroupTab,
   type MemberAction,
+  type MembershipAction,
   type Room,
   type Campaign,
 } from "@/lib/group-travel";
+import { rememberBookingGroup } from "@/lib/booking-contact";
+import { Confirm } from "./group-exit";
+import { TripProgress } from "./group-guide";
 import { Panel, Metric, field, action, ghost, note } from "./group-ui";
 
 type Props = {
-  name: string;
   groupId: string;
   campaign: Campaign;
   room: Room;
   busy: boolean;
   send: (input: MemberAction) => Promise<boolean>;
+  change: (input: MembershipAction) => Promise<boolean>;
+  tab: GroupTab | undefined;
 };
 const tabs = [
-  ["일정·예약", MapPin],
-  ["모임 대화", MessagesSquare],
-  ["회비·정산", Wallet],
-  ["멤버", Users],
+  [undefined, "일정·예약", MapPin],
+  ["chat", "모임 대화", MessagesSquare],
+  ["money", "회비·정산", Wallet],
+  ["members", "멤버", Users],
 ] as const;
 
 export function TravelRoom(props: Props) {
-  const { groupId, name, room: r, campaign: c, busy, send } = props;
-  const [tab, setTab] = useState(0);
+  const { groupId, room: r, campaign: c, busy, send, change, tab } = props;
+  const { survey, group } = useSearch({ strict: false });
+  const here = { survey, group };
   const keys = { groupId, campaignId: c.id };
   const v = r.counts;
   const poll = !c.tourId && c.first > koreaToday();
   const active =
     !!r.date && r.date > koreaToday() && r.status !== "cancelled" && r.status !== "finished";
   const pending = r.members.filter((m) => !m.approved);
+  const next = nextStep({ ...r, members: v.members }, c, koreaToday());
   const [copy, setCopy] = useState("");
   async function share() {
     const url = location.origin + "/groups?invite=" + r.invite + "&survey=" + c.id;
@@ -51,14 +60,15 @@ export function TravelRoom(props: Props) {
   }
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div
+        className={
+          "flex-wrap items-center justify-between gap-3 " + (tab ? "hidden md:flex" : "flex")
+        }
+      >
         <div>
-          <h2 className="text-xl font-bold">
-            {name} · {v.members}명
-          </h2>
           <p className={note}>{r.preference}</p>
         </div>
-        {r.leader && (
+        {r.leader && next.step > 0 && (
           <button className={ghost} onClick={share}>
             <Copy size={17} />
             초대 링크 복사
@@ -74,20 +84,42 @@ export function TravelRoom(props: Props) {
           onFocus={(e) => e.currentTarget.select()}
         />
       )}
-      <div className="grid grid-cols-4 rounded-xl bg-secondary p-1">
-        {tabs.map(([label, Icon], i) => (
-          <button
+      <nav
+        aria-label="모임 메뉴"
+        className="hidden grid-cols-4 rounded-xl bg-secondary p-1 md:grid"
+      >
+        {tabs.map(([key, label, Icon]) => (
+          <Link
             key={label}
-            aria-pressed={tab === i}
-            onClick={() => setTab(i)}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm sm:flex-row sm:gap-2 sm:text-base"
+            to="/groups"
+            search={{ ...here, tab: key }}
+            aria-current={tab === key ? "page" : undefined}
+            className={
+              "flex min-h-14 items-center justify-center gap-2 rounded-lg font-semibold " +
+              (tab === key ? "bg-card text-primary shadow-sm" : "")
+            }
           >
-            <Icon size={17} />
+            <Icon size={17} aria-hidden="true" />
             {label}
-            {i === 3 && pending.length > 0 ? " " + pending.length : ""}
-          </button>
+            {key === "members" && pending.length > 0 ? " " + pending.length : ""}
+          </Link>
         ))}
-      </div>
+      </nav>
+      {!tab && (
+        <section className="space-y-4">
+          <TripProgress step={next.step} />
+          <div className="break-keep">
+            <h3 className="text-2xl font-extrabold tracking-tight">{next.title}</h3>
+            <p className={note + " mt-1 text-base"}>{next.detail}</p>
+          </div>
+          {next.step === 0 && (
+            <button className={action + " min-h-13 w-full text-base md:w-auto"} onClick={share}>
+              <Copy size={18} aria-hidden="true" />
+              초대 링크 복사
+            </button>
+          )}
+        </section>
+      )}
       {r.announcement && (
         <p className="whitespace-pre-wrap break-words rounded-xl bg-navy p-4 text-navy-foreground">
           <b>여행사 안내 </b>
@@ -100,7 +132,7 @@ export function TravelRoom(props: Props) {
           {r.notice}
         </p>
       )}
-      {tab === 0 && (
+      {!tab && (
         <div className="grid items-start gap-4 md:grid-cols-[1.2fr_1fr]">
           <Panel title={c.title}>
             <p className="font-semibold">
@@ -139,7 +171,7 @@ export function TravelRoom(props: Props) {
                       ? "운행 종료"
                       : r.approved
                         ? "출발 확정"
-                        : "출발 승인 대기 중"}
+                        : "버스 인원을 모으고 있어요"}
                 </p>
                 {active && r.reminder && (!r.mine || r.mine.state === "pending") && (
                   <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
@@ -165,13 +197,12 @@ export function TravelRoom(props: Props) {
                         className={action + " w-full"}
                         to="/payment/$reservationNumber"
                         params={{ reservationNumber: r.mine.number }}
+                        onClick={() => r.mine && rememberBookingGroup(r.mine.number, groupId, c.id)}
                       >
                         내 여행비 결제 {r.mine.expiry && " · " + kst(r.mine.expiry) + "까지"}
                       </Link>
                     )}
-                    <Link className={ghost} to="/lookup">
-                      예약번호와 연락처로 조회·취소
-                    </Link>
+                    <p className={note}>못 가게 되면 오른쪽 위 더보기에서 취소할 수 있어요.</p>
                     {r.mine.stamp && (
                       <div className="space-y-2 border-t pt-4">
                         <b>여권에 도장이 생겼어요. 다음에는 어디로 갈까요?</b>
@@ -302,14 +333,14 @@ export function TravelRoom(props: Props) {
               </>
             )}
             {pending.length > 0 && (
-              <button className={ghost} onClick={() => setTab(3)}>
+              <Link className={ghost} to="/groups" search={{ ...here, tab: "members" }}>
                 참여 요청 {pending.length}건 보기
-              </button>
+              </Link>
             )}
           </Panel>
         </div>
       )}
-      {tab === 1 && (
+      {tab === "chat" && (
         <Panel title="여행별 대화">
           {r.leader && (
             <form
@@ -352,6 +383,18 @@ export function TravelRoom(props: Props) {
                   {p.nickname} · {kst(p.sent_at)}
                 </span>
                 <p className="whitespace-pre-wrap break-words">{p.body}</p>
+                {(p.mine || r.leader) && (
+                  <Confirm
+                    title="이 글을 지울까요?"
+                    detail="모든 일행의 화면에서 사라지고 되돌릴 수 없어요."
+                    label="글 지우기"
+                    className="min-h-8 text-xs text-muted-foreground underline"
+                    disabled={busy}
+                    run={() => void change({ action: "removePost", groupId, id: p.id })}
+                  >
+                    삭제
+                  </Confirm>
+                )}
               </div>
             ))}
           </div>
@@ -378,8 +421,8 @@ export function TravelRoom(props: Props) {
           </form>
         </Panel>
       )}
-      {tab === 2 && <GroupLedger {...props} />}
-      {tab === 3 && (
+      {tab === "money" && <GroupLedger {...props} />}
+      {tab === "members" && (
         <Panel title="함께하는 사람들">
           {r.members.map((m) => (
             <div key={m.name} className="flex flex-wrap items-center gap-2 border-b pb-2">
@@ -387,7 +430,21 @@ export function TravelRoom(props: Props) {
                 {m.name} {m.me && "· 나"}
               </b>
               {m.approved ? (
-                "참여 중"
+                <>
+                  참여 중
+                  {r.leader && !m.me && m.id && (
+                    <Confirm
+                      title={`${m.name} 님을 모임에서 내보낼까요?`}
+                      detail="이 분의 날짜 답변과 여행 대화가 지워져요. 예약이 남아 있으면 본인이 먼저 취소해야 해요."
+                      label="내보내기"
+                      className={ghost}
+                      disabled={busy}
+                      run={() => m.id && void change({ action: "remove", groupId, member: m.id })}
+                    >
+                      내보내기
+                    </Confirm>
+                  )}
+                </>
               ) : r.leader && m.id ? (
                 <>
                   <button
@@ -425,6 +482,32 @@ export function TravelRoom(props: Props) {
           )}
         </Panel>
       )}
+      {!tab && (
+        <nav
+          aria-label="모임 메뉴"
+          className="divide-y divide-border border-y border-border md:hidden"
+        >
+          {tabs.map(
+            ([key, label, Icon]) =>
+              key && (
+                <Link
+                  key={key}
+                  to="/groups"
+                  search={{ ...here, tab: key }}
+                  className="flex min-h-14 items-center gap-3 font-bold active:bg-secondary"
+                >
+                  <Icon size={19} className="text-primary" aria-hidden="true" />
+                  {label}
+                  <span className="ml-auto text-sm font-medium text-muted-foreground">
+                    {key === "members" &&
+                      (pending.length ? `참여 요청 ${pending.length}건` : `${v.members}명`)}
+                  </span>
+                  <ChevronRight size={18} className="text-muted-foreground" aria-hidden="true" />
+                </Link>
+              ),
+          )}
+        </nav>
+      )}
     </div>
   );
 }
@@ -433,17 +516,31 @@ function DatePoll({ room, campaign, groupId, send, busy }: Props) {
     [pickup, choose] = useState(room.vote?.pickup ?? "미정");
   return (
     <div className="space-y-3">
-      <b>가능한 날을 모두 선택하세요.</b>
-      {[campaign.first, campaign.second].map((date, i) => (
-        <button
-          key={date}
-          className={(days & (i + 1) ? action : ghost) + " w-full"}
-          aria-pressed={!!(days & (i + 1))}
-          onClick={() => set(days ^ (i + 1))}
-        >
-          {formatFullDate(date)} {days & (i + 1) ? "✓" : ""}
-        </button>
-      ))}
+      <div className="grid grid-cols-2 gap-2">
+        {[campaign.first, campaign.second].map((date, i) => {
+          const picked = !!(days & (i + 1));
+          const day = new Date(date + "T00:00:00Z");
+          const part = (options: Intl.DateTimeFormatOptions) =>
+            day.toLocaleDateString("ko-KR", { timeZone: "UTC", ...options });
+          return (
+            <button
+              key={date}
+              className={
+                "rounded-2xl border-2 p-3 text-center text-sm text-muted-foreground " +
+                (picked ? "border-primary bg-accent" : "border-border bg-card")
+              }
+              aria-pressed={picked}
+              onClick={() => set(days ^ (i + 1))}
+            >
+              {part({ weekday: "long" })}
+              <b className="block text-xl text-foreground">
+                {part({ month: "long", day: "numeric" })}
+              </b>
+              {(i ? room.counts.b : room.counts.a) + room.counts.both_days}명 가능
+            </button>
+          );
+        })}
+      </div>
       <label className="block text-sm font-semibold">
         희망 승차지
         <select
@@ -458,10 +555,20 @@ function DatePoll({ room, campaign, groupId, send, busy }: Props) {
       </label>
       <button
         className={action + " w-full"}
-        disabled={busy}
+        disabled={busy || !days}
         onClick={() => send({ groupId, campaignId: campaign.id, action: "vote", days, pickup })}
       >
-        {days ? (room.vote ? "투표 수정" : "투표하기") : "둘 다 어려워요"}
+        {room.vote ? "답 바꾸기" : "이 날짜로 답하기"}
+      </button>
+      <button
+        className={ghost + " w-full"}
+        disabled={busy || room.vote?.days === 0}
+        onClick={async () => {
+          if (await send({ groupId, campaignId: campaign.id, action: "vote", days: 0, pickup }))
+            set(0);
+        }}
+      >
+        {room.vote?.days === 0 ? "이번에는 어렵다고 답했어요" : "이번에는 어려워요"}
       </button>
       <p className={note}>예약금 없이 조사합니다. 투표를 수정하면 마지막 응답만 집계돼요.</p>
     </div>

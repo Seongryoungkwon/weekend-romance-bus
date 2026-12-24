@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
-import type { Leg, Ops, Workspace } from "./group-travel";
+import type { Invitation, Leg, Ops, Workspace } from "./group-travel";
 import type { ReservationRow } from "./reservation-detail";
 
 // Keep the local RPC contract beside the migrations until Lovable regenerates types.
@@ -20,6 +20,8 @@ type Functions = {
   >;
   travel_console: Rpc<{ p_campaign: string | null }, Ops>;
   travel_member_action: Rpc<{ p_user: string; p_data: Json }, string>;
+  travel_membership_action: Rpc<{ p_user: string; p_data: Json }, string>;
+  travel_invite_preview: Rpc<{ p_invite: string; p_campaign: string | null }, Invitation | null>;
   travel_admin_action: Rpc<{ p_admin: string; p_data: Json }, string>;
   create_travel_booking: Rpc<
     { p_user: string; p_group: string; p_tour: string; p_input: Json },

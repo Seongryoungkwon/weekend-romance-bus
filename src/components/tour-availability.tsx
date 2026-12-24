@@ -18,7 +18,7 @@ export function GroupTripPrompt() {
         search={{}}
         className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90 sm:w-auto"
       >
-        모임 여행 준비하기 <ArrowRight size={18} aria-hidden="true" />
+        모임여행 준비하기 <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </section>
   );

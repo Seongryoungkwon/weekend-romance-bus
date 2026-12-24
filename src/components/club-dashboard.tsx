@@ -71,7 +71,7 @@ export function ClubBenefits() {
       ))}
       <div className={rows}>
         <Link className={ghost} to="/groups">
-          모임 여행과 여행여권 →
+          모임여행과 여행여권 →
         </Link>
         <Link to="/privacy" className="text-sm underline">
           개인정보 처리방침
@@ -311,7 +311,7 @@ function Home({
             모아요.
           </p>
           <Link to="/groups" search={{ group: groupId }} className={ghost}>
-            모임 여행과 여행여권 →
+            모임여행과 여행여권 →
           </Link>
         </Panel>
       </div>
@@ -405,7 +405,7 @@ function Members({ view: v, run, groupId, send }: Tools & Props) {
                         confirm(
                           p.archived
                             ? "클럽 이용을 다시 허용할까요?"
-                            : "클럽 접근과 운영진 권한을 중지합니다. 모임 여행 참여와 기존 예약은 유지됩니다.",
+                            : "클럽 접근과 운영진 권한을 중지합니다. 모임여행 참여와 기존 예약은 유지됩니다.",
                         )
                       )
                         void run({ type: "pause", id: p.id });

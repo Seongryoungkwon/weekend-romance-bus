@@ -3,6 +3,8 @@ import {
   surveyMessage,
   adminInput,
   memberInput,
+  membershipInput,
+  nextStep,
   forecast,
   funding,
   splitExpense,
@@ -99,5 +101,58 @@ describe("모임 수요와 여행비", () => {
         channel: "밴드",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("지금 할 일 안내", () => {
+  const today = "2027-01-10";
+  const poll = { tourId: null, first: "2027-01-23" };
+  const trip = { tourId: crypto.randomUUID(), first: "2027-01-23" };
+  const room = {
+    leader: false,
+    approved: false,
+    date: null as string | null,
+    status: null as string | null,
+    vote: null,
+    mine: null,
+    members: 4,
+  };
+  const mine = {
+    number: "NB-1",
+    pickup: "부평",
+    expiry: null,
+    amount: 59000,
+    stamp: false,
+    city: null,
+  };
+  const open = { ...room, date: "2027-01-23", status: "open" };
+  it("혼자인 총무에게는 초대를, 일행이 있으면 날짜 고르기를 먼저 안내한다", () => {
+    expect(nextStep({ ...room, leader: true, members: 1 }, poll, today).step).toBe(0);
+    expect(nextStep({ ...room, leader: true, members: 2 }, poll, today).step).toBe(1);
+    expect(nextStep(room, poll, "2027-01-23").title).toContain("끝났어요");
+  });
+  it("결제 전에는 결제 단계에, 결제 뒤에는 출발 단계에 머문다", () => {
+    expect(nextStep(open, trip, today).step).toBe(2);
+    expect(nextStep({ ...open, mine: { ...mine, state: "pending" } }, trip, today).step).toBe(2);
+    const paid = { ...open, mine: { ...mine, state: "paid" as const } };
+    expect(nextStep(paid, trip, today).title).toBe("내 자리를 결제했어요");
+    expect(nextStep({ ...paid, approved: true }, trip, today).title).toBe("출발이 확정됐어요");
+  });
+  it("취소된 여행과 지난 여행에는 결제를 권하지 않는다", () => {
+    for (const r of [
+      { ...open, status: "cancelled" },
+      { ...open, status: "finished" },
+      { ...open, date: "2027-01-09" },
+      { ...open, date: today },
+    ])
+      expect(nextStep(r, trip, today).step).toBe(3);
+  });
+});
+describe("모임 나가기 입력", () => {
+  const groupId = crypto.randomUUID();
+  it("내보내기와 총무 넘기기에는 대상이 필요하다", () => {
+    expect(membershipInput.safeParse({ action: "leave", groupId }).success).toBe(true);
+    expect(membershipInput.safeParse({ action: "remove", groupId }).success).toBe(false);
+    expect(membershipInput.safeParse({ action: "transfer", groupId }).success).toBe(false);
   });
 });
