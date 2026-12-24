@@ -209,8 +209,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-border bg-sand text-foreground">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12">
+    <footer className="mt-10 md:mt-20 border-t border-border bg-sand text-foreground">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
         <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1.2fr]">
           <div>
             <div className="flex items-center gap-2">
@@ -233,7 +233,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div>
+          <div className="hidden md:block">
             <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               바로가기
             </p>

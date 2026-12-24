@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
   Check,
+  ChevronLeft,
   Clock,
   MapPin,
   Minus,
@@ -198,6 +199,29 @@ function TourDetail() {
   });
   const [activePhoto, setActivePhoto] = useState(0);
 
+  // 휴대폰에서는 예약 양식을 아래에서 올라오는 창으로 엽니다.
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const closeBookingRef = useRef<HTMLButtonElement>(null);
+  const openBookingRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!bookingOpen) return;
+    const opener = openBookingRef.current;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => setBookingOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.body.style.overflow = "hidden";
+    closeBookingRef.current?.focus();
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+      opener?.focus();
+    };
+  }, [bookingOpen]);
+  useEffect(() => setBookingOpen(false), [tourId]);
+
   const { data: boardingPoints } = useQuery(boardingPointsQuery(tourId));
   const options = useMemo(() => {
     const fromTable = (boardingPoints ?? []).map((p) => boardingLabel(p));
@@ -353,11 +377,43 @@ function TourDetail() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-6 md:py-8">
       <SocialProofToast tourId={tour.id} />
 
+      {/* 휴대폰: 화면을 꽉 채우고 옆으로 미는 사진 */}
+      <div className="relative -mx-4 md:hidden" inert={bookingOpen}>
+        <div
+          className="scrollbar-hide flex snap-x snap-mandatory overflow-x-auto"
+          onScroll={(e) =>
+            setActivePhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+          }
+        >
+          {gallery.map((photo, i) => (
+            <img
+              key={photo + i}
+              src={photo}
+              alt={`${tour.title} 사진 ${i + 1}`}
+              width={1200}
+              height={800}
+              className="h-88 w-full shrink-0 snap-center object-cover"
+            />
+          ))}
+        </div>
+        <Link
+          to="/tours"
+          search={{ q: "", date: "", theme: "", price: "all" }}
+          aria-label="투어 목록으로"
+          className="absolute top-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-card text-foreground shadow-soft active:scale-95"
+        >
+          <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+        </Link>
+        <span className="absolute right-3 bottom-9 rounded-full bg-navy/80 px-2.5 py-1 text-xs font-semibold text-navy-foreground tabular-nums">
+          {activePhoto + 1} / {gallery.length}
+        </span>
+      </div>
+
       {/* 상단 갤러리 쇼케이스 */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
+      <div className="hidden overflow-hidden rounded-xl border border-border bg-card shadow-soft md:block">
         <div className="relative bg-navy">
           <img
             src={gallery[activePhoto]}
@@ -390,8 +446,8 @@ function TourDetail() {
         )}
       </div>
 
-      <div className="mt-7 grid gap-7 lg:grid-cols-[1fr_23.5rem]">
-        <div className="min-w-0 space-y-6">
+      <div className="relative -mt-6 grid gap-7 md:mt-7 lg:grid-cols-[1fr_23.5rem]">
+        <div className="app-sections min-w-0 md:space-y-6" inert={bookingOpen}>
           {/* 핵심 요약 및 고밀도 스펙 바 */}
           <header className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -649,7 +705,39 @@ function TourDetail() {
         </div>
 
         {/* 우측 고정 예약 · 정산 티켓 패널 */}
-        <aside className="lg:sticky lg:top-26 lg:h-fit">
+        {bookingOpen && (
+          <div
+            className="fixed inset-0 z-[60] bg-navy/60 lg:hidden"
+            aria-hidden="true"
+            onClick={() => setBookingOpen(false)}
+          />
+        )}
+        <aside
+          role={bookingOpen ? "dialog" : undefined}
+          aria-modal={bookingOpen ? true : undefined}
+          aria-label="투어 예약"
+          className={`lg:sticky lg:top-26 lg:block lg:h-fit ${
+            bookingClosed
+              ? ""
+              : bookingOpen
+                ? "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[61] max-lg:max-h-[92dvh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-3xl max-lg:bg-card max-lg:duration-300 max-lg:animate-in max-lg:slide-in-from-bottom motion-reduce:animate-none"
+                : "max-lg:hidden"
+          }`}
+        >
+          {bookingOpen && (
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card py-2 pr-2 pl-5 lg:hidden">
+              <p className="text-lg font-extrabold">예약하기</p>
+              <button
+                ref={closeBookingRef}
+                type="button"
+                onClick={() => setBookingOpen(false)}
+                aria-label="예약 창 닫기"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full active:bg-secondary"
+              >
+                <X className="h-6 w-6" aria-hidden="true" />
+              </button>
+            </div>
+          )}
           {bookingClosed ? (
             <div className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-lift">
               <div className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground tabular-nums">
@@ -685,7 +773,7 @@ function TourDetail() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="overflow-hidden rounded-xl border border-border bg-card shadow-lift"
+              className="bg-card lg:overflow-hidden lg:rounded-xl lg:border lg:border-border lg:shadow-lift"
             >
               {/* 티켓 상단 네이비 바 */}
               <div className="flex items-center justify-between gap-2 bg-primary px-5 py-3.5 text-navy-foreground tabular-nums">
@@ -1048,26 +1136,28 @@ function TourDetail() {
                   </p>
                 </div>
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full text-base font-bold"
-                  disabled={
-                    soldOut ||
-                    submitting ||
-                    !termsAgreed ||
-                    !privacyAgreed ||
-                    !ageGroup ||
-                    !gender ||
-                    (seatMode && seats.length !== headcount)
-                  }
-                >
-                  {soldOut
-                    ? "예약 마감된 노선입니다"
-                    : submitting
-                      ? "좌석 배정 처리 중..."
-                      : "좌석 확보 및 결제 진행"}
-                </Button>
+                <div className="max-lg:sticky max-lg:bottom-0 max-lg:-mx-5 max-lg:border-t max-lg:border-border max-lg:bg-card max-lg:px-5 max-lg:py-3">
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full text-base font-bold max-lg:h-14 max-lg:rounded-2xl max-lg:text-lg"
+                    disabled={
+                      soldOut ||
+                      submitting ||
+                      !termsAgreed ||
+                      !privacyAgreed ||
+                      !ageGroup ||
+                      !gender ||
+                      (seatMode && seats.length !== headcount)
+                    }
+                  >
+                    {soldOut
+                      ? "예약 마감된 노선입니다"
+                      : submitting
+                        ? "좌석 배정 처리 중..."
+                        : "좌석 확보 및 결제 진행"}
+                  </Button>
+                </div>
                 <p className="flex items-center justify-center gap-1 text-center text-[11px] text-muted-foreground">
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   예약 접수 후 30분간 좌석이 선점되며 미결제 시 자동 해제됩니다.
@@ -1076,6 +1166,25 @@ function TourDetail() {
             </form>
           )}
         </aside>
+      </div>
+
+      {/* 휴대폰: 화면 아래에 고정된 예약 버튼 */}
+      <div className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-4 border-t border-border bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tabular-nums lg:hidden">
+        <div className="shrink-0">
+          <p className="text-xl font-extrabold tracking-tight">{formatPrice(tour.price)}</p>
+          <p className={`text-sm font-bold ${TOUR_STAGE_COLOR[stage].text}`}>
+            {bookingClosed ? "예약 마감" : seatLabel(tour.remaining_seats, tour.status)}
+          </p>
+        </div>
+        <Button
+          ref={openBookingRef}
+          type="button"
+          disabled={bookingClosed || soldOut}
+          onClick={() => setBookingOpen(true)}
+          className="h-14 flex-1 rounded-2xl text-lg font-extrabold"
+        >
+          {bookingClosed || soldOut ? "예약 마감" : "예약하기"}
+        </Button>
       </div>
     </div>
   );

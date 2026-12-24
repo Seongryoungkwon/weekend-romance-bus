@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { ArrowRight, BusFront, ShieldCheck } from "lucide-react";
+import { ArrowRight, BusFront, Search, ShieldCheck } from "lucide-react";
 import { DepartureCalendar } from "@/components/departure-calendar";
 import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
@@ -92,28 +92,37 @@ function Home() {
   return (
     <div>
       {/* 사진을 가리지 않는 밝은 히어로 */}
-      <section className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-4 sm:pt-8 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-10">
+      <section className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-5 md:pt-8 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-10">
         <img
           src="/images/hero-bus.jpg"
           alt="주말 근교로 떠나는 재미로여행 승차 모습"
           width={1600}
           height={912}
-          className="aspect-[16/10] w-full rounded-3xl object-cover object-[60%_center] lg:order-2 lg:aspect-[16/11]"
+          className="hidden aspect-[16/10] w-full rounded-3xl object-cover object-[60%_center] md:block lg:order-2 lg:aspect-[16/11]"
         />
         <div>
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
+          <span className="hidden items-center gap-1.5 text-sm font-bold text-primary md:inline-flex">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             WEEKEND BUS CONCIERGE · 실시간 좌석 확정
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold leading-[1.22] tracking-tight text-foreground sm:text-5xl sm:leading-[1.18]">
+          <h1 className="text-2xl font-extrabold leading-snug tracking-tight break-keep text-foreground md:mt-3 md:text-5xl md:leading-[1.18]">
             운전은 우리가, 주말의 여유는 온전히 그대에게
           </h1>
-          <p className="mt-4 text-base leading-relaxed break-keep text-muted-foreground">
+          <p className="mt-4 hidden text-base leading-relaxed break-keep md:block text-muted-foreground">
             자차 없이 집합 장소만 오시면 근교 테마 투어가 시작됩니다. 실시간 잔여석과 출발 확정
             현황을 확인하고 비회원으로 간편하게 예약하세요.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/tours"
+            search={{ q: "", date: "", theme: "", price: "all" }}
+            className="mt-4 flex h-13 items-center gap-2.5 rounded-2xl bg-secondary px-4 text-base font-medium text-muted-foreground transition-transform active:scale-[0.98] md:hidden"
+          >
+            <Search className="h-5 w-5 text-primary" aria-hidden="true" />
+            지역이나 투어 이름 검색
+          </Link>
+
+          <div className="mt-6 hidden flex-wrap items-center gap-2.5 md:flex">
             <Link
               to="/tours"
               search={{ q: "", date: "", theme: "", price: "all" }}
@@ -132,7 +141,7 @@ function Home() {
             </Link>
           </div>
 
-          <dl className="mt-7 grid grid-cols-3 border-t border-border pt-5 tabular-nums">
+          <dl className="mt-7 hidden grid-cols-3 md:grid border-t border-border pt-5 tabular-nums">
             <div>
               <dt className="text-sm text-muted-foreground">모집 중</dt>
               <dd className="mt-0.5 text-2xl font-extrabold text-primary">
@@ -156,13 +165,13 @@ function Home() {
       </section>
 
       {!isLoading && openTours.length > 0 && (
-        <div className="mx-auto mt-10 w-full max-w-6xl px-4 sm:mt-14">
+        <div className="mx-auto mt-6 w-full max-w-6xl px-4 md:mt-14">
           <DepartureCalendar tours={openTours} today={today} />
         </div>
       )}
 
       {hasFeatured && (
-        <div className="mx-auto mt-12 w-full max-w-6xl sm:mt-16">
+        <div className="mx-auto mt-10 w-full max-w-6xl md:mt-16">
           <WeekendCarousel tours={featuredTours} />
         </div>
       )}
@@ -172,7 +181,7 @@ function Home() {
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
             테마별 노선 카테고리
           </h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="hidden text-xs text-muted-foreground md:inline">
             원하는 여행 스타일로 빠르게 분류하세요
           </span>
         </div>
@@ -221,14 +230,16 @@ function Home() {
               tours={upcoming}
               search={{ q: "", date: "", theme: "", price: "all" }}
             />
-            {themeRows.map((row) => (
-              <TourRow
-                key={row.theme}
-                title={row.theme}
-                tours={row.tours}
-                search={{ q: "", date: "", theme: row.theme, price: "all" }}
-              />
-            ))}
+            <div className="hidden md:block">
+              {themeRows.map((row) => (
+                <TourRow
+                  key={row.theme}
+                  title={row.theme}
+                  tours={row.tours}
+                  search={{ q: "", date: "", theme: row.theme, price: "all" }}
+                />
+              ))}
+            </div>
           </>
         )}
       </div>

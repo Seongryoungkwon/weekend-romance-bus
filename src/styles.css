@@ -240,6 +240,25 @@
   box-shadow: var(--shadow-soft);
 }
 
+/* 휴대폰: 상자 대신 화면 폭을 꽉 채우고 굵은 띠로 구역을 나눔 */
+@media (max-width: 767px) {
+  .app-sections > * {
+    margin-inline: -1rem;
+    padding: 1.5rem 1rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-sections > * + * {
+    border-top: 0.5rem solid var(--color-secondary);
+  }
+
+  .app-sections > :first-child {
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+}
+
 /* 가로 스크롤은 유지하고 스크롤바만 숨김 */
 @utility scrollbar-hide {
   scrollbar-width: none;

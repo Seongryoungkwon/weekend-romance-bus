@@ -29,6 +29,16 @@ export function DepartureCalendar({ tours, today }: { tours: Tour[]; today: stri
   const [index, setIndex] = useState(0);
   const month = months[Math.min(index, months.length - 1)];
   if (!month) return null;
+  // 첫 출발 전의 빈 주는 건너뛰어 일정이 바로 보이게 합니다.
+  const firstDay = Number(
+    tours
+      .map((tour) => tour.depart_date)
+      .filter((date) => date.startsWith(month))
+      .sort()[0]
+      ?.slice(8) ?? 1,
+  );
+  const weeks = monthWeeks(month);
+  const cells = weeks.slice(Math.floor(weeks.indexOf(firstDay) / 7) * 7);
   const [year, monthNumber] = month.split("-").map(Number);
 
   return (
@@ -87,14 +97,14 @@ export function DepartureCalendar({ tours, today }: { tours: Tour[]; today: stri
           ))}
         </div>
         <div className="grid grid-cols-7">
-          {monthWeeks(month).map((day, i) => {
+          {cells.map((day, i) => {
             const date = day ? `${month}-${String(day).padStart(2, "0")}` : "";
             const dayTours = date ? tours.filter((tour) => tour.depart_date === date) : [];
             const weekday = i % 7;
             return (
               <div
                 key={i}
-                className="min-h-18 min-w-0 border-t border-r border-border/70 p-1 last:border-r-0 sm:min-h-22 sm:p-1.5 [&:nth-child(7n)]:border-r-0"
+                className="min-h-16 min-w-0 border-t border-r border-border/70 p-1 last:border-r-0 sm:min-h-22 sm:p-1.5 [&:nth-child(7n)]:border-r-0"
               >
                 {day && (
                   <span

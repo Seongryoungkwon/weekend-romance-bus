@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { TourListItem } from "@/components/tour-list-item";
 import { TourCard } from "@/components/tour-card";
 import { themeColor } from "@/lib/theme-color";
 import type { Tour } from "@/lib/tours";
@@ -20,7 +21,7 @@ export function TourRow({
   if (tours.length === 0) return null;
 
   return (
-    <section className="py-7 first:pt-2 sm:py-9">
+    <section className="py-5 first:pt-2 md:py-9">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -49,14 +50,14 @@ export function TourRow({
         </Link>
       </div>
 
-      <div className="scrollbar-hide -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      <div className="mt-1 divide-y divide-border md:hidden">
         {tours.slice(0, 6).map((tour) => (
-          <div
-            key={tour.id}
-            className="w-[82%] max-w-[21rem] shrink-0 snap-start sm:w-auto sm:max-w-none"
-          >
-            <TourCard tour={tour} />
-          </div>
+          <TourListItem key={tour.id} tour={tour} />
+        ))}
+      </div>
+      <div className="mt-4 hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3">
+        {tours.slice(0, 6).map((tour) => (
+          <TourCard key={tour.id} tour={tour} />
         ))}
       </div>
     </section>

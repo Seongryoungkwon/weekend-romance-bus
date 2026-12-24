@@ -31,18 +31,18 @@ const CHIPS = [
 
 export function ThemeChips({ activeTheme }: { activeTheme?: string }) {
   return (
-    <ul className="scrollbar-hide -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+    <ul className="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
       {CHIPS.map((chip) => {
         const active = (activeTheme ?? undefined) !== undefined && activeTheme === chip.theme;
         return (
-          <li key={chip.label} className="w-38 shrink-0 sm:w-auto">
+          <li key={chip.label} className="w-19 shrink-0 md:w-auto">
             <Link
               to="/tours"
               search={{ q: "", date: "", theme: chip.theme, price: "all" }}
               className="group block"
             >
               <span
-                className={`block aspect-square overflow-hidden rounded-2xl bg-muted ${
+                className={`block aspect-square overflow-hidden rounded-full bg-muted md:rounded-2xl ${
                   active ? "ring-3 ring-primary ring-offset-2" : ""
                 }`}
               >
@@ -55,14 +55,14 @@ export function ThemeChips({ activeTheme }: { activeTheme?: string }) {
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </span>
-              <span className="mt-2.5 flex items-center gap-1.5 text-base font-bold text-foreground">
+              <span className="mt-2 flex items-center justify-center gap-1.5 text-sm font-bold md:mt-2.5 md:justify-start md:text-base text-foreground">
                 <span
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${themeColor(chip.theme).dot}`}
+                  className={`hidden h-2.5 w-2.5 shrink-0 md:block rounded-full ${themeColor(chip.theme).dot}`}
                   aria-hidden="true"
                 />
                 <span className="truncate">{chip.label}</span>
               </span>
-              <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+              <span className="mt-0.5 hidden truncate text-sm md:block text-muted-foreground">
                 {chip.sub}
               </span>
             </Link>
