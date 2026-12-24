@@ -74,6 +74,7 @@ export function AdminSecondFactor({
       toast.error("코드가 맞지 않아요. 인증 앱에 지금 보이는 숫자를 입력해 주세요.");
       return;
     }
+    toast.dismiss();
     await onVerified();
   }
 

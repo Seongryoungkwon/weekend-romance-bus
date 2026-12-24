@@ -320,7 +320,10 @@ function ActionDialog({
                 : "아직 결제하지 않은 예약입니다. 취소하면 되돌릴 수 없습니다.")}
         </AlertDialogDescription>
       </AlertDialogHeader>
-      {kind === "cancel" && paid && (
+      {kind === "cancel" && paid && quote.amount === row.totalPrice && (
+        <p className="text-sm font-semibold">전액 환불 {formatPrice(row.totalPrice)}</p>
+      )}
+      {kind === "cancel" && paid && quote.amount !== row.totalPrice && (
         <fieldset className="space-y-1 text-sm">
           <legend className="sr-only">환불 금액</legend>
           {(

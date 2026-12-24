@@ -465,10 +465,10 @@ function Workspace({
     );
   const cancellation = useMutation({
     mutationFn: (round: { groupId: string; campaignId: string }) => cancelBooking({ data: round }),
-    onSuccess: ({ refund }) =>
+    onSuccess: ({ refund, transfer }) =>
       toast.success(
         refund > 0
-          ? `예약을 취소했어요. 환불 금액은 ${formatPrice(refund)}이에요.`
+          ? `예약을 취소했어요. 환불 금액은 ${formatPrice(refund)}이에요.${transfer ? " 환불받을 계좌를 화면 맨 아래 문의처로 알려 주세요." : ""}`
           : "예약을 취소했어요.",
       ),
     onError: (e) => toast.error(e.message),
