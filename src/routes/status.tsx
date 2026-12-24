@@ -1,14 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import {
-  CalendarDays,
-  CheckCircle2,
-  Hourglass,
-  Lock,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, Hourglass, Lock, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
