@@ -36,3 +36,5 @@
 - Public/customer read handlers never run expiry or reward-issuance RPCs: filter expired holds with src/lib/seat-hold.ts; rewards are issued at payment approval and by the daily job; why: reads must not trigger global writes.
 - Rewards and invite links belong to a paid reservation (owner_reservation_number / referral_links.reservation_number), never a phone; why: a typed phone proves nothing.
 - Whole-tour cancellation goes through cancelWholeTour (src/lib/tour-cancel.server.ts): it sets the tour to cancelled first, then refunds each booking, and is safe to re-run for leftovers; why: no new booking may slip in and one failed refund must not strand the rest.
+- Leaving, removing, handing over and closing a travel group go through travel_membership_action (0039, service-role only); it refuses while an upcoming or refunding booking exists, and bookings deliberately outlive the membership row; why: refunds and passport stamps belong to the traveller, not the group.
+- Group members cancel from the room via cancelMyTrip, which only looks up their own booking and calls cancelReservation; why: one refund path.
