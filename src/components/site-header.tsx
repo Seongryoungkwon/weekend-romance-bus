@@ -102,7 +102,7 @@ export function SiteHeader() {
                 모임 여행
               </Link>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="-mr-3 flex items-center gap-1 lg:-mr-4">
               <Link to="/lookup" className={navLink} activeProps={{ className: navLinkActive }}>
                 예약 조회
               </Link>
