@@ -101,7 +101,8 @@ export function AdminTourCancel() {
             <AlertDialogDescription>
               예약 {target?.reservations ?? 0}건을 모두 취소하고 결제한 {target?.paidPeople ?? 0}
               명에게 {formatPrice(target?.paidAmount ?? 0)}을 전액 환불합니다. 되돌릴 수 없습니다.
-              취소 안내 문자는 자동으로 가지 않으니 고객에게 따로 연락해 주세요.
+              계좌이체로 낸 금액은 예약 · 입금 탭에서 직접 송금해야 합니다. 취소 안내 문자는
+              자동으로 가지 않으니 고객에게 따로 연락해 주세요.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

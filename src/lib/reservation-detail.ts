@@ -10,6 +10,9 @@ export type ReservationDetail = {
   totalPrice: number;
   status: string;
   paymentStatus: string;
+  paymentMethod: string;
+  /** 계좌이체 환불 송금 상태: needed(송금 예정) · done(송금 완료) */
+  refundTransfer: string | null;
   createdAt: string;
   holdExpiresAt: string | null;
   refundAmount: number;
@@ -48,6 +51,8 @@ export type ReservationRow = {
   total_price: number;
   status: string;
   payment_status: string;
+  payment_method?: string;
+  refund_transfer?: string | null;
   created_at: string;
   hold_expires_at?: string | null;
   payment_key?: string | null;
@@ -77,7 +82,7 @@ export type TourRow = {
 };
 
 export const RESERVATION_COLUMNS =
-  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, traveler_name, traveler_phone, tour_id";
+  "reservation_number, customer_name, phone, headcount, boarding_point, note, total_price, status, payment_status, payment_method, refund_transfer, created_at, hold_expires_at, payment_key, refund_amount, refund_rate, cancel_reason, discount_code, discount_amount, traveler_name, traveler_phone, tour_id";
 
 export const TOUR_COLUMNS =
   "id, title, theme, region, depart_date, meeting_place, meeting_time, dismissal_place, dismissal_time, cover_image, price, is_social";
@@ -100,6 +105,8 @@ export function toDetail(row: ReservationRow, tour: TourRow | null, openChatUrl 
     totalPrice: row.total_price,
     status: row.status,
     paymentStatus: row.payment_status,
+    paymentMethod: row.payment_method ?? "toss",
+    refundTransfer: row.refund_transfer ?? null,
     createdAt: row.created_at,
     holdExpiresAt: row.hold_expires_at ?? null,
     refundAmount: row.refund_amount ?? 0,
@@ -160,6 +167,9 @@ export const RESERVATION_ERRORS: Record<string, string> = {
   RESERVATION_NOT_FOUND: "예약번호와 연락처가 일치하는 예약이 없어요.",
   RESERVATION_CANCELLED: "이 예약은 이미 취소되어 결제를 완료할 수 없어요.",
   AMOUNT_MISMATCH: "결제 금액이 예약 금액과 달라요. 고객센터로 문의해 주세요.",
+  DEPOSIT_CLOSED: "입금을 처리할 수 없는 예약이에요. 예약 상태를 다시 확인해 주세요.",
+  PAYMENT_CHANGED: "방금 결제 상태가 바뀌었어요. 예약을 다시 조회한 뒤 취소해 주세요.",
+  REFUND_STALE: "이미 송금 완료로 처리했거나 송금할 환불이 없는 예약이에요.",
   INVALID_HEADCOUNT: "인원 수를 다시 확인해 주세요.",
   AGE_GROUP_REQUIRED: "나이대를 선택해 주세요.",
   GENDER_REQUIRED: "성별을 선택해 주세요.",

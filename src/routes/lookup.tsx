@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { formatFullDate, formatPrice } from "@/lib/format";
+import { formatDeadline, formatFullDate, formatPrice } from "@/lib/format";
 import { quoteRefund } from "@/lib/refund-policy";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { OpenChatCard } from "@/components/open-chat-card";
@@ -63,6 +63,7 @@ function LookupPage() {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ReservationDetail | null>(null);
+  const bankTransfer = result?.paymentMethod === "bank_transfer";
   const refundQuote = quoteRefund(result?.totalPrice ?? 0, result?.tour?.departDate ?? null);
 
   async function handleLookup(e: React.FormEvent) {
@@ -221,14 +222,43 @@ function LookupPage() {
               <div className="rounded-lg bg-secondary/60 p-4 text-center text-sm text-muted-foreground">
                 <p className="font-semibold text-foreground">취소 처리가 완료된 예약입니다.</p>
                 {result.refundAmount > 0 && (
-                  <p className="mt-1 text-xs font-medium text-primary">
-                    환불 금액 {formatPrice(result.refundAmount)} ({result.refundRate}%) 처리됨
+                  <p className="mt-1 text-sm font-medium text-primary">
+                    환불 금액 {formatPrice(result.refundAmount)} ({result.refundRate}%){" "}
+                    {result.refundTransfer === "needed"
+                      ? "송금 예정"
+                      : result.refundTransfer === "done"
+                        ? "송금 완료"
+                        : "처리됨"}
+                  </p>
+                )}
+                {result.refundTransfer === "needed" && (
+                  <p className="mt-1.5 text-xs leading-relaxed">
+                    환불받을 은행, 계좌번호, 예금주를 예약번호와 함께 화면 맨 아래 문의처로 알려
+                    주세요. 확인한 뒤 직접 보내 드립니다.
                   </p>
                 )}
                 {result.cancelReason && <p className="mt-1 text-xs">사유: {result.cancelReason}</p>}
               </div>
             ) : (
               <div className="space-y-3 pt-1">
+                {result.status === "pending" && result.paymentStatus !== "paid" && (
+                  <div className="rounded-lg border border-primary/20 bg-accent/60 p-4 text-sm">
+                    {result.holdExpiresAt && (
+                      <p className="font-semibold">
+                        {formatDeadline(result.holdExpiresAt)}까지{" "}
+                        {bankTransfer ? "입금 확인이 필요해요." : "결제해 주세요."}
+                      </p>
+                    )}
+                    <Button asChild className="mt-2.5 w-full">
+                      <Link
+                        to="/payment/$reservationNumber"
+                        params={{ reservationNumber: result.reservationNumber }}
+                      >
+                        {bankTransfer ? "입금 계좌 보기" : "결제하기"}
+                      </Link>
+                    </Button>
+                  </div>
+                )}
                 <RefundPolicyCard />
                 {result.paymentStatus === "paid" && (
                   <p className="rounded-lg border border-border bg-secondary/50 p-3 text-xs sm:text-sm">
@@ -254,7 +284,7 @@ function LookupPage() {
                       <AlertDialogDescription>
                         취소 즉시 배정된 좌석이 반환되며 복구할 수 없습니다.
                         {result.paymentStatus === "paid" &&
-                          ` 취소·환불 규정에 따라 ${formatPrice(refundQuote.amount)}(${refundQuote.label})이 환불 처리됩니다.`}
+                          ` 취소·환불 규정에 따라 ${formatPrice(refundQuote.amount)}(${refundQuote.label})이 환불 처리됩니다.${bankTransfer ? " 환불금은 계좌를 확인한 뒤 직접 보내 드립니다." : ""}`}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

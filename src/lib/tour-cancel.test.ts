@@ -9,12 +9,24 @@ const paid = (n: number) => ({
   phone: "010",
   total_price: 59000,
   payment_status: "paid",
+  payment_method: "toss",
+  status: "confirmed",
   payment_key: "key" + n,
 });
 
-function setup(status = "open", approved = true, depart_date = "2099-01-30") {
+function setup(
+  status = "open",
+  approved = true,
+  depart_date = "2099-01-30",
+  extra: unknown[] = [],
+) {
   const log: string[] = [];
-  const rows = [paid(1), paid(2), { ...paid(3), payment_status: "unpaid", payment_key: null }];
+  const rows = [
+    ...extra,
+    paid(1),
+    paid(2),
+    { ...paid(3), payment_status: "unpaid", payment_key: null },
+  ];
   const db = {
     from: (table: string) =>
       table === "tours"
@@ -58,7 +70,7 @@ describe("투어 전체 취소", () => {
   it("출발 승인된 회차도 여행사 사정으로 전액 환불하며, 새 예약부터 막는다", async () => {
     const { db, log } = setup();
     const r = await cancelWholeTour(db, refund, "t", "operation");
-    expect(r).toEqual({ cancelled: 3, refunded: 118000, failed: [] });
+    expect(r).toEqual({ cancelled: 3, refunded: 118000, toTransfer: 0, failed: [] });
     expect(log[0]).toBe("close");
     expect(refund.mock.calls.map((c) => c[0])).toEqual(["key1", "key2"]);
   });
@@ -74,9 +86,19 @@ describe("투어 전체 취소", () => {
     const { db, log } = setup();
     refund.mockRejectedValueOnce(new Error("PG"));
     const r = await cancelWholeTour(db, refund, "t", "operation");
-    expect(r).toEqual({ cancelled: 2, refunded: 59000, failed: ["NB1"] });
+    expect(r).toEqual({ cancelled: 2, refunded: 59000, toTransfer: 0, failed: ["NB1"] });
     expect(log).not.toContain("cancel_reservation_with_refund:NB1");
     expect(cancelResultMessage(r)).toContain("NB1");
+  });
+
+  it("계좌이체 예약은 토스 환불 없이 취소하고 직접 송금할 금액으로 알린다", async () => {
+    const bank = { ...paid(9), payment_method: "bank_transfer", payment_key: "bank_x" };
+    const { db, log } = setup("open", true, "2099-01-30", [bank]);
+    const r = await cancelWholeTour(db, refund, "t", "operation");
+    expect(r).toEqual({ cancelled: 4, refunded: 118000, toTransfer: 59000, failed: [] });
+    expect(refund.mock.calls.map((c) => c[0])).not.toContain("bank_x");
+    expect(log).toContain("cancel_bank_reservation:NB9");
+    expect(cancelResultMessage(r)).toContain("직접 송금 필요 59,000원");
   });
 
   it("이미 취소한 회차는 남은 환불만 이어서 처리한다", async () => {

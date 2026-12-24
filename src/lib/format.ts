@@ -49,6 +49,12 @@ export function formatDepartureDateTime(isoDate: string, time: string) {
   return `${m}월 ${d}일(${weekday}) ${formatKoreanTime(time)}`;
 }
 
+/** 시각을 한국시간 "12월 26일 (토) 23:59"로 표시합니다. */
+export function formatDeadline(iso: string) {
+  const kst = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000).toISOString();
+  return `${formatDate(kst.slice(0, 10))} ${kst.slice(11, 16)}`;
+}
+
 export function seatLabel(remaining: number, status: string) {
   if (status === "finished") return "종료된 투어";
   if (status === "closed" || remaining === 0) return "마감";
