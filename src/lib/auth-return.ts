@@ -1,6 +1,6 @@
 export const ADMIN_AUTH_RETURN_PATH = "/admin" as const;
 
-type AuthReturnPath = typeof ADMIN_AUTH_RETURN_PATH | "/groups";
+type AuthReturnPath = typeof ADMIN_AUTH_RETURN_PATH | "/groups" | "/club";
 
 const AUTH_RETURN_KEY = "jaemiro.auth-return-path";
 
@@ -16,5 +16,5 @@ export function clearAuthReturnPath() {
 export function consumeAuthReturnPath(): AuthReturnPath | null {
   const path = sessionStorage.getItem(AUTH_RETURN_KEY);
   clearAuthReturnPath();
-  return path === ADMIN_AUTH_RETURN_PATH || path === "/groups" ? path : null;
+  return path === ADMIN_AUTH_RETURN_PATH || path === "/groups" || path === "/club" ? path : null;
 }

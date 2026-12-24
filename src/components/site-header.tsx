@@ -77,10 +77,10 @@ export function SiteHeader() {
           </Link>
 
           <Link
-            to="/groups"
+            to="/club"
             className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-sm font-bold text-primary transition-transform active:scale-95 md:hidden"
           >
-            모임 여행
+            재미로클럽
           </Link>
 
           {/* 왼쪽은 여행 고르기, 오른쪽은 내 예약 */}
@@ -98,8 +98,8 @@ export function SiteHeader() {
               >
                 투어 찾기
               </Link>
-              <Link to="/groups" className={navLink} activeProps={{ className: navLinkActive }}>
-                모임 여행
+              <Link to="/club" className={navLink} activeProps={{ className: navLinkActive }}>
+                재미로클럽
               </Link>
             </div>
             <div className="-mr-3 flex items-center gap-1 lg:-mr-4">

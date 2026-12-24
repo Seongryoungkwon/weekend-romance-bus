@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BusFront, CalendarCheck, ChevronRight, Gift, Mail, Phone, Ticket, Trash2 } from "lucide-react";
+import {
+  BusFront,
+  CalendarCheck,
+  ChevronRight,
+  Gift,
+  Mail,
+  Phone,
+  Ticket,
+  Trash2,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -88,6 +97,10 @@ function MyPage() {
         비회원 예약 서비스로 운영되며, 현재 기기에 저장된 최근 예약 기록과 리워드 혜택을 관리합니다.
       </p>
 
+      <Link to="/club" className="mt-5 block rounded-xl border border-border bg-card p-5">
+        <strong>재미로클럽 · 내 모임 관리 →</strong>
+        <p className="mt-1 text-sm">회원과 출석, 회비 장부, 정산, 공지와 투표</p>
+      </Link>
       <Link to="/groups" className="mt-5 block rounded-xl bg-navy p-5 text-navy-foreground">
         <strong>내 모임과 여행여권 보기 →</strong>
         <p className="mt-1 text-sm">모임 투표와 여행 준비, 공동경비, 다음 여행까지</p>
