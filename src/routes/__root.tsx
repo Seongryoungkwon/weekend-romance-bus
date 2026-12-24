@@ -121,7 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "재미로여행" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#1c2b52" },
+      { name: "theme-color", content: "#ffffff" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "재미로여행" },
@@ -210,7 +210,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
         {/* 하단 탭바에 가려지지 않도록 모바일에서 여백을 둡니다. */}
-        <div className="h-24 md:hidden" aria-hidden="true" />
+        <div className="h-24 lg:hidden" aria-hidden="true" />
       </div>
       <BottomTabBar />
       <Toaster position="top-center" richColors />

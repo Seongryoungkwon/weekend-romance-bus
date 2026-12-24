@@ -22,13 +22,16 @@ export function BottomTabBar() {
   const isLookup = pathname.startsWith("/lookup");
   const isMypage = pathname.startsWith("/mypage");
 
+  // 투어 상세는 화면 아래에 예약 버튼이 고정되므로 메뉴를 겹치지 않습니다.
+  if (/^\/tours\/[^/]+/.test(pathname)) return null;
+
   return (
     <>
       <nav
         aria-label="주요 메뉴"
-        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border border-border/90 bg-card/95 shadow-lift backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="mx-auto grid h-15 max-w-md grid-cols-5 items-center px-1.5">
+        <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-1.5">
           <TabItem to="/" active={isHome} icon={Home} label="홈" />
           <TabItem
             to="/tours"
@@ -87,7 +90,7 @@ function TabItem({
   badge?: ReactNode;
 }) {
   const className = cn(
-    "group relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-semibold tracking-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
+    "group relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-bold tracking-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
     active ? "text-primary" : "text-muted-foreground hover:text-foreground",
   );
 
@@ -96,11 +99,12 @@ function TabItem({
       <span
         className={cn(
           "relative flex h-7 w-10 items-center justify-center rounded-lg transition-colors duration-150 motion-reduce:transition-none",
-          active ? "bg-accent text-primary" : "bg-transparent",
+          active ? "text-primary" : "",
         )}
       >
         <Icon
-          className="h-4.5 w-4.5 transition-transform duration-150 group-active:scale-92 motion-reduce:transition-none"
+          strokeWidth={active ? 2.6 : 2}
+          className="h-6 w-6 transition-transform duration-150 group-active:scale-92 motion-reduce:transition-none"
           aria-hidden="true"
         />
         {badge}

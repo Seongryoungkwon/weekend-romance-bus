@@ -41,11 +41,11 @@ export function SiteHeader() {
         )}
       >
         {/* 엔터프라이즈 상단 안내 바 (데스크톱) */}
-        <div className="hidden border-b border-navy-foreground/10 bg-navy text-navy-foreground/85 md:block">
+        <div className="hidden border-b border-primary/10 bg-accent text-foreground/80 md:block">
           <div className="mx-auto flex h-8 w-full max-w-6xl items-center justify-between px-4 text-xs">
             <div className="flex items-center gap-4">
-              <span className="inline-flex items-center gap-1.5 font-medium text-navy-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 토스페이먼츠 안전결제 · 최소인원 미달 시 100% 전액 환불
               </span>
             </div>
@@ -53,7 +53,7 @@ export function SiteHeader() {
               {supportPhone ? (
                 <a
                   href={`tel:${supportPhone}`}
-                  className="inline-flex items-center gap-1 text-navy-foreground/75 hover:text-navy-foreground"
+                  className="inline-flex items-center gap-1 text-foreground/75 hover:text-foreground"
                 >
                   <Phone className="h-3 w-3" aria-hidden="true" />
                   고객센터 {supportPhone}
@@ -61,16 +61,16 @@ export function SiteHeader() {
               ) : (
                 <a
                   href={`mailto:${BUSINESS.email}`}
-                  className="inline-flex items-center gap-1 text-navy-foreground/75 hover:text-navy-foreground"
+                  className="inline-flex items-center gap-1 text-foreground/75 hover:text-foreground"
                 >
                   <Mail className="h-3 w-3" aria-hidden="true" />
                   문의 {BUSINESS.email}
                 </a>
               )}
-              <span className="h-3 w-px bg-navy-foreground/20" aria-hidden="true" />
+              <span className="h-3 w-px bg-foreground/20" aria-hidden="true" />
               <Link
                 to="/admin"
-                className="text-navy-foreground/75 transition-colors hover:text-navy-foreground"
+                className="text-foreground/75 transition-colors hover:text-foreground"
               >
                 운영 콘솔
               </Link>
@@ -209,40 +209,40 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-border bg-navy text-navy-foreground">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12">
+    <footer className="mt-10 md:mt-20 border-t border-border bg-sand text-foreground">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
         <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1.2fr]">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-navy-foreground">
+              <span className="flex h-8 w-8 items-center justify-center brand-gradient rounded-lg text-primary-foreground">
                 <Bus className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="text-base font-bold tracking-tight">재미로여행</span>
             </div>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-navy-foreground/75">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-foreground/75">
               주말 하루, 자차 없이 떠나는 프리미엄 근교 당일치기 테마 버스투어. 실시간 잔여 좌석
               확인부터 안전한 전자결제까지 한 번에 예약하세요.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-navy-foreground/70">
-              <span className="rounded border border-white/12 bg-white/5 px-2.5 py-1">
+            <div className="mt-4 flex flex-wrap gap-2 text-xs text-foreground/70">
+              <span className="rounded border border-border bg-card px-2.5 py-1">
                 실시간 좌석 배정 시스템
               </span>
-              <span className="rounded border border-white/12 bg-white/5 px-2.5 py-1">
+              <span className="rounded border border-border bg-card px-2.5 py-1">
                 최소출발 미달 100% 환불
               </span>
             </div>
           </div>
 
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-navy-foreground/55 uppercase">
+          <div className="hidden md:block">
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               바로가기
             </p>
-            <ul className="mt-3 space-y-2 text-sm text-navy-foreground/80">
+            <ul className="mt-3 space-y-2 text-sm text-foreground/80">
               <li>
                 <Link
                   to="/tours"
                   search={{ q: "", date: "", theme: "", price: "all" }}
-                  className="transition-colors hover:text-white"
+                  className="transition-colors hover:text-primary"
                 >
                   주말 투어 전체보기
                 </Link>
@@ -251,18 +251,18 @@ export function SiteFooter() {
                 <Link
                   to="/status"
                   search={{ rnum: "" }}
-                  className="transition-colors hover:text-white"
+                  className="transition-colors hover:text-primary"
                 >
                   투어 출발상태 실시간 조회
                 </Link>
               </li>
               <li>
-                <Link to="/lookup" className="transition-colors hover:text-white">
+                <Link to="/lookup" className="transition-colors hover:text-primary">
                   비회원 예약 조회 · 취소
                 </Link>
               </li>
               <li>
-                <Link to="/mypage" className="transition-colors hover:text-white">
+                <Link to="/mypage" className="transition-colors hover:text-primary">
                   마이페이지 · 재참여 혜택
                 </Link>
               </li>
@@ -270,24 +270,24 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-wider text-navy-foreground/55 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               고객 문의
             </p>
             {supportPhone && (
               <a
                 href={`tel:${supportPhone}`}
-                className="mt-2.5 block text-xl font-bold tracking-tight text-white tabular-nums"
+                className="mt-2.5 block text-xl font-bold tracking-tight text-foreground tabular-nums"
               >
                 {supportPhone}
               </a>
             )}
             <a
               href={`mailto:${BUSINESS.email}`}
-              className="mt-2.5 block text-sm font-semibold break-all text-white hover:underline"
+              className="mt-2.5 block text-sm font-semibold break-all text-foreground hover:underline"
             >
               {BUSINESS.email}
             </a>
-            <p className="mt-3 text-xs leading-relaxed text-navy-foreground/65">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               모든 결제는 토스페이먼츠 보안 결제망을 통해 안전하게 처리되며, 출발 3일 전까지 전액
               환불 규정이 적용됩니다.
             </p>
@@ -296,69 +296,69 @@ export function SiteFooter() {
 
         <nav
           aria-label="약관 및 정책"
-          className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-6 text-sm text-navy-foreground/80"
+          className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-6 text-sm text-foreground/80"
         >
-          <Link to="/terms" className="transition-colors hover:text-white">
+          <Link to="/terms" className="transition-colors hover:text-primary">
             이용약관
           </Link>
-          <Link to="/privacy" className="font-bold text-white hover:underline">
+          <Link to="/privacy" className="font-bold text-foreground hover:underline">
             개인정보처리방침
           </Link>
-          <Link to="/refund" className="transition-colors hover:text-white">
+          <Link to="/refund" className="transition-colors hover:text-primary">
             취소·환불 규정
           </Link>
         </nav>
 
-        <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed break-keep text-navy-foreground/65 sm:grid-cols-2">
+        <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed break-keep text-muted-foreground sm:grid-cols-2">
           <div className="flex gap-1.5">
-            <dt className="shrink-0 text-navy-foreground/45">상호</dt>
+            <dt className="shrink-0 text-muted-foreground">상호</dt>
             <dd>
               {BUSINESS.companyName} ({BUSINESS.companyNameEn})
             </dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="shrink-0 text-navy-foreground/45">대표자</dt>
+            <dt className="shrink-0 text-muted-foreground">대표자</dt>
             <dd>{BUSINESS.representative}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="shrink-0 text-navy-foreground/45">사업자등록번호</dt>
+            <dt className="shrink-0 text-muted-foreground">사업자등록번호</dt>
             <dd className="tabular-nums">
               {BUSINESS.businessNumber}{" "}
               <a
                 href={ftcBusinessInfoUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="whitespace-nowrap underline underline-offset-2 hover:text-white"
+                className="whitespace-nowrap underline underline-offset-2 hover:text-primary"
               >
                 사업자정보 확인
               </a>
             </dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="shrink-0 text-navy-foreground/45">통신판매업</dt>
+            <dt className="shrink-0 text-muted-foreground">통신판매업</dt>
             <dd>{mailOrderLabel()}</dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="shrink-0 text-navy-foreground/45">관광사업 등록</dt>
+            <dt className="shrink-0 text-muted-foreground">관광사업 등록</dt>
             <dd>
               {BUSINESS.tourismLicense} ({BUSINESS.tourismLicenseIssuer})
             </dd>
           </div>
           <div className="flex gap-1.5">
-            <dt className="shrink-0 text-navy-foreground/45">문의</dt>
+            <dt className="shrink-0 text-muted-foreground">문의</dt>
             <dd className="break-all">
-              <a href={`mailto:${BUSINESS.email}`} className="hover:text-white">
+              <a href={`mailto:${BUSINESS.email}`} className="hover:text-primary">
                 {BUSINESS.email}
               </a>
             </dd>
           </div>
           <div className="flex gap-1.5 sm:col-span-2">
-            <dt className="shrink-0 text-navy-foreground/45">주소</dt>
+            <dt className="shrink-0 text-muted-foreground">주소</dt>
             <dd>{BUSINESS.address}</dd>
           </div>
         </dl>
 
-        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-white/10 pt-5 text-xs text-navy-foreground/50 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} 재미로여행. All rights reserved.</p>
           <p>안전한 여행 · 투명한 정산 · 정시 출발 원칙</p>
         </div>

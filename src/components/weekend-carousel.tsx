@@ -3,8 +3,9 @@ import { Link } from "@tanstack/react-router";
 import useEmblaCarousel from "embla-carousel-react";
 import { CalendarDays, Pause, Play, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatPrice, isAlmostFull } from "@/lib/format";
-import { reservedCount, type Tour } from "@/lib/tours";
+import { formatDate, formatPrice } from "@/lib/format";
+import { getTourStage, TOUR_STAGE_COLOR, TOUR_STAGE_LABEL } from "@/lib/tour-stage";
+import type { Tour } from "@/lib/tours";
 
 const AUTOPLAY_MS = 4500;
 
@@ -58,13 +59,12 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
 
   return (
     <section aria-labelledby="featured-tours-title" className="px-4">
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-lift sm:p-5">
+      <div>
         <div className="mb-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="h-4 w-1 rounded-full bg-primary" aria-hidden="true" />
             <h2
               id="featured-tours-title"
-              className="text-sm font-bold tracking-tight text-foreground sm:text-base"
+              className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl"
             >
               이번 주 핵심 추천 노선
             </h2>
@@ -99,8 +99,7 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="-ml-3 flex touch-pan-y">
             {tours.map((tour, i) => {
-              const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
-              const confirmed = reservedCount(tour) >= tour.min_departure_count;
+              const stage = getTourStage(tour);
               return (
                 <div
                   key={tour.id}
@@ -110,7 +109,7 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
                     to="/tours/$tourId"
                     params={{ tourId: tour.id }}
                     onClick={stopOnTap}
-                    className="group relative block aspect-[16/10] overflow-hidden rounded-xl border border-border/60 bg-navy"
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-navy"
                   >
                     <img
                       src={tour.cover_image}
@@ -123,34 +122,30 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
                     <div className="photo-overlay absolute inset-0" />
 
                     <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                      <span className="rounded bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+                      <span className="rounded-full bg-card/95 px-2.5 py-1 text-xs font-bold text-foreground">
                         {tour.region} · {tour.theme}
                       </span>
-                      {almostFull ? (
-                        <span className="rounded bg-destructive px-2 py-0.5 text-[11px] font-semibold text-destructive-foreground tabular-nums">
-                          잔여 {tour.remaining_seats}석
-                        </span>
-                      ) : confirmed ? (
-                        <span className="rounded bg-forest px-2 py-0.5 text-[11px] font-semibold text-forest-foreground">
-                          출발확정
-                        </span>
-                      ) : null}
+                      <span
+                        className={`rounded-full px-3 py-1 text-sm font-extrabold ${TOUR_STAGE_COLOR[stage].solid}`}
+                      >
+                        {TOUR_STAGE_LABEL[stage]}
+                      </span>
                     </div>
 
-                    <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
-                      <p className="inline-flex items-center gap-1 text-[11px] font-medium text-white/80 tabular-nums">
+                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                      <p className="inline-flex items-center gap-1 text-sm font-semibold text-white tabular-nums">
                         <CalendarDays className="h-3 w-3" aria-hidden="true" />
                         {formatDate(tour.depart_date)} 출발
                       </p>
-                      <h3 className="mt-0.5 truncate text-base font-bold tracking-tight">
+                      <h3 className="mt-1 line-clamp-2 text-2xl font-extrabold leading-snug break-keep">
                         {tour.title}
                       </h3>
                       <div className="mt-1.5 flex items-baseline justify-between gap-2 border-t border-white/15 pt-1.5 tabular-nums">
-                        <span className="inline-flex items-center gap-1 text-xs text-white/80">
+                        <span className="inline-flex items-center gap-1 text-sm text-white/90">
                           <Users className="h-3 w-3" aria-hidden="true" />
                           잔여 {tour.remaining_seats}석
                         </span>
-                        <span className="text-sm font-bold">{formatPrice(tour.price)}</span>
+                        <span className="text-lg font-extrabold">{formatPrice(tour.price)}</span>
                       </div>
                     </div>
                   </Link>

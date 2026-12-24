@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { TourDatePicker } from "@/components/tour-date-picker";
+import { DateStrip } from "@/components/date-strip";
+import { TourListItem } from "@/components/tour-list-item";
 import { TourCard } from "@/components/tour-card";
 import { CollapsingTitle } from "@/components/collapsing-title";
 import { allBoardingPointsQuery } from "@/lib/boarding-points";
@@ -132,11 +134,11 @@ function TourList() {
   const activeCount = (theme ? 1 : 0) + (price !== "all" ? 1 : 0) + (boarding !== "all" ? 1 : 0);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-8 md:py-10">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <CollapsingTitle>투어 전체 일정 · 조건 검색</CollapsingTitle>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <CollapsingTitle>투어 찾기</CollapsingTitle>
+          <p className="mt-1.5 hidden text-sm text-muted-foreground md:block">
             출발일·승차지·테마·가격대를 조합해 실시간 잔여 좌석을 조회하세요.
           </p>
         </div>
@@ -149,7 +151,7 @@ function TourList() {
       </div>
 
       {/* 통합 필터 콘솔 */}
-      <div className="mt-5 space-y-3.5 rounded-xl border border-border bg-card p-4 shadow-soft sm:p-5">
+      <div className="mt-3 space-y-3.5 md:mt-5 md:rounded-xl md:border md:border-border md:bg-card md:p-5 md:shadow-soft">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
@@ -161,23 +163,28 @@ function TourList() {
               onChange={(e) => update({ q: e.target.value })}
               placeholder="지역, 투어명, 테마 키워드 검색"
               maxLength={30}
-              className="pl-9"
+              className="h-12 rounded-2xl border-0 bg-secondary pl-10 md:h-10 md:rounded-lg md:border md:bg-card md:pl-9"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
+            <div className="hidden md:block">
+              <TourDatePicker value={date} onChange={(value) => update({ date: value })} />
+            </div>
 
             <Select
               value={boarding}
               onValueChange={(value) => update({ boarding: value, date: "" })}
             >
-              <SelectTrigger className="w-full min-[420px]:w-42" aria-label="탑승지 필터">
+              <SelectTrigger
+                className="min-w-0 flex-1 md:w-42 md:flex-none"
+                aria-label="탑승지 필터"
+              >
                 <MapPin className="mr-1 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <SelectValue placeholder="탑승지 전체" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">탑승지 전체</SelectItem>
+                <SelectItem value="all">탑승지</SelectItem>
                 {boardingOptions.map((place) => (
                   <SelectItem key={place} value={place}>
                     {place}
@@ -206,7 +213,7 @@ function TourList() {
               onClick={() => setFilterOpen(true)}
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              상세필터
+              <span className="sr-only">상세</span>필터
               {activeCount > 0 && (
                 <span className="ml-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded bg-primary px-1 text-[11px] font-bold text-primary-foreground tabular-nums">
                   {activeCount}
@@ -226,7 +233,7 @@ function TourList() {
                 aria-pressed={view === "list"}
                 onClick={() => update({ view: "list" })}
               >
-                <List aria-hidden="true" /> 목록형
+                <List aria-hidden="true" /> 목록
               </Button>
               <Button
                 type="button"
@@ -238,11 +245,21 @@ function TourList() {
                   update({ view: "calendar", date: date || nearestUpcomingDate || "" })
                 }
               >
-                <CalendarDays aria-hidden="true" /> 달력형
+                <CalendarDays aria-hidden="true" /> 달력
               </Button>
             </div>
           </div>
         </div>
+
+        {view === "list" && (
+          <div className="md:hidden">
+            <DateStrip
+              tours={matchingTours}
+              value={date}
+              onChange={(value) => update({ date: value })}
+            />
+          </div>
+        )}
 
         {/* 데스크톱 인라인 테마 탭 바 */}
         <div className="hidden flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 md:flex">
@@ -384,11 +401,18 @@ function TourList() {
           </Button>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((tour) => (
-            <TourCard key={tour.id} tour={tour} />
-          ))}
-        </div>
+        <>
+          <div className="mt-2 divide-y divide-border md:hidden">
+            {filtered.map((tour) => (
+              <TourListItem key={tour.id} tour={tour} />
+            ))}
+          </div>
+          <div className="mt-6 hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((tour) => (
+              <TourCard key={tour.id} tour={tour} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
@@ -425,8 +449,9 @@ function CalendarTourView({
   const dateStatuses = useMemo(() => {
     const map = new Map<string, TourStage>();
     const priority: Record<TourStage, number> = {
-      almostFull: 4,
-      confirmed: 3,
+      almostFull: 5,
+      confirmed: 4,
+      likely: 3,
       recruiting: 2,
       closed: 1,
     };
@@ -446,6 +471,7 @@ function CalendarTourView({
     const groups: Record<TourStage, Date[]> = {
       almostFull: [],
       confirmed: [],
+      likely: [],
       recruiting: [],
       closed: [],
     };
@@ -491,8 +517,9 @@ function CalendarTourView({
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <LegendItem color="bg-destructive" label={TOUR_STAGE_LABEL.almostFull} />
-            <LegendItem color="bg-forest" label={TOUR_STAGE_LABEL.confirmed} />
-            <LegendItem color="bg-primary" label={TOUR_STAGE_LABEL.recruiting} />
+            <LegendItem color="bg-stage-confirmed" label={TOUR_STAGE_LABEL.confirmed} />
+            <LegendItem color="bg-stage-likely" label={TOUR_STAGE_LABEL.likely} />
+            <LegendItem color="bg-stage-recruiting" label={TOUR_STAGE_LABEL.recruiting} />
             <LegendItem color="bg-muted-foreground/60" label={TOUR_STAGE_LABEL.closed} />
           </div>
         </div>
@@ -549,12 +576,13 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 }
 
 function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
-  const { almostFull, confirmed, recruiting, closed } = props.modifiers;
+  const { almostFull, confirmed, likely, recruiting, closed } = props.modifiers;
 
   let dotColor = "";
   if (almostFull) dotColor = "after:bg-destructive";
-  else if (confirmed) dotColor = "after:bg-forest";
-  else if (recruiting) dotColor = "after:bg-primary";
+  else if (confirmed) dotColor = "after:bg-stage-confirmed";
+  else if (likely) dotColor = "after:bg-stage-likely";
+  else if (recruiting) dotColor = "after:bg-stage-recruiting";
   else if (closed) dotColor = "after:bg-muted-foreground/60";
 
   return (
@@ -563,7 +591,7 @@ function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayBut
       className={
         dotColor
           ? cn(
-              "relative after:absolute after:bottom-1 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full data-[selected-single=true]:after:ring-1 data-[selected-single=true]:after:ring-primary-foreground",
+              "relative after:absolute after:bottom-1 after:left-1/2 after:size-2 after:-translate-x-1/2 after:rounded-full data-[selected-single=true]:after:ring-1 data-[selected-single=true]:after:ring-primary-foreground",
               dotColor,
             )
           : undefined
