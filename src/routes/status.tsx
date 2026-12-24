@@ -111,11 +111,7 @@ function StatusPage() {
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-8 sm:py-10">
-      <div className="flex items-center gap-2 text-xs font-semibold text-primary">
-        <BusFront className="h-4 w-4" aria-hidden="true" />
-        실시간 운행 판정 조회
-      </div>
-      <CollapsingTitle className="mt-1">투어 출발상태 확인</CollapsingTitle>
+      <CollapsingTitle>투어 출발상태 확인</CollapsingTitle>
       <p className="mt-1.5 text-sm text-muted-foreground">
         예약번호와 연락처 끝 4자리만으로 예약하신 회차의 출발확정 여부를 즉시 확인합니다.
       </p>

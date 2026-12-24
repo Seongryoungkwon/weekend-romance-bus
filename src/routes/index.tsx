@@ -4,7 +4,7 @@ import { GroupTripPrompt, TourLoadError } from "@/components/tour-availability";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { ArrowRight, BusFront, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, BusFront, Search } from "lucide-react";
 import { DepartureCalendar } from "@/components/departure-calendar";
 import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
@@ -98,11 +98,7 @@ function Home() {
           className="hidden aspect-[16/10] w-full rounded-3xl object-cover object-[60%_center] md:block lg:order-2 lg:aspect-[16/11]"
         />
         <div>
-          <span className="hidden items-center gap-1.5 text-sm font-bold text-primary md:inline-flex">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            WEEKEND BUS CONCIERGE · 실시간 좌석 확정
-          </span>
-          <h1 className="text-2xl font-extrabold leading-snug tracking-tight break-keep text-foreground md:mt-3 md:text-5xl md:leading-[1.18]">
+          <h1 className="text-2xl font-extrabold leading-snug tracking-tight break-keep text-foreground md:text-5xl md:leading-[1.18]">
             운전은 우리가, 주말의 여유는 온전히 그대에게
           </h1>
           <p className="mt-4 hidden text-base leading-relaxed break-keep md:block text-muted-foreground">
@@ -180,12 +176,7 @@ function Home() {
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-6 pt-8 sm:pt-10">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-            테마별 노선 카테고리
-          </h2>
-          <span className="hidden text-xs text-muted-foreground md:inline">
-            원하는 여행 스타일로 빠르게 분류하세요
-          </span>
+          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">테마로 고르기</h2>
         </div>
         <div className="mt-3.5">
           <ThemeChips />

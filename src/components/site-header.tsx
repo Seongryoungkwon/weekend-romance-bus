@@ -1,12 +1,16 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bus, Heart, Mail, Phone, ShieldCheck } from "lucide-react";
+import { Bus, Heart, User } from "lucide-react";
 import { BUSINESS, contactPhone, ftcBusinessInfoUrl, mailOrderLabel } from "@/lib/business-info";
 import { loadWishlist, subscribeWishlist } from "@/lib/wishlist";
 import { WishlistSheet } from "@/components/wishlist-sheet";
 import { cn } from "@/lib/utils";
 
 const supportPhone = contactPhone();
+
+const navLink =
+  "inline-flex h-11 cursor-pointer items-center rounded-full px-3 text-base font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-secondary lg:px-4";
+const navLinkActive = "bg-accent text-primary";
 
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -40,52 +44,14 @@ export function SiteHeader() {
           isHome ? "sticky top-0 block" : "hidden md:block",
         )}
       >
-        {/* 엔터프라이즈 상단 안내 바 (데스크톱) */}
-        <div className="hidden border-b border-primary/10 bg-accent text-foreground/80 md:block">
-          <div className="mx-auto flex h-8 w-full max-w-6xl items-center justify-between px-4 text-xs">
-            <div className="flex items-center gap-4">
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                토스페이먼츠 안전결제 · 최소인원 미달 시 100% 전액 환불
-              </span>
-            </div>
-            <div className="flex items-center gap-4 tabular-nums">
-              {supportPhone ? (
-                <a
-                  href={`tel:${supportPhone}`}
-                  className="inline-flex items-center gap-1 text-foreground/75 hover:text-foreground"
-                >
-                  <Phone className="h-3 w-3" aria-hidden="true" />
-                  고객센터 {supportPhone}
-                </a>
-              ) : (
-                <a
-                  href={`mailto:${BUSINESS.email}`}
-                  className="inline-flex items-center gap-1 text-foreground/75 hover:text-foreground"
-                >
-                  <Mail className="h-3 w-3" aria-hidden="true" />
-                  문의 {BUSINESS.email}
-                </a>
-              )}
-              <span className="h-3 w-px bg-foreground/20" aria-hidden="true" />
-              <Link
-                to="/admin"
-                className="text-foreground/75 transition-colors hover:text-foreground"
-              >
-                운영 콘솔
-              </Link>
-            </div>
-          </div>
-        </div>
-
         {/* 메인 내비게이션 바 */}
         <div
           className={cn(
-            "mx-auto flex w-full max-w-6xl items-center justify-between px-4 transition-[height] duration-200 motion-reduce:transition-none md:h-15",
+            "mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 transition-[height] duration-200 motion-reduce:transition-none md:h-18 lg:gap-10",
             compact ? "h-12" : "h-15",
           )}
         >
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
             <span
               className={cn(
                 "brand-gradient flex shrink-0 items-center justify-center rounded-lg text-primary-foreground shadow-2xs transition-[width,height] duration-200 motion-reduce:transition-none md:h-9 md:w-9",
@@ -100,117 +66,75 @@ export function SiteHeader() {
                 aria-hidden="true"
               />
             </span>
-            <div className="flex items-baseline gap-2">
-              <span
-                className={cn(
-                  "origin-left font-bold tracking-tight text-foreground transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-lg",
-                  compact ? "scale-[0.97] text-base md:scale-100" : "scale-100 text-lg",
-                )}
-              >
-                재미로여행
-              </span>
-              <span className="hidden rounded bg-accent px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-accent-foreground uppercase sm:inline-block">
-                TOUR DESK
-              </span>
-            </div>
+            <span
+              className={cn(
+                "origin-left font-bold tracking-tight whitespace-nowrap text-foreground transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-xl",
+                compact ? "scale-[0.97] text-base md:scale-100" : "scale-100 text-lg",
+              )}
+            >
+              재미로여행
+            </span>
           </Link>
 
-          {/* 모바일 홈 우측 빠른 출발조회 링크 */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <Link
-              to="/groups"
-              className="rounded-md bg-accent px-2 py-1.5 text-xs font-bold text-primary"
-            >
-              모임 여행
-            </Link>
-            <Link
-              to="/status"
-              search={{ rnum: "" }}
-              className="rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
-            >
-              출발상태 확인
-            </Link>
-          </div>
+          <Link
+            to="/groups"
+            className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-sm font-bold text-primary transition-transform active:scale-95 md:hidden"
+          >
+            모임 여행
+          </Link>
 
-          {/* 데스크톱 내비게이션 */}
-          <nav className="hidden items-center gap-1 text-sm md:flex" aria-label="데스크톱 메뉴">
-            <Link
-              to="/groups"
-              className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-primary"
-            >
-              모임 여행
-            </Link>
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              className="rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{
-                className: "rounded-lg px-3 py-1.5 bg-accent text-accent-foreground font-semibold",
-              }}
-            >
-              홈
-            </Link>
-            <Link
-              to="/tours"
-              search={{ q: "", date: "", theme: "", price: "all" }}
-              className="rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{
-                className: "rounded-lg px-3 py-1.5 bg-accent text-accent-foreground font-semibold",
-              }}
-            >
-              투어 전체보기
-            </Link>
-            <Link
-              to="/status"
-              search={{ rnum: "" }}
-              className="rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{
-                className: "rounded-lg px-3 py-1.5 bg-accent text-accent-foreground font-semibold",
-              }}
-            >
-              출발상태 조회
-            </Link>
-            <Link
-              to="/lookup"
-              className="rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{
-                className: "rounded-lg px-3 py-1.5 bg-accent text-accent-foreground font-semibold",
-              }}
-            >
-              예약조회 · 취소
-            </Link>
-            <Link
-              to="/mypage"
-              className="rounded-lg px-3 py-1.5 font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{
-                className: "rounded-lg px-3 py-1.5 bg-accent text-accent-foreground font-semibold",
-              }}
-            >
-              마이페이지
-            </Link>
-
-            <span className="mx-1.5 h-4 w-px bg-border" aria-hidden="true" />
-
-            <button
-              type="button"
-              onClick={() => setWishlistOpen(true)}
-              aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
-            >
-              <Heart
-                className={cn(
-                  "h-3.5 w-3.5",
-                  wishlistCount > 0 ? "fill-destructive text-destructive" : "text-muted-foreground",
+          {/* 왼쪽은 여행 고르기, 오른쪽은 내 예약 */}
+          <nav
+            className="hidden flex-1 items-center justify-between md:flex"
+            aria-label="주요 메뉴"
+          >
+            <div className="flex items-center gap-1">
+              <Link
+                to="/tours"
+                search={{ q: "", date: "", theme: "", price: "all" }}
+                className={navLink}
+                activeOptions={{ includeSearch: false }}
+                activeProps={{ className: navLinkActive }}
+              >
+                투어 찾기
+              </Link>
+              <Link to="/groups" className={navLink} activeProps={{ className: navLinkActive }}>
+                모임 여행
+              </Link>
+            </div>
+            <div className="flex items-center gap-1">
+              <Link to="/lookup" className={navLink} activeProps={{ className: navLinkActive }}>
+                예약 조회
+              </Link>
+              <button
+                type="button"
+                onClick={() => setWishlistOpen(true)}
+                aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
+                className={cn(navLink, "gap-1.5")}
+              >
+                <Heart
+                  className={cn(
+                    "h-4.5 w-4.5",
+                    wishlistCount > 0 && "fill-destructive text-destructive",
+                  )}
+                  aria-hidden="true"
+                />
+                찜
+                {wishlistCount > 0 && (
+                  <span className="text-sm font-bold text-destructive tabular-nums">
+                    {wishlistCount > 99 ? "99+" : wishlistCount}
+                  </span>
                 )}
-                aria-hidden="true"
-              />
-              <span>찜</span>
-              {wishlistCount > 0 && (
-                <span className="rounded bg-primary px-1.5 py-0.5 text-[11px] font-bold text-primary-foreground tabular-nums">
-                  {wishlistCount > 99 ? "99+" : wishlistCount}
-                </span>
-              )}
-            </button>
+              </button>
+              <Link
+                to="/mypage"
+                className={cn(navLink, "gap-1.5")}
+                activeProps={{ className: navLinkActive }}
+              >
+                <User className="h-4.5 w-4.5" aria-hidden="true" />
+                마이페이지
+              </Link>
+            </div>
           </nav>
         </div>
       </header>
@@ -232,17 +156,8 @@ export function SiteFooter() {
               <span className="text-base font-bold tracking-tight">재미로여행</span>
             </div>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-foreground/75">
-              주말 하루, 자차 없이 떠나는 프리미엄 근교 당일치기 테마 버스투어. 실시간 잔여 좌석
-              확인부터 안전한 전자결제까지 한 번에 예약하세요.
+              주말 하루, 차 없이 버스로 다녀오는 근교 당일치기 여행입니다.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-foreground/70">
-              <span className="rounded border border-border bg-card px-2.5 py-1">
-                실시간 좌석 배정 시스템
-              </span>
-              <span className="rounded border border-border bg-card px-2.5 py-1">
-                최소출발 미달 100% 환불
-              </span>
-            </div>
           </div>
 
           <div className="hidden md:block">
@@ -370,10 +285,9 @@ export function SiteFooter() {
           </div>
         </dl>
 
-        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} 재미로여행. All rights reserved.</p>
-          <p>안전한 여행 · 투명한 정산 · 정시 출발 원칙</p>
-        </div>
+        <p className="mt-6 border-t border-border pt-5 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} 재미로여행
+        </p>
       </div>
     </footer>
   );
