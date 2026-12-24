@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBookingClosed } from "./booking-window";
+import { canBookTour, isBookingClosed } from "./booking-window";
 import { friendlyReservationError } from "./reservation-detail";
 
 describe("예약 마감 (출발 전날 23:59 한국시간까지)", () => {
@@ -13,7 +13,17 @@ describe("예약 마감 (출발 전날 23:59 한국시간까지)", () => {
   it("출발일이 지난 뒤에도 예약할 수 없다", () => {
     expect(isBookingClosed(depart, new Date("2026-12-06T10:00:00+09:00"))).toBe(true);
   });
+  it("홈과 검색에서는 전날까지만 잔여석이 있는 모집 중 회차를 센다", () => {
+    const tour = { depart_date: depart, status: "open", remaining_seats: 1 };
+    expect(canBookTour(tour, "2026-12-04")).toBe(true);
+    expect(canBookTour(tour, depart)).toBe(false);
+    expect(canBookTour(tour, "2026-12-06")).toBe(false);
+    expect(canBookTour({ ...tour, remaining_seats: 0 }, "2026-12-04")).toBe(false);
+    expect(canBookTour({ ...tour, status: "closed" }, "2026-12-04")).toBe(false);
+  });
   it("BOOKING_CLOSED 서버 에러를 안내 문구로 바꾼다", () => {
-    expect(friendlyReservationError("BOOKING_CLOSED")).toBe("예약이 마감된 투어예요. 출발 전날까지 예약할 수 있어요.");
+    expect(friendlyReservationError("BOOKING_CLOSED")).toBe(
+      "예약이 마감된 투어예요. 출발 전날까지 예약할 수 있어요.",
+    );
   });
 });

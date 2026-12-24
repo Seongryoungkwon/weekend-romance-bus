@@ -1,3 +1,4 @@
+import { PUBLIC_SITE_ORIGIN } from "@/lib/sitemap";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -83,7 +84,7 @@ export const Route = createFileRoute("/tours/$tourId")({
     const description = tour
       ? `${formatShortDate(tour.depart_date)} 출발 · ${tour.summary}`
       : "재미로여행의 다른 주말 투어를 확인해 주세요.";
-    const url = `https://weekend-romance-bus.lovable.app/tours/${encodeURIComponent(params.tourId)}`;
+    const url = `${PUBLIC_SITE_ORIGIN}/tours/${encodeURIComponent(params.tourId)}`;
     const localCovers = [
       "tour-gapyeong.jpg",
       "tour-ganghwa.jpg",
@@ -94,7 +95,7 @@ export const Route = createFileRoute("/tours/$tourId")({
     const filename = tour?.cover_image.replace(/^\/images\//, "");
     const image =
       filename && localCovers.includes(filename)
-        ? `https://weekend-romance-bus.lovable.app/images/share/${filename}`
+        ? `${PUBLIC_SITE_ORIGIN}/images/share/${filename}`
         : tour?.cover_image.startsWith("https://")
           ? tour.cover_image
           : undefined;
@@ -611,7 +612,9 @@ function TourDetail() {
 
             {/* 모집 달성 게이지 */}
             {tour.paid_seats == null ? (
-              <p className="mt-4 text-sm text-muted-foreground">결제 인원과 출발 여부를 확인 중입니다.</p>
+              <p className="mt-4 text-sm text-muted-foreground">
+                결제 인원과 출발 여부를 확인 중입니다.
+              </p>
             ) : (
               <div className="mt-4 rounded-lg border border-border/70 bg-card p-3.5 tabular-nums">
                 <div className="flex flex-wrap items-baseline justify-between gap-1 text-xs sm:text-sm">

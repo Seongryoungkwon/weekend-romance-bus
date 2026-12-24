@@ -1,7 +1,10 @@
+import { canBookTour } from "@/lib/booking-window";
+import { koreaToday } from "@/lib/reviews";
+import { GroupTripPrompt, TourLoadError } from "@/components/tour-availability";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
-import { format, isValid, parseISO, startOfDay, startOfMonth } from "date-fns";
+import { format, isValid, parseISO, startOfMonth } from "date-fns";
 import { ko } from "date-fns/locale";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
@@ -66,9 +69,13 @@ export const Route = createFileRoute("/tours/")({
 function TourList() {
   const { q, date, theme, price, view, boarding } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data: tours = [], isLoading } = useQuery(toursQuery);
-  const { data: boardingPoints = [], isLoading: boardingPointsLoading } =
-    useQuery(allBoardingPointsQuery);
+  const { data: tours = [], isLoading, isError, refetch } = useQuery(toursQuery);
+  const {
+    data: boardingPoints = [],
+    isLoading: boardingPointsLoading,
+    isError: boardingError,
+    refetch: retryBoarding,
+  } = useQuery(allBoardingPointsQuery);
   const [filterOpen, setFilterOpen] = useState(false);
 
   const range = PRICE_RANGES.find((r) => r.key === price) ?? PRICE_RANGES[0];
@@ -99,18 +106,16 @@ function TourList() {
   });
 
   const filtered = matchingTours.filter((tour) => !date || tour.depart_date === date);
-  const openCount = filtered.filter((t) => t.status === "open" && t.remaining_seats > 0).length;
+  const today = koreaToday();
+  const openCount = filtered.filter((tour) => canBookTour(tour, today)).length;
+  const loadError = isError || (boarding !== "all" && boardingError);
   const selectedDate = parseDate(date);
 
   const availableDateStrings = [...new Set(matchingTours.map((tour) => tour.depart_date))].sort();
-  const nearestUpcomingDate = availableDateStrings.find(
-    (tourDate) => tourDate >= format(new Date(), "yyyy-MM-dd"),
-  );
+  const nearestUpcomingDate = availableDateStrings.find((tourDate) => tourDate > today);
   const selectedTours = date ? matchingTours.filter((tour) => tour.depart_date === date) : [];
   const nextDate = date
-    ? availableDateStrings.find(
-        (tourDate) => tourDate > date && tourDate >= format(new Date(), "yyyy-MM-dd"),
-      )
+    ? availableDateStrings.find((tourDate) => tourDate > date && tourDate > today)
     : nearestUpcomingDate;
 
   const update = (
@@ -142,7 +147,7 @@ function TourList() {
             출발일·승차지·테마·가격대를 조합해 실시간 잔여 좌석을 조회하세요.
           </p>
         </div>
-        {!isLoading && (
+        {!isLoading && !loadError && !boardingPointsLoading && (
           <p className="text-xs font-semibold text-muted-foreground tabular-nums">
             조회 노선 <span className="text-foreground">{filtered.length}</span>건 · 예약 가능{" "}
             <span className="text-primary">{openCount}</span>건
@@ -368,7 +373,23 @@ function TourList() {
         </SheetContent>
       </Sheet>
 
-      {isLoading || boardingPointsLoading ? (
+      {!isLoading &&
+        !boardingPointsLoading &&
+        !loadError &&
+        !tours.some((tour) => canBookTour(tour, today)) && (
+          <div className="mt-5">
+            <GroupTripPrompt />
+          </div>
+        )}
+
+      {loadError ? (
+        <TourLoadError
+          retry={() => {
+            if (isError) void refetch();
+            if (boardingError) void retryBoarding();
+          }}
+        />
+      ) : isLoading || boardingPointsLoading ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <div key={n} className="h-80 animate-pulse rounded-xl border border-border bg-card" />
@@ -437,7 +458,7 @@ function CalendarTourView({
   nextDate: string | undefined;
   onSelect: (value: string) => void;
 }) {
-  const today = startOfDay(new Date());
+  const today = parseISO(koreaToday());
   const [month, setMonth] = useState<Date>(() => selectedDate || startOfMonth(today));
 
   useEffect(() => {

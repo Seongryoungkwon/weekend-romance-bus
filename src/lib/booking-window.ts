@@ -9,3 +9,11 @@ export function isBookingClosed(departDate: string, now = new Date()): boolean {
 }
 
 export const BOOKING_CLOSED_MESSAGE = "예약이 마감된 투어예요. 출발 전날까지 예약할 수 있어요.";
+
+/** 홈과 검색 목록, 카드 모두 상세 화면과 같은 한국 날짜를 적용합니다. */
+export function canBookTour(
+  tour: { status: string; remaining_seats: number; depart_date: string },
+  today = koreaToday(),
+) {
+  return tour.status === "open" && tour.remaining_seats > 0 && tour.depart_date > today;
+}

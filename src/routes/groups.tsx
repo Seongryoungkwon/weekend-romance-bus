@@ -6,8 +6,10 @@ import { CalendarCheck, NotebookPen, Stamp, Users } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { getSurveyPreview } from "@/lib/survey-preview.functions";
+import { formatFullDate, formatPrice } from "@/lib/format";
 import { travelDb } from "@/lib/group-rpc";
-import { lovable } from "@/integrations/lovable";
+import { startGoogleLogin } from "@/lib/google-login";
 import { rememberAuthReturnPath, clearAuthReturnPath } from "@/lib/auth-return";
 import { getGroupRoom, updateGroup } from "@/lib/group-travel.functions";
 import { str, memberInput, type MemberAction } from "@/lib/group-travel";
@@ -120,11 +122,65 @@ function Groups() {
       ) : uid ? (
         <Workspace key={uid + (survey ?? "")} uid={uid} invite={invite} />
       ) : (
-        <SignIn invite={invite} />
+        <>
+          {survey && !invite && <SurveyPreview id={survey} />}
+          <SignIn invite={invite} />
+        </>
       )}
     </main>
   );
 }
+function SurveyPreview({ id }: { id: string }) {
+  const read = useServerFn(getSurveyPreview);
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["survey-preview", id],
+    queryFn: () => read({ data: id }),
+    retry: false,
+    gcTime: 0,
+    refetchInterval: 60_000,
+  });
+  if (isPending) return <p role="status">사전 조사 일정을 확인하고 있어요…</p>;
+  if (isError)
+    return (
+      <p role="alert">
+        조사 일정을 불러오지 못했어요.{" "}
+        <button className={ghost} onClick={() => void refetch()}>
+          다시 확인
+        </button>
+      </p>
+    );
+  if (!data)
+    return (
+      <p role="status">종료됐거나 유효하지 않은 조사예요. 모임에서 최신 일정을 확인해 주세요.</p>
+    );
+  return (
+    <Panel
+      title={data.title}
+      extra={<span className="text-sm font-bold text-primary">사전 수요조사</span>}
+    >
+      <div className="flex flex-wrap gap-2">
+        {[data.first, data.second].map((date) => (
+          <time key={date} dateTime={date} className="rounded-lg bg-accent px-3 py-2 font-semibold">
+            {formatFullDate(date)}
+          </time>
+        ))}
+      </div>
+      <p className="break-keep font-semibold">
+        예상 여행비 1인 {formatPrice(data.price)}
+        {data.first === "2027-01-23" && data.title.includes("군산") && (
+          <span className="block mt-1 text-sm font-medium">
+            부평·송내 출발 예정 · 점심 별도 1만~1만 5천 원 예상
+          </span>
+        )}
+      </p>
+      <p className={note}>
+        두 날짜 모두 선택할 수 있어요. 지금은 예약금 없이 의견만 받으며 좌석과 출발은 확정되지
+        않아요. 총무님은 로그인 후 모임을 만들고, 일행은 총무님의 초대 링크로 참여해 주세요.
+      </p>
+    </Panel>
+  );
+}
+
 function SignIn({ invite }: { invite: string | undefined }) {
   const { survey } = Route.useSearch();
   const [email, setEmail] = useState(""),
@@ -142,10 +198,7 @@ function SignIn({ invite }: { invite: string | undefined }) {
           sessionStorage.setItem(inviteKey, query.toString());
         } else sessionStorage.removeItem(inviteKey);
         rememberAuthReturnPath("/groups");
-        const r = await lovable.auth.signInWithOAuth("google", {
-          redirect_uri: location.origin,
-          extraParams: { prompt: "select_account" },
-        });
+        const r = await startGoogleLogin();
         if (r.error) throw r.error;
       } else if (!sent) {
         const r = await supabase.auth.signInWithOtp({
@@ -337,6 +390,14 @@ function Workspace({ uid, invite }: { uid: string; invite: string | undefined })
         >
           다시 불러오기
         </button>
+      </Panel>
+    );
+  if (data && survey && !invite && !data.campaigns.some((c) => c.id === survey))
+    return (
+      <Panel title="조사 링크를 찾을 수 없어요">
+        <Link to="/groups" search={{}} className={ghost}>
+          내 모임으로 이동
+        </Link>
       </Panel>
     );
   if (

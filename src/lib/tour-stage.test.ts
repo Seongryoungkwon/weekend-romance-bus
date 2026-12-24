@@ -10,6 +10,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 const tour = {
   id: "t",
+  depart_date: "2099-12-30",
   status: "open",
   total_seats: 27,
   remaining_seats: 7,
@@ -19,6 +20,9 @@ const tour = {
 } as Tour;
 
 describe("모집 상태와 모임 출발 승인", () => {
+  it("정원이 남아도 출발일이 지난 경우 마감으로 표시한다", () => {
+    expect(getTourStage({ ...tour, depart_date: "2001-01-01" })).toBe("closed");
+  });
   it("출발유력 색상은 유지하되 보류석을 결제로 세지 않는다", () => {
     expect(getTourStage(tour)).toBe("likely");
     expect(TOUR_STAGE_COLOR.likely.solid).toBeTruthy();

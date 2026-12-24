@@ -1,3 +1,6 @@
+import { canBookTour } from "@/lib/booking-window";
+import { koreaToday } from "@/lib/reviews";
+import { GroupTripPrompt, TourLoadError } from "@/components/tour-availability";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -35,19 +38,13 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-function fmtDate(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 function Home() {
-  const { data: tours = [], isLoading } = useQuery(toursQuery);
-  const today = fmtDate(new Date());
+  const { data: tours = [], isLoading, isError, refetch } = useQuery(toursQuery);
+  const today = koreaToday();
   const openTours = useMemo(
     () =>
       tours
-        .filter(
-          (tour) => tour.status === "open" && tour.remaining_seats > 0 && tour.depart_date >= today,
-        )
+        .filter((tour) => canBookTour(tour, today))
         .sort((a, b) => a.depart_date.localeCompare(b.depart_date)),
     [today, tours],
   );
@@ -145,25 +142,30 @@ function Home() {
             <div>
               <dt className="text-sm text-muted-foreground">모집 중</dt>
               <dd className="mt-0.5 text-2xl font-extrabold text-primary">
-                {isLoading ? "-" : `${openTours.length}건`}
+                {isLoading || isError ? "-" : `${openTours.length}건`}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">출발확정 · 유력</dt>
               <dd className="mt-0.5 text-2xl font-extrabold text-stage-confirmed">
-                {isLoading ? "-" : `${confirmedOrLikely.length}건`}
+                {isLoading || isError ? "-" : `${confirmedOrLikely.length}건`}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">마감 임박</dt>
               <dd className="mt-0.5 text-2xl font-extrabold text-destructive">
-                {isLoading ? "-" : `${almostFull.length}건`}
+                {isLoading || isError ? "-" : `${almostFull.length}건`}
               </dd>
             </div>
           </dl>
         </div>
       </section>
 
+      {!isLoading && !isError && !openTours.length && (
+        <div className="mx-auto mt-6 w-full max-w-6xl px-4">
+          <GroupTripPrompt />
+        </div>
+      )}
       {!isLoading && openTours.length > 0 && (
         <div className="mx-auto mt-6 w-full max-w-6xl px-4 md:mt-14">
           <DepartureCalendar tours={openTours} today={today} />
@@ -200,23 +202,9 @@ function Home() {
               />
             ))}
           </div>
-        ) : openTours.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-card py-16 text-center">
-            <p className="text-sm font-medium text-foreground">
-              현재 모집 중인 주말 출발 일정이 준비 중입니다.
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              지난 일정이나 전체 노선 목록을 먼저 확인해 보세요.
-            </p>
-            <Link
-              to="/tours"
-              search={{ q: "", date: "", theme: "", price: "all" }}
-              className="mt-4 inline-flex h-9 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground"
-            >
-              전체 투어 보기
-            </Link>
-          </div>
-        ) : (
+        ) : isError ? (
+          <TourLoadError retry={() => void refetch()} />
+        ) : openTours.length === 0 ? null : (
           <>
             <TourRow
               title="마감임박 노선"

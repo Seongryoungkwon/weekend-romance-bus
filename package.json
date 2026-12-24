@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:node": "node --env-file-if-exists=.env.standalone.local scripts/build-node.mjs",
+    "start:node": "node --env-file-if-exists=.env.runtime.local .output/start.mjs",
+    "test:node": "node --test scripts/standalone.check.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

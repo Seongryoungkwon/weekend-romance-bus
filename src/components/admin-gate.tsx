@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { startGoogleLogin } from "@/lib/google-login";
 import { ADMIN_DENIED_MESSAGE } from "@/lib/admin-access";
 import { getMyAdminStatus } from "@/lib/admin-session.functions";
 import {
@@ -68,10 +68,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
   async function signInWithGoogle() {
     setBusy(true);
     rememberAuthReturnPath(ADMIN_AUTH_RETURN_PATH);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-      extraParams: { prompt: "select_account" },
-    });
+    const result = await startGoogleLogin().catch(() => ({ error: true, redirected: false }));
     if (result.error) {
       clearAuthReturnPath();
       setBusy(false);
