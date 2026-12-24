@@ -32,14 +32,24 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  loader: ({ context }) => {
-    void context.queryClient.prefetchQuery(toursQuery);
-  },
+  // 서버가 읽은 목록을 화면에 그대로 넘겨 첫 숫자가 "-"나 0에서 바뀌며 깜빡이지 않게 합니다.
+  loader: async ({ context }) => ({
+    tours: await context.queryClient.ensureQueryData(toursQuery).catch(() => undefined),
+  }),
   component: Home,
 });
 
 function Home() {
-  const { data: tours = [], isLoading, isError, refetch } = useQuery(toursQuery);
+  const loaded = Route.useLoaderData();
+  const {
+    data: tours = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    ...toursQuery,
+    ...(loaded.tours && { initialData: loaded.tours, initialDataUpdatedAt: 0 }),
+  });
   const today = koreaToday();
   const openTours = useMemo(
     () =>

@@ -12,6 +12,7 @@ import {
   type ReservationRow,
   type TourRow,
 } from "@/lib/reservation-detail";
+import { accountOf, depositorSchema, type BankAccount } from "@/lib/bank-transfer";
 import { isLegacyReservationNumber, normalizeReservationNumber } from "@/lib/reservation-number";
 
 const PAID_LOOKUP_ERROR = "결제 내역은 예약 조회에서 확인해 주세요.";
@@ -38,6 +39,8 @@ export type PaymentIntent = {
   departDate: string | null;
   discountAmount: number;
   subtotal: number;
+  /** 계좌이체 예약에만 값이 있습니다. */
+  bank: (BankAccount & { reported: boolean }) | null;
 };
 
 /** 결제 화면에 필요한 최소 정보만 반환합니다 (개인정보 제외). */
@@ -54,7 +57,7 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
     const { data: row } = await supabaseAdmin
       .from("reservations")
       .select(
-        "reservation_number, headcount, total_price, status, payment_status, hold_expires_at, discount_amount, tour_id",
+        "reservation_number, headcount, total_price, status, payment_status, hold_expires_at, discount_amount, tour_id, payment_method, deposit_reported_at",
       )
       .eq("reservation_number", reservationNumber)
       .maybeSingle();
@@ -69,6 +72,15 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
       .eq("id", row.tour_id)
       .maybeSingle();
 
+    const { readPaymentSettings } = await import("@/lib/payment-settings.server");
+    const bank =
+      row.payment_method === "bank_transfer"
+        ? {
+            ...accountOf(await readPaymentSettings(supabaseAdmin)),
+            reported: Boolean(row.deposit_reported_at),
+          }
+        : null;
+
     return {
       reservationNumber: row.reservation_number,
       orderName: tour ? `${tour.title} ${row.headcount}명` : `재미로여행 투어 ${row.headcount}명`,
@@ -81,7 +93,23 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
       departDate: tour?.depart_date ?? null,
       discountAmount: row.discount_amount ?? 0,
       subtotal: row.total_price + (row.discount_amount ?? 0),
+      bank,
     };
+  });
+
+/** 고객의 "입금했어요" 알림. 예약은 확정하지 않고 관리자 확인 목록에 올립니다. */
+export const reportBankDeposit = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) =>
+    numberSchema.extend({ depositor: depositorSchema }).parse(data),
+  )
+  .handler(async ({ data }): Promise<{ holdExpiresAt: string }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: until, error } = await supabaseAdmin.rpc("report_bank_deposit", {
+      p_reservation_number: data.reservationNumber,
+      p_depositor: data.depositor,
+    });
+    if (error) throw new Error(friendly(error.message));
+    return { holdExpiresAt: until };
   });
 
 /**
@@ -97,12 +125,14 @@ export const confirmPayment = createServerFn({ method: "POST" })
     const { data: reservation } = await supabaseAdmin
       .from("reservations")
       .select(
-        "reservation_number, total_price, status, payment_status, payment_key, hold_expires_at",
+        "reservation_number, total_price, status, payment_status, payment_key, payment_method, hold_expires_at",
       )
       .eq("reservation_number", reservationNumber)
       .maybeSingle();
 
     if (!reservation) throw new Error("예약 정보를 찾을 수 없어요.");
+    // 계좌이체 예약은 관리자의 입금 확인으로만 확정합니다.
+    if (reservation.payment_method !== "toss") throw new Error(PAID_LOOKUP_ERROR);
     if (reservation.status === "cancelled" || isHoldExpired(reservation, Date.now())) {
       throw new Error(RESERVATION_ERRORS["RESERVATION_CANCELLED"] as string);
     }
@@ -133,29 +163,8 @@ export const confirmPayment = createServerFn({ method: "POST" })
       });
       if (error) throw new Error(friendly(error.message));
 
-      // 리워드 할인 코드를 사용한 예약이면 코드를 사용 처리합니다.
-      await supabaseAdmin.rpc("redeem_reward_code", { p_reservation_number: reservationNumber });
-
-      // 친구 초대로 들어온 예약이면 추천인 · 신규 예약자 양쪽에 할인 코드를 발급합니다.
-      const { issueInviteRewards } = await import("@/lib/referrals.functions");
-      await issueInviteRewards();
-
-      // 좌석 선택 퍼널: 예약 접수 이벤트가 있는 세션에 결제 완료를 기록합니다.
-      const { data: submitted } = await supabaseAdmin
-        .from("funnel_events")
-        .select("session_id, tour_id")
-        .eq("reservation_number", reservationNumber)
-        .eq("step", "reservation_submitted")
-        .limit(1)
-        .maybeSingle();
-      if (submitted) {
-        await supabaseAdmin.from("funnel_events").insert({
-          session_id: submitted.session_id,
-          tour_id: submitted.tour_id,
-          step: "payment_completed",
-          reservation_number: reservationNumber,
-        });
-      }
+      const { afterReservationPaid } = await import("@/lib/payment-complete.server");
+      await afterReservationPaid(supabaseAdmin, reservationNumber);
     }
 
     const { data: row } = await supabaseAdmin

@@ -6,6 +6,7 @@ import { Clock, ShieldCheck, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { BankDeposit } from "@/components/bank-deposit";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -87,12 +88,13 @@ function PaymentPage() {
   const [ready, setReady] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [policyAgreed, setPolicyAgreed] = useState(false);
-  const secondsLeft = useCountdown(intent?.holdExpiresAt ?? null);
+  const bank = intent?.bank ?? null;
+  const secondsLeft = useCountdown(bank ? null : (intent?.holdExpiresAt ?? null));
 
   const payable = intent?.status === "pending" && intent.paymentStatus !== "paid";
 
   useEffect(() => {
-    if (!intent || !payable) return;
+    if (!intent || !payable || intent.bank) return;
     let cancelled = false;
 
     (async () => {
@@ -188,7 +190,7 @@ function PaymentPage() {
         <div>
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            보안 전자결제
+            {bank ? "계좌이체" : "보안 전자결제"}
           </span>
           <h1 className="mt-0.5 text-2xl font-bold tracking-tight sm:text-3xl">예약 좌석 결제</h1>
         </div>
@@ -247,7 +249,7 @@ function PaymentPage() {
         </div>
       </div>
 
-      {payable && intent.discountAmount === 0 && (
+      {payable && !bank?.reported && intent.discountAmount === 0 && (
         <div className="mt-4 rounded-xl border border-border bg-card p-5 shadow-soft">
           <Label htmlFor="reward-code" className="flex items-center gap-1.5">
             <Tag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -277,7 +279,9 @@ function PaymentPage() {
         </div>
       )}
 
-      {payable ? (
+      {payable && bank ? (
+        <BankDeposit intent={intent} bank={bank} />
+      ) : payable ? (
         <div className="mt-5 space-y-4">
           <div
             id="toss-payment-methods"

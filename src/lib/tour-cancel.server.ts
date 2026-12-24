@@ -1,13 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { travelDb } from "./group-rpc";
-import { beforeGroupMigration, operationalInventory } from "./pre-group.server";
+import { operationalInventory } from "./pre-group.server";
 import { fullRefund } from "./refund-policy";
+import { CANCEL_COLUMNS, cancelOneReservation, type Refund } from "./reservation-cancel.server";
 import { koreaToday } from "./reviews";
 import type { TourCancelReason, TourCancelResult } from "./tour-cancel";
 
 type Client = SupabaseClient<Database>;
-type Refund = (paymentKey: string, reason: string) => Promise<unknown>;
 
 const REASON_TEXT: Record<TourCancelReason, string> = {
   minimum: "투어 취소 (최소출발인원 미달)",
@@ -48,39 +47,26 @@ export async function cancelWholeTour(
 
   const { data: reservations, error } = await db
     .from("reservations")
-    .select("id, reservation_number, phone, total_price, payment_status, payment_key")
+    .select(CANCEL_COLUMNS)
     .eq("tour_id", tourId)
     .neq("status", "cancelled");
   if (error)
     throw new Error("회차는 취소했지만 예약 목록을 읽지 못했어요. 남은 환불을 다시 실행해 주세요.");
 
-  const result: TourCancelResult = { cancelled: 0, refunded: 0, failed: [] };
+  const result: TourCancelResult = { cancelled: 0, refunded: 0, toTransfer: 0, failed: [] };
   const text = REASON_TEXT[reason];
   for (const r of reservations ?? []) {
     try {
-      const paid = r.payment_status === "paid";
-      const amount = paid ? fullRefund(r.total_price).amount : 0;
-      if (paid && r.payment_key) {
-        const claim = await travelDb(db).rpc("travel_begin_refund", {
-          p_id: r.id,
-          p_amount: amount,
-          p_rate: 100,
-          p_reason: text,
-        });
-        if (claim.error && !(await beforeGroupMigration(db, claim.error)))
-          throw new Error(claim.error.message);
-        await refund(r.payment_key, `${text} · 전액 환불`);
-      }
-      const saved = await db.rpc("cancel_reservation_with_refund", {
-        p_reservation_number: r.reservation_number,
-        p_phone: r.phone,
-        p_refund_amount: amount,
-        p_refund_rate: paid ? 100 : 0,
-        p_reason: text,
-      });
-      if (saved.error) throw new Error(saved.error.message);
+      const { refunded } = await cancelOneReservation(
+        db,
+        refund,
+        r,
+        { ...fullRefund(r.total_price), reason: text },
+        `${text} · 전액 환불`,
+      );
       result.cancelled += 1;
-      result.refunded += amount;
+      if (r.payment_method === "bank_transfer") result.toTransfer += refunded;
+      else result.refunded += refunded;
     } catch (e) {
       console.error("tour cancel failed", r.reservation_number, e);
       result.failed.push(r.reservation_number);

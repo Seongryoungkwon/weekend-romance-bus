@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { KeyRound, LogOut, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
+import { LogOut, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { AdminPasswordDialog } from "@/components/admin-password-dialog";
+import { AdminSecondFactor } from "@/components/admin-second-factor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,10 +22,13 @@ type Stage =
   | { kind: "checking" }
   | { kind: "signedOut" }
   | { kind: "denied"; email: string }
+  | { kind: "secondFactor"; email: string }
   | { kind: "admin"; email: string };
 
 function authErrorMessage(message: string) {
   const m = message.toLowerCase();
+  if (m.includes("invalid login credentials"))
+    return "이메일이나 비밀번호가 맞지 않아요. 비밀번호를 정한 적이 없다면 이메일 코드로 로그인해 주세요.";
   if (m.includes("rate limit") || m.includes("security purposes"))
     return "메일을 너무 자주 요청했어요. 1분쯤 뒤에 다시 시도해 주세요.";
   if (m.includes("expired") || m.includes("invalid"))
@@ -31,12 +36,13 @@ function authErrorMessage(message: string) {
   return "로그인을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 
-/** 관리자 화면 입구: Google 또는 이메일 코드 로그인 → 관리자 허용 목록 확인 → 통과하면 children 표시 */
+/** 관리자 화면 입구: 로그인(Google, 비밀번호, 이메일 코드) → 허용 목록 확인 → 2단계 인증 → 통과하면 children 표시 */
 export function AdminGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const checkAdmin = useServerFn(getMyAdminStatus);
   const [stage, setStage] = useState<Stage>({ kind: "checking" });
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,7 +57,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
       const status = await checkAdmin();
       setStage(
         status.isAdmin
-          ? { kind: "admin", email: status.email }
+          ? { kind: status.secondFactor ? "admin" : "secondFactor", email: status.email }
           : { kind: "denied", email: status.email || data.session.user.email || "" },
       );
     } catch {
@@ -82,8 +88,25 @@ export function AdminGate({ children }: { children: ReactNode }) {
     setBusy(false);
   }
 
-  async function sendCode(e: React.FormEvent) {
+  async function signInWithPassword(e: React.FormEvent) {
     e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) {
+      setBusy(false);
+      toast.error(authErrorMessage(error.message));
+      return;
+    }
+    setPassword("");
+    setStage({ kind: "checking" });
+    await refresh();
+    setBusy(false);
+  }
+
+  async function sendCode() {
     const target = email.trim().toLowerCase();
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
@@ -140,9 +163,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
                 관리자 세션 · <span className="font-mono text-foreground">{stage.email}</span>
               </p>
             </div>
-            <Button variant="outline" size="sm" onClick={signOut}>
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> 로그아웃
-            </Button>
+            <div className="flex gap-2">
+              <AdminPasswordDialog />
+              <Button variant="outline" size="sm" onClick={signOut}>
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> 로그아웃
+              </Button>
+            </div>
           </div>
         </div>
         {children}
@@ -154,15 +180,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
     <div className="mx-auto w-full max-w-md px-4 py-14 sm:py-18">
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-lift">
         <div className="bg-navy px-6 py-5 text-navy-foreground">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
-            <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-            ADMINISTRATION PORTAL
-          </span>
-          <h1 className="mt-1 text-xl font-bold tracking-tight text-white">
-            재미로여행 운영 관리 콘솔
-          </h1>
+          <h1 className="text-xl font-bold tracking-tight text-white">재미로여행 운영 관리 콘솔</h1>
           <p className="mt-1 text-xs text-navy-foreground/75">
-            사전 승인된 관리자 이메일의 Google 계정 또는 일회용 인증(OTP)으로 접속합니다.
+            승인된 관리자 이메일로 로그인한 뒤 인증 앱 코드를 확인합니다.
           </p>
         </div>
 
@@ -171,6 +191,17 @@ export function AdminGate({ children }: { children: ReactNode }) {
             <p className="py-6 text-center text-sm text-muted-foreground">
               관리자 인증 세션을 확인하는 중…
             </p>
+          )}
+
+          {stage.kind === "secondFactor" && (
+            <AdminSecondFactor
+              email={stage.email}
+              onVerified={() => {
+                setStage({ kind: "checking" });
+                return refresh();
+              }}
+              onSignOut={signOut}
+            />
           )}
 
           {stage.kind === "denied" && (
@@ -231,16 +262,10 @@ export function AdminGate({ children }: { children: ReactNode }) {
               </Button>
               <div className="my-5 flex items-center gap-3" aria-hidden="true">
                 <span className="h-px flex-1 bg-border" />
-                <span className="text-xs text-muted-foreground">또는 이메일 코드로 계속</span>
+                <span className="text-xs text-muted-foreground">또는 이메일로 로그인</span>
                 <span className="h-px flex-1 bg-border" />
               </div>
-              <form onSubmit={sendCode} className="space-y-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                    1
-                  </span>
-                  관리자 이메일 입력 (비밀번호 미사용)
-                </div>
+              <form onSubmit={signInWithPassword} className="space-y-4">
                 <div>
                   <Label htmlFor="admin-email">관리자 이메일</Label>
                   <Input
@@ -256,27 +281,45 @@ export function AdminGate({ children }: { children: ReactNode }) {
                     className="mt-1.5 h-11"
                   />
                 </div>
+                <div>
+                  <Label htmlFor="admin-password">비밀번호</Label>
+                  <Input
+                    id="admin-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    maxLength={72}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="mt-1.5 h-11"
+                  />
+                </div>
                 <Button
                   type="submit"
                   size="lg"
                   className="w-full"
-                  disabled={busy || !email.includes("@")}
+                  disabled={busy || !email.includes("@") || !password}
                 >
-                  <Mail className="h-4 w-4" aria-hidden="true" />{" "}
-                  {busy ? "인증 코드 발송 중..." : "로그인 코드 요청"}
+                  {busy ? "처리 중..." : "로그인"}
                 </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  disabled={busy || !email.includes("@")}
+                  onClick={sendCode}
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" /> 비밀번호 없이 이메일 코드 받기
+                </Button>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  처음 로그인하거나 비밀번호를 잊었다면 이메일 코드를 받아 주세요. 비밀번호는 로그인
+                  후 정할 수 있습니다.
+                </p>
               </form>
             </>
           )}
 
           {stage.kind === "signedOut" && sentTo && (
             <form onSubmit={verifyCode} className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                  2
-                </span>
-                이메일 인증 코드 확인
-              </div>
               <p className="break-all rounded-lg bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
                 <strong className="font-mono text-foreground">{sentTo}</strong> 앞으로 일회용 코드를
                 발송했습니다. 메일 본문의 숫자 코드를 입력하거나 로그인 링크를 클릭해 주세요.
@@ -296,7 +339,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
                 />
               </div>
               <Button type="submit" size="lg" className="w-full" disabled={busy || otp.length < 6}>
-                {busy ? "인증 검증 중..." : "콘솔 접속하기"}
+                {busy ? "인증 검증 중..." : "확인"}
               </Button>
               <Button
                 type="button"

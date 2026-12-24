@@ -1,4 +1,5 @@
 import { AdminGroups } from "@/components/admin-groups";
+import { AdminReservations } from "@/components/admin-reservations";
 import { AdminTourCancel } from "@/components/admin-tour-cancel";
 import { cancelResultMessage } from "@/lib/tour-cancel";
 import { createFileRoute } from "@tanstack/react-router";
@@ -98,10 +99,11 @@ export const Route = createFileRoute("/admin")({
 });
 
 type SpecialDraft = { isSpecial: boolean; listPrice: string; limitCount: string; endsAt: string };
-type AdminTab = "groups" | "all" | "ops" | "catalog" | "pricing" | "growth";
+type AdminTab = "bookings" | "groups" | "all" | "ops" | "catalog" | "pricing" | "growth";
 
 const ADMIN_TABS: { key: AdminTab; label: string }[] = [
   { key: "all", label: "전체 콘솔" },
+  { key: "bookings", label: "예약 · 입금" },
   { key: "groups", label: "모임 · 모객" },
   { key: "ops", label: "운행 · 현장명단" },
   { key: "catalog", label: "상품 · 노선관리" },
@@ -372,12 +374,7 @@ function AdminDashboard() {
       {/* 콘솔 상단 타이틀 + 새로고침 */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-            OPERATIONS CONTROL
-          </p>
-          <h1 className="mt-0.5 text-2xl font-bold tracking-tight sm:text-3xl">
-            통합 운영 관리 콘솔
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">통합 운영 관리 콘솔</h1>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             운행 현황, 현장 명단, 노선·콘텐츠, 좌석 요금 및 프로모션 지표를 한곳에서 관리합니다.
           </p>
@@ -455,6 +452,7 @@ function AdminDashboard() {
         ))}
       </div>
 
+      {(tab === "all" || tab === "bookings") && <AdminReservations />}
       {tab === "groups" && <AdminGroups />}
       {/* 1. 운행 · 현장명단 영역 */}
       {showOps && (
@@ -609,7 +607,8 @@ function AdminDashboard() {
                             <AlertDialogTitle>해당 회차를 운행 취소하시겠습니까?</AlertDialogTitle>
                             <AlertDialogDescription>
                               모든 예약이 취소되며 결제 완료 건은 취소 수수료 없이 100% 전액 환불
-                              처리됩니다.
+                              처리됩니다. 계좌이체로 낸 예약은 예약 · 입금 탭에서 직접 송금해
+                              주세요.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>

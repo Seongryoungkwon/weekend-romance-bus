@@ -218,8 +218,7 @@ export function SiteFooter() {
               {BUSINESS.email}
             </a>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              모든 결제는 토스페이먼츠 보안 결제망을 통해 안전하게 처리되며, 출발 3일 전까지 전액
-              환불 규정이 적용됩니다.
+              출발 3일 전 17시까지 취소하면 전액 환불해 드립니다.
             </p>
           </div>
         </div>
@@ -285,6 +284,10 @@ export function SiteFooter() {
           <div className="flex gap-1.5 sm:col-span-2">
             <dt className="shrink-0 text-muted-foreground">주소</dt>
             <dd>{BUSINESS.address}</dd>
+          </div>
+          <div className="flex gap-1.5 sm:col-span-2">
+            <dt className="shrink-0 text-muted-foreground">호스팅 제공</dt>
+            <dd>{BUSINESS.hostingProvider}</dd>
           </div>
         </dl>
 

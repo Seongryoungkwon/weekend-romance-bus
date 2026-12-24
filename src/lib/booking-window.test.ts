@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canBookTour, isBookingClosed } from "./booking-window";
+import { canBookTour, isBookingClosed, isPastTour } from "./booking-window";
 import { friendlyReservationError } from "./reservation-detail";
 
 describe("예약 마감 (출발 전날 23:59 한국시간까지)", () => {
@@ -20,6 +20,13 @@ describe("예약 마감 (출발 전날 23:59 한국시간까지)", () => {
     expect(canBookTour(tour, "2026-12-06")).toBe(false);
     expect(canBookTour({ ...tour, remaining_seats: 0 }, "2026-12-04")).toBe(false);
     expect(canBookTour({ ...tour, status: "closed" }, "2026-12-04")).toBe(false);
+  });
+  it("투어 찾기에서는 출발일이 지났거나 종료·취소된 회차를 숨긴다", () => {
+    expect(isPastTour({ depart_date: depart, status: "open" }, depart)).toBe(false);
+    expect(isPastTour({ depart_date: depart, status: "closed" }, "2026-12-04")).toBe(false);
+    expect(isPastTour({ depart_date: depart, status: "open" }, "2026-12-06")).toBe(true);
+    expect(isPastTour({ depart_date: depart, status: "finished" }, "2026-12-04")).toBe(true);
+    expect(isPastTour({ depart_date: depart, status: "cancelled" }, "2026-12-04")).toBe(true);
   });
   it("BOOKING_CLOSED 서버 에러를 안내 문구로 바꾼다", () => {
     expect(friendlyReservationError("BOOKING_CLOSED")).toBe(

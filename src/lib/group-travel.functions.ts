@@ -97,7 +97,7 @@ export const getInvitation = createServerFn({ method: "POST" })
 export const cancelMyTrip = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: unknown) => roundInput.parse(d))
-  .handler(async ({ context, data }): Promise<{ refund: number }> => {
+  .handler(async ({ context, data }): Promise<{ refund: number; transfer: boolean }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("travel_bookings")
@@ -113,7 +113,7 @@ export const cancelMyTrip = createServerFn({ method: "POST" })
     const done = await cancelReservation({
       data: { reservationNumber: mine.reservation_number, phone: mine.phone },
     });
-    return { refund: done.refundAmount };
+    return { refund: done.refundAmount, transfer: done.refundTransfer === "needed" };
   });
 export const getGroupConsole = createServerFn({ method: "POST" })
   .middleware([requireAdmin])

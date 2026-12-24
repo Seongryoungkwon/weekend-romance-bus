@@ -1,4 +1,4 @@
-import { canBookTour } from "@/lib/booking-window";
+import { canBookTour, isPastTour } from "@/lib/booking-window";
 import { koreaToday } from "@/lib/reviews";
 import { GroupTripPrompt, TourLoadError } from "@/components/tour-availability";
 import { createFileRoute } from "@tanstack/react-router";
@@ -59,9 +59,13 @@ export const Route = createFileRoute("/tours/")({
       },
     ],
   }),
-  loader: ({ context }) => {
-    void context.queryClient.prefetchQuery(toursQuery);
-    void context.queryClient.prefetchQuery(allBoardingPointsQuery);
+  // 서버가 읽은 목록을 그대로 넘겨 서버 화면과 브라우저 첫 화면이 어긋나지 않게 합니다.
+  loader: async ({ context }) => {
+    const [tours, boardingPoints] = await Promise.all([
+      context.queryClient.ensureQueryData(toursQuery).catch(() => undefined),
+      context.queryClient.ensureQueryData(allBoardingPointsQuery).catch(() => undefined),
+    ]);
+    return { tours, boardingPoints };
   },
   component: TourList,
 });
@@ -69,13 +73,30 @@ export const Route = createFileRoute("/tours/")({
 function TourList() {
   const { q, date, theme, price, view, boarding } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data: tours = [], isLoading, isError, refetch } = useQuery(toursQuery);
+  const loaded = Route.useLoaderData();
+  const {
+    data: allTours = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    ...toursQuery,
+    ...(loaded.tours && { initialData: loaded.tours, initialDataUpdatedAt: 0 }),
+  });
   const {
     data: boardingPoints = [],
     isLoading: boardingPointsLoading,
     isError: boardingError,
     refetch: retryBoarding,
-  } = useQuery(allBoardingPointsQuery);
+  } = useQuery({
+    ...allBoardingPointsQuery,
+    ...(loaded.boardingPoints && {
+      initialData: loaded.boardingPoints,
+      initialDataUpdatedAt: 0,
+    }),
+  });
+  const today = koreaToday();
+  const tours = allTours.filter((tour) => !isPastTour(tour, today));
   const [filterOpen, setFilterOpen] = useState(false);
 
   const range = PRICE_RANGES.find((r) => r.key === price) ?? PRICE_RANGES[0];
@@ -106,7 +127,6 @@ function TourList() {
   });
 
   const filtered = matchingTours.filter((tour) => !date || tour.depart_date === date);
-  const today = koreaToday();
   const openCount = filtered.filter((tour) => canBookTour(tour, today)).length;
   const loadError = isError || (boarding !== "all" && boardingError);
   const selectedDate = parseDate(date);

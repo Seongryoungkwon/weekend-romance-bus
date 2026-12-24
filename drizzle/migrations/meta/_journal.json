@@ -288,6 +288,13 @@
       "when": 1798136633048,
       "tag": "0040_apply_pending_leave_travel_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798136762913,
+      "tag": "0041_bank_transfer",
+      "breakpoints": true
     }
   ]
 }

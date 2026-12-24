@@ -18,8 +18,12 @@ export const BUSINESS = {
   email: "seongryoung@gmail.com",
   privacyOfficer: "이기선",
   paymentAgency: "토스페이먼츠",
+  /** 호스팅서비스 제공자 (전자상거래법에 따라 첫 화면에 표시) */
+  hostingProvider: "Lovable Labs Incorporated",
+  hostingAddress: "1 Lincoln St, Boston, MA 02111, 미국",
+  hostingEmail: "privacy@lovable.dev",
   /** 이용약관 · 개인정보처리방침 시행일 */
-  legalEffectiveDate: "2026년 12월 4일",
+  legalEffectiveDate: "2027년 1월 1일",
 } as const;
 
 /** 통신판매업 신고 표시 문구 */

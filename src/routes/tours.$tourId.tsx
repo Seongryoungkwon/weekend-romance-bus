@@ -53,6 +53,7 @@ import { isSampleTour, sampleTakenSeats } from "@/lib/sample-tours";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 import { BoardingPointsCard } from "@/components/boarding-points-card";
 import { WalkingInfoCard } from "@/components/walking-info-card";
+import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { TourReviewsSection } from "@/components/tour-reviews-section";
 import { TourShareSheet } from "@/components/tour-share-sheet";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -783,6 +784,8 @@ function TourDetail() {
             </div>
           </section>
 
+          <RefundPolicyCard />
+
           <TourReviewsSection tourTitle={tour.title} />
         </div>
 
@@ -1243,7 +1246,7 @@ function TourDetail() {
                 </div>
                 <p className="flex items-center justify-center gap-1 text-center text-[11px] text-muted-foreground">
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  예약 접수 후 30분간 좌석이 선점되며 미결제 시 자동 해제됩니다.
+                  결제 기한까지 좌석을 보관하며, 결제하지 않으면 자동으로 취소됩니다.
                 </p>
               </div>
             </form>
