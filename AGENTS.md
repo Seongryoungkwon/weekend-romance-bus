@@ -35,3 +35,4 @@
 - Sitemap: static paths come from required staticData.sitemap; tour IDs via session-free paginated query, 503 on failure, no lastmod; why: complete discovery without private routes.
 - Public/customer read handlers never run expiry or reward-issuance RPCs: filter expired holds with src/lib/seat-hold.ts; rewards are issued at payment approval and by the daily job; why: reads must not trigger global writes.
 - Rewards and invite links belong to a paid reservation (owner_reservation_number / referral_links.reservation_number), never a phone; why: a typed phone proves nothing.
+- Whole-tour cancellation goes through cancelWholeTour (src/lib/tour-cancel.server.ts): it sets the tour to cancelled first, then refunds each booking, and is safe to re-run for leftovers; why: no new booking may slip in and one failed refund must not strand the rest.
