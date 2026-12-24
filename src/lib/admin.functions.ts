@@ -1,14 +1,16 @@
-import { travelDb } from "./group-rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-auth";
-import { fullRefund } from "@/lib/refund-policy";
+import { tourCancelReason, type CancellableTour, type TourCancelResult } from "@/lib/tour-cancel";
 import { getNotifyPhone } from "@/lib/notify-phone";
 import { seatCountForLayout } from "@/lib/seat-map";
 
 /** 관리자 함수 입력 기본형 — 권한은 requireAdmin 미들웨어가 확인합니다. */
 const adminInput = z.object({});
-const cancelTourSchema = adminInput.extend({ tourId: z.string().uuid() });
+const cancelTourSchema = adminInput.extend({
+  tourId: z.string().uuid(),
+  reason: tourCancelReason.optional().default("minimum"),
+});
 
 export type UnderMinimumTour = {
   id: string;
@@ -63,72 +65,55 @@ export const listUnderMinimumTours = createServerFn({ method: "POST" })
       .filter((t) => t.reservedCount < t.minDepartureCount && !totals.get(t.id)?.approved);
   });
 
-/** 최소출발인원 미달 투어 취소 — 정책 예외로 결제 건 전액 환불 */
+/** 투어 전체 취소: 정책 예외로 결제 건 전액 환불 */
 export const cancelTourByAdmin = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .inputValidator((data: unknown) => cancelTourSchema.parse(data))
-  .handler(async ({ data }): Promise<{ cancelled: number; refunded: number }> => {
+  .handler(async ({ data }): Promise<TourCancelResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { cancelWholeTour } = await import("./tour-cancel.server");
+    const { cancelTossPayment } = await import("./toss.server");
+    return cancelWholeTour(supabaseAdmin, cancelTossPayment, data.tourId, data.reason);
+  });
 
-    const { operationalInventory, beforeGroupMigration } = await import("./pre-group.server");
-    const [stats, selected] = await Promise.all([
-      operationalInventory(supabaseAdmin, [data.tourId]),
-      supabaseAdmin
-        .from("tours")
-        .select("status, min_departure_count")
-        .eq("id", data.tourId)
-        .maybeSingle(),
-    ]);
-    const live = stats.get(data.tourId);
-    if (
-      !selected.data ||
-      !live ||
-      !["open", "closed"].includes(selected.data.status) ||
-      live.paid >= selected.data.min_departure_count ||
-      live.approved
-    )
-      throw new Error("최소 인원과 출발 승인을 다시 확인해 주세요. 현재 미달 취소할 수 없어요.");
-
-    const { data: reservations, error } = await supabaseAdmin
-      .from("reservations")
-      .select("id, reservation_number, phone, total_price, payment_status, payment_key, status")
-      .eq("tour_id", data.tourId)
-      .neq("status", "cancelled");
-    if (error) throw new Error(error.message);
-
-    let refunded = 0;
-    for (const r of reservations ?? []) {
-      const quote = fullRefund(r.total_price);
-      if (r.payment_status === "paid" && r.payment_key) {
-        const claim = await travelDb(supabaseAdmin).rpc("travel_begin_refund", {
-          p_id: r.id,
-          p_amount: quote.amount,
-          p_rate: 100,
-          p_reason: quote.reason,
-        });
-        if (claim.error && !(await beforeGroupMigration(supabaseAdmin, claim.error)))
-          throw new Error("미처리 환불 내역을 먼저 확인해 주세요.");
-        const { cancelTossPayment } = await import("@/lib/toss.server");
-        await cancelTossPayment(r.payment_key, "최소출발인원 미달로 투어 취소 (전액 환불)");
-        refunded += quote.amount;
-      }
-      const result = await supabaseAdmin.rpc("cancel_reservation_with_refund", {
-        p_reservation_number: r.reservation_number,
-        p_phone: r.phone,
-        p_refund_amount: r.payment_status === "paid" ? quote.amount : 0,
-        p_refund_rate: r.payment_status === "paid" ? 100 : 0,
-        p_reason: quote.reason,
-      });
-      if (result.error) throw new Error("환불 반영을 확인해 주세요. 처리를 중단했습니다.");
-    }
-
-    const cancelled = await supabaseAdmin
+/** 운행 취소할 수 있는 예정 회차와, 취소했지만 환불이 남은 회차 */
+export const listCancellableTours = createServerFn({ method: "POST" })
+  .middleware([requireAdmin])
+  .inputValidator((data: unknown) => adminInput.parse(data))
+  .handler(async (): Promise<CancellableTour[]> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { operationalInventory } = await import("./pre-group.server");
+    const { koreaToday } = await import("./reviews");
+    const { data: tours, error } = await supabaseAdmin
       .from("tours")
-      .update({ status: "cancelled" })
-      .eq("id", data.tourId);
-    if (cancelled.error) throw new Error("회차 취소 상태를 확인해 주세요.");
-
-    return { cancelled: (reservations ?? []).length, refunded };
+      .select(
+        "id, title, depart_date, status, reservations(headcount, total_price, payment_status, status)",
+      )
+      .in("status", ["open", "closed", "cancelled"])
+      .neq("reservations.status", "cancelled")
+      .order("depart_date", { ascending: true });
+    if (error) throw new Error("회차 목록을 읽지 못했어요.");
+    const today = koreaToday();
+    const shown = (tours ?? []).filter((t) =>
+      t.status === "cancelled" ? t.reservations.length > 0 : t.depart_date >= today,
+    );
+    const totals = await operationalInventory(
+      supabaseAdmin,
+      shown.map((t) => t.id),
+    );
+    return shown.map((t) => {
+      const paid = t.reservations.filter((r) => r.payment_status === "paid");
+      return {
+        id: t.id,
+        title: t.title,
+        departDate: t.depart_date,
+        unfinished: t.status === "cancelled",
+        approved: totals.get(t.id)?.approved ?? false,
+        reservations: t.reservations.length,
+        paidPeople: paid.reduce((n, r) => n + r.headcount, 0),
+        paidAmount: paid.reduce((n, r) => n + r.total_price, 0),
+      };
+    });
   });
 
 export type AdminTourChat = {

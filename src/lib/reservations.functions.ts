@@ -14,7 +14,7 @@ import {
   type ReservationRow,
   type TourRow,
 } from "@/lib/reservation-detail";
-import { quoteRefund } from "@/lib/refund-policy";
+import { fullRefund, quoteRefund } from "@/lib/refund-policy";
 import { marketingConsentSchema } from "@/lib/marketing-consent";
 import { requiredConsentSchema } from "@/lib/required-consent";
 import { normalizeReservationNumber } from "@/lib/reservation-number";
@@ -204,14 +204,18 @@ export const cancelReservation = createServerFn({ method: "POST" })
 
     const { data: tourRow } = await supabaseAdmin
       .from("tours")
-      .select(TOUR_COLUMNS)
+      .select(`${TOUR_COLUMNS}, status`)
       .eq("id", existing.tour_id)
       .maybeSingle();
 
     const tour = (tourRow as TourRow | null) ?? null;
     const paid = existing.payment_status === "paid" && Boolean(existing.payment_key);
     // 취소 · 환불 정책에 따라 환불 금액을 서버에서 계산합니다.
-    const quote = quoteRefund(existing.total_price, tour?.depart_date ?? null);
+    // 여행사가 취소한 회차는 날짜와 관계없이 전액 환불합니다.
+    const quote =
+      tourRow?.status === "cancelled"
+        ? fullRefund(existing.total_price)
+        : quoteRefund(existing.total_price, tour?.depart_date ?? null);
 
     // 결제된 예약이면 먼저 환불(부분환불 포함)하고, 성공한 뒤에 좌석을 반환합니다.
     if (paid && existing.status !== "cancelled") {

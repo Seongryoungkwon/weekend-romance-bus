@@ -74,8 +74,8 @@ export const Route = createFileRoute("/tours/$tourId")({
   validateSearch: (s: Record<string, unknown>) =>
     z
       .object({
-        party: z.string().uuid().optional(),
-        round: z.string().uuid().optional(),
+        party: z.string().uuid().optional().catch(undefined),
+        round: z.string().uuid().optional().catch(undefined),
       })
       .parse(s),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(tourQuery(params.tourId)),
