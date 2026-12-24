@@ -17,6 +17,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-header";
 import { BottomTabBar } from "@/components/bottom-tab-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { captureReferralFromUrl } from "@/lib/referral-link";
+import { samplesEnabled } from "@/lib/sample-tours";
 import { supabase } from "@/integrations/supabase/client";
 import { consumeAuthReturnPath } from "@/lib/auth-return";
 
@@ -199,6 +200,13 @@ function RootComponent() {
   useEffect(() => {
     captureReferralFromUrl();
   }, []);
+
+  // 서버가 만든 화면에는 샘플이 없으므로, 미리보기에서는 열린 뒤 투어를 다시 불러옵니다.
+  useEffect(() => {
+    if (!samplesEnabled()) return;
+    for (const key of ["tours", "tour", "tour-rounds"])
+      void queryClient.invalidateQueries({ queryKey: [key] });
+  }, [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

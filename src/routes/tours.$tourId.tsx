@@ -45,6 +45,7 @@ import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { getStoredReferral } from "@/lib/referral-link";
 import { SocialCompositionCard } from "@/components/social-composition-card";
 import { AGE_GROUPS, GENDERS, SOCIAL_NOTICE } from "@/lib/social";
+import { isSampleTour, sampleTakenSeats } from "@/lib/sample-tours";
 import { boardingLabel, boardingPointsQuery, PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
 import { BoardingPointsCard } from "@/components/boarding-points-card";
 import { WalkingInfoCard } from "@/components/walking-info-card";
@@ -157,7 +158,10 @@ function TourDetail() {
   const seatMode = assignedLayout !== null;
   const { data: takenSeatsData, refetch: refetchSeats } = useQuery({
     queryKey: ["taken-seats", tourId],
-    queryFn: () => fetchTakenSeats({ data: { tourId } }),
+    queryFn: () =>
+      tour && isSampleTour(tour.id)
+        ? sampleTakenSeats(tour)
+        : fetchTakenSeats({ data: { tourId } }),
     enabled: seatMode,
     refetchInterval: 30_000,
   });
@@ -173,7 +177,7 @@ function TourDetail() {
     step: "seat_select_start" | "seat_select_complete" | "reservation_submitted",
     reservationNumber?: string,
   ) => {
-    if (!tour) return;
+    if (!tour || isSampleTour(tour.id)) return;
     window.__lovableEvents?.track?.(`project.${step}`, { seat_layout: tour.seat_layout });
     void logFunnel({
       data: { sessionId: funnelSessionId(), tourId: tour.id, step, reservationNumber },
@@ -294,6 +298,10 @@ function TourDetail() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!tour) return;
+    if (isSampleTour(tour.id)) {
+      toast.info("화면 확인용 샘플 일정이라 예약되지 않아요.");
+      return;
+    }
     if (!name.trim()) {
       toast.error("예약자명을 입력해 주세요.");
       return;
