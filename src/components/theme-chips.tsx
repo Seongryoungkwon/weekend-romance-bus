@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import { themeColor } from "@/lib/theme-color";
 
 const CHIPS = [
@@ -40,36 +39,32 @@ export function ThemeChips({ activeTheme }: { activeTheme?: string }) {
             <Link
               to="/tours"
               search={{ q: "", date: "", theme: chip.theme, price: "all" }}
-              className={`group flex items-center gap-2.5 rounded-xl border p-2.5 transition-all ${
-                active ? "border-primary bg-accent shadow-2xs" : themeColor(chip.theme).tint
-              }`}
+              className="group block"
             >
-              <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted">
+              <span
+                className={`block aspect-square overflow-hidden rounded-2xl bg-muted ${
+                  active ? "ring-3 ring-primary ring-offset-2" : ""
+                }`}
+              >
                 <img
                   src={chip.image}
                   alt={`${chip.label} 테마`}
-                  width={120}
-                  height={120}
+                  width={240}
+                  height={240}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </span>
-              <span className="min-w-0 flex-1">
+              <span className="mt-2.5 flex items-center gap-1.5 text-base font-bold text-foreground">
                 <span
-                  className={`block truncate text-xs font-bold ${
-                    active ? "text-primary" : "text-foreground"
-                  }`}
-                >
-                  {chip.label}
-                </span>
-                <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-                  {chip.sub}
-                </span>
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${themeColor(chip.theme).dot}`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{chip.label}</span>
               </span>
-              <ChevronRight
-                className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 lg:block"
-                aria-hidden="true"
-              />
+              <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                {chip.sub}
+              </span>
             </Link>
           </li>
         );

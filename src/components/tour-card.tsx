@@ -21,9 +21,9 @@ export function TourCard({ tour }: { tour: Tour }) {
     <Link
       to="/tours/$tourId"
       params={{ tourId: tour.id }}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift"
+      className="group flex h-full flex-col bg-card"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
         <img
           src={tour.cover_image}
           alt={`${tour.title} 대표 사진`}
@@ -34,20 +34,20 @@ export function TourCard({ tour }: { tour: Tour }) {
         />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <span
-            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold shadow-2xs ${themeColor(tour.theme).solid}`}
+            className={`rounded-full px-2.5 py-1 text-xs font-bold shadow-2xs ${themeColor(tour.theme).solid}`}
           >
             {tour.region} · {tour.theme}
           </span>
           {!soldOut && almostFull ? (
-            <span className="rounded-md bg-destructive px-2.5 py-1 text-[11px] font-semibold text-destructive-foreground shadow-2xs">
+            <span className="rounded-full bg-destructive px-2.5 py-1 text-xs font-bold text-destructive-foreground shadow-2xs">
               마감임박
             </span>
           ) : isConfirmed ? (
-            <span className="rounded-md bg-forest px-2.5 py-1 text-[11px] font-semibold text-forest-foreground shadow-2xs">
+            <span className="rounded-full bg-forest px-2.5 py-1 text-xs font-bold text-forest-foreground shadow-2xs">
               출발확정
             </span>
           ) : likelyDeparture ? (
-            <span className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground shadow-2xs">
+            <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground shadow-2xs">
               출발유력
             </span>
           ) : null}
@@ -60,9 +60,9 @@ export function TourCard({ tour }: { tour: Tour }) {
         <WishlistButton tourId={tour.id} tourTitle={tour.title} />
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+      <div className="flex flex-1 flex-col justify-between px-1 pb-5 pt-4">
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-muted-foreground tabular-nums">
             <span className="inline-flex items-center gap-1 text-primary font-semibold">
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
               {formatDate(tour.depart_date)}
@@ -73,10 +73,10 @@ export function TourCard({ tour }: { tour: Tour }) {
             </span>
           </div>
 
-          <h3 className="line-clamp-1 text-base font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
+          <h3 className="line-clamp-2 text-xl font-extrabold leading-snug break-keep text-foreground group-hover:text-primary transition-colors">
             {tour.title}
           </h3>
-          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
             {tour.summary}
           </p>
 
@@ -88,7 +88,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         <div className="mt-4 space-y-3 border-t border-border/80 pt-3">
           {/* 모집 · 잔여좌석 밀도 바 */}
           <div className="space-y-1.5 tabular-nums">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">
                 모집 <strong className="font-semibold text-foreground">{joined}</strong>/
                 {tour.min_departure_count}명
@@ -123,8 +123,8 @@ export function TourCard({ tour }: { tour: Tour }) {
           </div>
 
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[11px] font-medium text-muted-foreground">1인 기준 요금</span>
-            <SpecialPriceLine tour={tour} />
+            <span className="text-sm font-medium text-muted-foreground">1인 기준 요금</span>
+            <SpecialPriceLine tour={tour} size="lg" />
           </div>
         </div>
       </div>

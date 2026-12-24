@@ -1060,7 +1060,7 @@ function TourDetail() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full bg-sunset text-sm font-bold text-sunset-foreground hover:bg-sunset/90"
+                  className="w-full text-base font-bold"
                   disabled={
                     soldOut ||
                     submitting ||

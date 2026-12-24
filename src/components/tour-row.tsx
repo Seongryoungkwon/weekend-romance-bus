@@ -20,7 +20,7 @@ export function TourRow({
   if (tours.length === 0) return null;
 
   return (
-    <section className="border-t border-border/70 py-7 first:border-t-0 first:pt-2 sm:py-9">
+    <section className="py-7 first:pt-2 sm:py-9">
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -28,7 +28,9 @@ export function TourRow({
               className={`h-5 w-1.5 shrink-0 rounded-full ${themeColor(search.theme).dot}`}
               aria-hidden="true"
             />
-            <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{title}</h2>
+            <h2 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+              {title}
+            </h2>
             <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
               {tours.length}
             </span>
