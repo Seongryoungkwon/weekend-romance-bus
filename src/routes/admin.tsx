@@ -1,4 +1,6 @@
 import { AdminGroups } from "@/components/admin-groups";
+import { AdminTourCancel } from "@/components/admin-tour-cancel";
+import { cancelResultMessage } from "@/lib/tour-cancel";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -341,9 +343,7 @@ function AdminDashboard() {
   async function handleCancelTour(tourId: string) {
     try {
       const result = await cancelTour({ data: { tourId } });
-      toast.success(
-        `투어를 취소했어요. 예약 ${result.cancelled}건 처리 · 환불 ${formatPrice(result.refunded)}`,
-      );
+      toast[result.failed.length ? "error" : "success"](cancelResultMessage(result));
       await load();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "투어 취소에 실패했어요.");
@@ -626,6 +626,8 @@ function AdminDashboard() {
               )}
             </section>
           )}
+
+          <AdminTourCancel />
 
           {waitlist && (
             <section className="mt-8 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">

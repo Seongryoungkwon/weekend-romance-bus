@@ -260,6 +260,20 @@
       "when": 1798075661437,
       "tag": "0036_apply_pending_travel_migrations",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798077500037,
+      "tag": "0037_club_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798077541558,
+      "tag": "0038_apply_pending_club_workspace",
+      "breakpoints": true
     }
   ]
 }
