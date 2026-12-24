@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { themeColor } from "@/lib/theme-color";
 
 const CHIPS = [
   { theme: "", label: "전체 노선", sub: "모든 주말 일정", image: "/images/hero-bus.jpg" },
@@ -40,9 +41,7 @@ export function ThemeChips({ activeTheme }: { activeTheme?: string }) {
               to="/tours"
               search={{ q: "", date: "", theme: chip.theme, price: "all" }}
               className={`group flex items-center gap-2.5 rounded-xl border p-2.5 transition-all ${
-                active
-                  ? "border-primary bg-accent shadow-2xs"
-                  : "border-border bg-card shadow-2xs hover:border-primary/40 hover:bg-secondary/40"
+                active ? "border-primary bg-accent shadow-2xs" : themeColor(chip.theme).tint
               }`}
             >
               <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted">

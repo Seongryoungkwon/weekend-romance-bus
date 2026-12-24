@@ -3,6 +3,7 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import { reservedCount, type Tour } from "@/lib/tours";
 import { formatDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/format";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
+import { themeColor } from "@/lib/theme-color";
 import { WishlistButton } from "@/components/wishlist-button";
 
 export function TourCard({ tour }: { tour: Tour }) {
@@ -22,7 +23,7 @@ export function TourCard({ tour }: { tour: Tour }) {
       params={{ tourId: tour.id }}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img
           src={tour.cover_image}
           alt={`${tour.title} 대표 사진`}
@@ -32,7 +33,9 @@ export function TourCard({ tour }: { tour: Tour }) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-104"
         />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span className="rounded-md bg-navy/85 px-2.5 py-1 text-[11px] font-semibold text-navy-foreground backdrop-blur-sm">
+          <span
+            className={`rounded-md px-2.5 py-1 text-[11px] font-semibold shadow-2xs ${themeColor(tour.theme).solid}`}
+          >
             {tour.region} · {tour.theme}
           </span>
           {!soldOut && almostFull ? (

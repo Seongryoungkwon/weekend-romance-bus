@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { TourCard } from "@/components/tour-card";
+import { themeColor } from "@/lib/theme-color";
 import type { Tour } from "@/lib/tours";
 
 type TourSearch = { q: string; date: string; theme: string; price: string };
@@ -23,6 +24,10 @@ export function TourRow({
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
+            <span
+              className={`h-5 w-1.5 shrink-0 rounded-full ${themeColor(search.theme).dot}`}
+              aria-hidden="true"
+            />
             <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">{title}</h2>
             <span className="rounded bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
               {tours.length}

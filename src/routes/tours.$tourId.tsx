@@ -60,6 +60,7 @@ import { isAssignedSeatLayout, seatsLabel, toggleSeat } from "@/lib/seat-map";
 import { priceBreakdown } from "@/lib/price-breakdown";
 import { isBookingClosed } from "@/lib/booking-window";
 import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
+import { themeColor } from "@/lib/theme-color";
 
 export const Route = createFileRoute("/tours/$tourId")({
   staticData: { sitemap: true },
@@ -393,7 +394,9 @@ function TourDetail() {
           <header className="rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded-md bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                <span
+                  className={`rounded-md px-2.5 py-0.5 text-xs font-semibold ${themeColor(tour.theme).solid}`}
+                >
                   {tour.theme}
                 </span>
                 <SpecialBadges tour={tour} />
@@ -696,7 +699,7 @@ function TourDetail() {
               {/* 티켓 상단 네이비 바 */}
               <div className="flex items-center justify-between gap-2 bg-navy px-5 py-3.5 text-navy-foreground tabular-nums">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                  <CalendarDays className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                  <CalendarDays className="h-3.5 w-3.5 text-sunset" aria-hidden="true" />
                   {formatShortDate(tour.depart_date)}{" "}
                   {(boardingPoints ?? [])[0]?.depart_time || tour.meeting_time} 출발
                 </span>
@@ -1057,7 +1060,7 @@ function TourDetail() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full text-sm font-bold"
+                  className="w-full bg-sunset text-sm font-bold text-sunset-foreground hover:bg-sunset/90"
                   disabled={
                     soldOut ||
                     submitting ||

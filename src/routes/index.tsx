@@ -104,7 +104,7 @@ function Home() {
         <div className="relative mx-auto flex min-h-[24rem] w-full max-w-6xl flex-col justify-end px-4 pb-16 pt-14 sm:min-h-[28rem] sm:pb-24 sm:pt-20">
           <div className="grid items-end gap-8 lg:grid-cols-[1.35fr_1fr]">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-navy/55 px-2.5 py-1 text-xs font-semibold text-sky-200 backdrop-blur-md">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-navy/55 px-2.5 py-1 text-xs font-semibold text-sunset backdrop-blur-md">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 WEEKEND BUS CONCIERGE · 실시간 좌석 확정
               </span>
@@ -120,7 +120,7 @@ function Home() {
                 <Link
                   to="/tours"
                   search={{ q: "", date: "", theme: "", price: "all" }}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-white px-5 text-sm font-bold text-navy shadow-soft transition-colors hover:bg-white/92"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-sunset px-5 text-sm font-bold text-sunset-foreground shadow-soft transition-colors hover:bg-sunset/90"
                 >
                   전체 노선 · 일정 검색
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -143,24 +143,24 @@ function Home() {
                 <p className="mt-1 text-xl font-bold text-white sm:text-2xl">
                   {isLoading ? "-" : `${openTours.length}건`}
                 </p>
-                <p className="mt-0.5 text-[10px] text-sky-200/90">실시간 예약 가능</p>
+                <p className="mt-0.5 text-[10px] text-white/75">실시간 예약 가능</p>
               </div>
               <div className="rounded-lg bg-white/8 p-3">
                 <p className="text-[11px] font-medium text-white/80">출발확정 · 유력</p>
-                <p className="mt-1 text-xl font-bold text-emerald-300 sm:text-2xl">
+                <p className="mt-1 text-xl font-bold text-white sm:text-2xl">
                   {isLoading ? "-" : `${confirmedOrLikely.length}건`}
                 </p>
-                <p className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] text-emerald-200/90">
+                <p className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] text-white/75">
                   <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
                   최소인원 충족
                 </p>
               </div>
               <div className="rounded-lg bg-white/8 p-3">
                 <p className="text-[11px] font-medium text-white/80">마감 임박</p>
-                <p className="mt-1 text-xl font-bold text-amber-300 sm:text-2xl">
+                <p className="mt-1 text-xl font-bold text-sunset sm:text-2xl">
                   {isLoading ? "-" : `${almostFull.length}건`}
                 </p>
-                <p className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] text-amber-200/90">
+                <p className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] text-sunset">
                   <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                   잔여 5석 이하
                 </p>

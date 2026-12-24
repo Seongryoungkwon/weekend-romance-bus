@@ -45,7 +45,7 @@ export function SiteHeader() {
           <div className="mx-auto flex h-8 w-full max-w-6xl items-center justify-between px-4 text-xs">
             <div className="flex items-center gap-4">
               <span className="inline-flex items-center gap-1.5 font-medium text-navy-foreground">
-                <ShieldCheck className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5 text-sunset" aria-hidden="true" />
                 토스페이먼츠 안전결제 · 최소인원 미달 시 100% 전액 환불
               </span>
             </div>

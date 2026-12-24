@@ -121,7 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "재미로여행" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#1c2b52" },
+      { name: "theme-color", content: "#10492f" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "재미로여행" },

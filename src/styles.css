@@ -14,8 +14,9 @@
 }
 
 /*
- * 재미로여행 Enterprise & Premium Finance Concierge Design System
- * Deep authoritative navy, crisp architectural slate surfaces, high information density.
+ * 재미로여행 디자인 시스템
+ * 숲 초록(신뢰) + 노을 귤색(예약 버튼) + 따뜻한 크림 배경, 테마마다 고유한 색.
+ * --navy는 진한 배경 면(상단 바, 푸터)에 쓰는 토큰 이름입니다.
  * All colors are oklch tokens. Never hardcode colors in components.
  */
 
@@ -54,6 +55,10 @@
   --color-forest-foreground: var(--forest-foreground);
   --color-sunset: var(--sunset);
   --color-sunset-foreground: var(--sunset-foreground);
+  --color-theme-outing: var(--theme-outing);
+  --color-theme-photo: var(--theme-photo);
+  --color-theme-food: var(--theme-food);
+  --color-theme-healing: var(--theme-healing);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -74,53 +79,56 @@
   --font-sans:
     "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui,
     "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --shadow-soft:
-    0 1px 2px oklch(0.195 0.038 262 / 0.05), 0 6px 16px -6px oklch(0.195 0.038 262 / 0.08);
+  --shadow-soft: 0 1px 2px oklch(0.25 0.04 150 / 0.05), 0 6px 16px -6px oklch(0.25 0.04 150 / 0.08);
   --shadow-lift:
-    0 4px 10px -2px oklch(0.195 0.038 262 / 0.07), 0 18px 36px -12px oklch(0.195 0.038 262 / 0.16);
+    0 4px 10px -2px oklch(0.25 0.04 150 / 0.07), 0 18px 36px -12px oklch(0.25 0.04 150 / 0.16);
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.976 0.005 255);
-  --foreground: oklch(0.195 0.038 262);
+  --background: oklch(0.99 0.006 90);
+  --foreground: oklch(0.235 0.03 160);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.195 0.038 262);
+  --card-foreground: oklch(0.235 0.03 160);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.195 0.038 262);
-  --primary: oklch(0.365 0.125 262);
-  --primary-foreground: oklch(0.99 0.004 255);
-  --navy: oklch(0.215 0.046 262);
-  --navy-foreground: oklch(0.975 0.006 255);
-  --secondary: oklch(0.948 0.01 255);
-  --secondary-foreground: oklch(0.265 0.04 260);
-  --muted: oklch(0.954 0.008 255);
-  --muted-foreground: oklch(0.475 0.032 257);
-  --accent: oklch(0.942 0.024 258);
-  --accent-foreground: oklch(0.315 0.11 262);
+  --popover-foreground: oklch(0.235 0.03 160);
+  --primary: oklch(0.43 0.098 157);
+  --primary-foreground: oklch(0.99 0.008 120);
+  --navy: oklch(0.3 0.062 160);
+  --navy-foreground: oklch(0.98 0.012 110);
+  --secondary: oklch(0.952 0.02 95);
+  --secondary-foreground: oklch(0.31 0.04 158);
+  --muted: oklch(0.955 0.016 95);
+  --muted-foreground: oklch(0.47 0.026 150);
+  --accent: oklch(0.935 0.045 152);
+  --accent-foreground: oklch(0.36 0.09 157);
   --destructive: oklch(0.545 0.215 25);
   --destructive-foreground: oklch(0.99 0.005 25);
-  --border: oklch(0.908 0.013 255);
-  --input: oklch(0.865 0.018 255);
-  --ring: oklch(0.365 0.125 262);
-  --sand: oklch(0.958 0.009 255);
-  --forest: oklch(0.475 0.125 162);
+  --border: oklch(0.9 0.02 100);
+  --input: oklch(0.84 0.026 110);
+  --ring: oklch(0.43 0.098 157);
+  --sand: oklch(0.955 0.03 85);
+  --forest: oklch(0.5 0.13 150);
   --forest-foreground: oklch(0.99 0.005 160);
-  --sunset: oklch(0.72 0.145 72);
-  --sunset-foreground: oklch(0.22 0.045 60);
-  --chart-1: oklch(0.365 0.125 262);
-  --chart-2: oklch(0.52 0.145 256);
-  --chart-3: oklch(0.475 0.125 162);
-  --chart-4: oklch(0.72 0.145 72);
-  --chart-5: oklch(0.62 0.08 255);
-  --sidebar: oklch(0.205 0.042 262);
+  --sunset: oklch(0.77 0.158 62);
+  --sunset-foreground: oklch(0.25 0.055 50);
+  --theme-outing: oklch(0.52 0.13 145);
+  --theme-photo: oklch(0.53 0.15 300);
+  --theme-food: oklch(0.57 0.17 38);
+  --theme-healing: oklch(0.52 0.095 215);
+  --chart-1: oklch(0.43 0.098 157);
+  --chart-2: oklch(0.6 0.12 215);
+  --chart-3: oklch(0.6 0.15 145);
+  --chart-4: oklch(0.77 0.158 62);
+  --chart-5: oklch(0.62 0.17 25);
+  --sidebar: oklch(0.28 0.058 160);
   --sidebar-foreground: oklch(0.95 0.01 255);
-  --sidebar-primary: oklch(0.56 0.175 258);
+  --sidebar-primary: oklch(0.65 0.14 150);
   --sidebar-primary-foreground: oklch(0.99 0.004 255);
   --sidebar-accent: oklch(1 0 0 / 8%);
   --sidebar-accent-foreground: oklch(0.99 0.004 255);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.56 0.175 258);
+  --sidebar-ring: oklch(0.65 0.14 150);
 }
 
 .dark {
@@ -190,11 +198,11 @@
 }
 
 @utility brand-gradient {
-  background-image: linear-gradient(135deg, oklch(0.265 0.075 262), oklch(0.385 0.135 260));
+  background-image: linear-gradient(135deg, var(--navy), var(--primary));
 }
 
 @utility warm-gradient {
-  background-image: linear-gradient(135deg, oklch(0.265 0.075 262), oklch(0.385 0.135 260));
+  background-image: linear-gradient(135deg, var(--navy), var(--primary));
 }
 
 @utility glass-surface {
@@ -206,8 +214,8 @@
 @utility photo-overlay {
   background-image: linear-gradient(
     to top,
-    oklch(0.15 0.04 262 / 0.82) 0%,
-    oklch(0.16 0.035 262 / 0.24) 44%,
+    oklch(0.17 0.03 155 / 0.8) 0%,
+    oklch(0.17 0.03 155 / 0.2) 44%,
     transparent 72%
   );
 }
@@ -216,15 +224,15 @@
   background-image:
     linear-gradient(
       to top,
-      oklch(0.145 0.04 262 / 0.84) 0%,
-      oklch(0.16 0.035 262 / 0.32) 45%,
-      oklch(0.16 0.03 262 / 0.06) 100%
+      color-mix(in oklab, var(--navy) 72%, transparent) 0%,
+      color-mix(in oklab, var(--navy) 14%, transparent) 55%,
+      transparent 100%
     ),
     linear-gradient(
       to right,
-      oklch(0.145 0.04 262 / 0.52) 0%,
-      oklch(0.145 0.04 262 / 0.16) 52%,
-      transparent 100%
+      color-mix(in oklab, var(--navy) 90%, transparent) 0%,
+      color-mix(in oklab, var(--navy) 60%, transparent) 42%,
+      transparent 85%
     );
 }
 
