@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { checkpoints, type Leg } from "@/lib/group-travel";
+import { useMemo, useState } from "react";
 import { Check, Download, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPhone } from "@/lib/format";
@@ -17,7 +18,7 @@ type Props = {
   departDate: string;
   rows: RosterRow[];
   stops: RosterStop[];
-  onToggle: (row: RosterRow) => void;
+  onToggle: (row: RosterRow, leg: Leg) => void;
   pendingId?: string | null;
 };
 
@@ -32,7 +33,22 @@ function downloadCsv(csv: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-export function RosterView({ title, departDate, rows, stops, onToggle, pendingId }: Props) {
+export function RosterView({
+  title,
+  departDate,
+  rows: original,
+  stops,
+  onToggle,
+  pendingId,
+}: Props) {
+  const [leg, setLeg] = useState<Leg>("outbound");
+  const rows = useMemo(
+    () =>
+      leg === "outbound"
+        ? original
+        : original.map((r) => ({ ...r, checkedIn: r.legs?.includes(leg) ?? false })),
+    [original, leg],
+  );
   const groups = useMemo(() => groupRoster(rows, stops), [rows, stops]);
   const total = groups.reduce((s, g) => s + g.totalHeadcount, 0);
   const checked = groups.reduce((s, g) => s + g.checkedHeadcount, 0);
@@ -41,6 +57,28 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
 
   return (
     <div className="space-y-4 tabular-nums">
+      <label className="block font-bold">
+        구간별 인원 확인
+        <select
+          className="mt-2 w-full rounded-lg border bg-card p-3"
+          value={leg}
+          onChange={(e) => setLeg(e.target.value as Leg)}
+          disabled={!!pendingId}
+        >
+          {Object.entries(checkpoints).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p role="status" className="rounded-lg bg-accent p-3 text-sm font-semibold">
+        {checkpoints[leg]} ·{" "}
+        {total > checked
+          ? "미확인 " + (total - checked) + "명 · 출발 전 실인원을 확인하세요."
+          : "명부와 실제 인원을 다시 대조하세요."}
+        {leg === "return" && " 귀가 승차를 확인하면 해당 모임 참가자의 여권에 도장이 생깁니다."}
+      </p>
       {/* 명단 요약 헤더 */}
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
         <div className="bg-navy px-4 py-3.5 text-navy-foreground sm:px-5">
@@ -69,7 +107,12 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
               variant="outline"
               size="sm"
               disabled={rows.length === 0}
-              onClick={() => downloadCsv(buildRosterCsv(groups), rosterFileName(departDate, title))}
+              onClick={() =>
+                downloadCsv(
+                  buildRosterCsv(groups),
+                  rosterFileName(departDate, title + "_" + checkpoints[leg]),
+                )
+              }
             >
               <Download className="h-3.5 w-3.5" /> CSV 다운로드
             </Button>
@@ -131,8 +174,8 @@ export function RosterView({ title, departDate, rows, stops, onToggle, pendingId
                   type="button"
                   aria-label={`${r.travelerName} 탑승 ${r.checkedIn ? "취소" : "확인"}`}
                   aria-pressed={r.checkedIn}
-                  disabled={pendingId === r.id}
-                  onClick={() => onToggle(r)}
+                  disabled={!!pendingId}
+                  onClick={() => onToggle(r, leg)}
                   className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 transition ${
                     r.checkedIn
                       ? "border-forest bg-forest text-forest-foreground shadow-2xs"

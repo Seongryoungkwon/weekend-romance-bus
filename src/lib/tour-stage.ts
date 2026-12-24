@@ -1,5 +1,5 @@
 import { isAlmostFull, isLikelyDeparture } from "@/lib/format";
-import { reservedCount, type Tour } from "@/lib/tours";
+import { departureConfirmed, reservedCount, type Tour } from "@/lib/tours";
 
 export type TourStage = "confirmed" | "likely" | "recruiting" | "almostFull" | "closed";
 
@@ -7,7 +7,7 @@ export function getTourStage(tour: Tour): TourStage {
   if (tour.status !== "open" || tour.remaining_seats === 0) return "closed";
   if (isAlmostFull(tour.remaining_seats, tour.status)) return "almostFull";
   const joined = reservedCount(tour);
-  if (joined >= tour.min_departure_count) return "confirmed";
+  if (departureConfirmed(tour)) return "confirmed";
   if (isLikelyDeparture(joined, tour.min_departure_count, tour.status)) return "likely";
   return "recruiting";
 }

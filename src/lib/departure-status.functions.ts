@@ -1,3 +1,4 @@
+import { inventory } from "./group-rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeReservationNumber } from "@/lib/reservation-number";
@@ -25,7 +26,7 @@ export const DEPARTURE_STAGE_LABEL: Record<DepartureStage, string> = {
 
 export const DEPARTURE_STAGE_MESSAGE: Record<DepartureStage, string> = {
   confirmed: "출발이 확정되었어요! 편하게 준비하세요.",
-  waiting: "아직 최소인원이 안 모였어요. 인원이 채워지면 알려드릴게요.",
+  waiting: "결제 인원과 배차를 확인하고 있어요. 출발 확정 안내를 기다려 주세요.",
   closed: "예약이 마감된 투어예요.",
 };
 
@@ -42,7 +43,6 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => schema.parse(data))
   .handler(async ({ data }): Promise<DepartureStatus> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.rpc("expire_unpaid_reservations");
 
     const { data: row, error } = await supabaseAdmin
       .from("reservations")
@@ -58,18 +58,27 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
 
     const { data: tour, error: tourError } = await supabaseAdmin
       .from("tours")
-      .select("title, depart_date, meeting_time, total_seats, remaining_seats, min_departure_count, status")
+      .select(
+        "title, depart_date, meeting_time, total_seats, remaining_seats, min_departure_count, status",
+      )
       .eq("id", row.tour_id)
       .maybeSingle();
     if (tourError) throw new Error(tourError.message);
     if (!tour) throw new Error("투어 정보를 찾을 수 없어요.");
 
     // 관리자 "최소출발인원 미달" 판단과 동일한 기준을 사용합니다.
-    const reservedCount = Math.max(0, tour.total_seats - tour.remaining_seats);
-    const meetsMinimum = reservedCount >= tour.min_departure_count;
-    const bookingClosed = tour.status !== "open" || tour.remaining_seats === 0;
-
-    const stage: DepartureStage = meetsMinimum ? "confirmed" : bookingClosed ? "closed" : "waiting";
+    const seats = (await inventory(supabaseAdmin, [row.tour_id])).get(row.tour_id);
+    if (!seats) throw new Error("인원을 확인할 수 없어요.");
+    const reservedCount = seats.paid;
+    const confirmed = seats.managed ? seats.approved : reservedCount >= tour.min_departure_count;
+    const stage: DepartureStage =
+      tour.status === "cancelled"
+        ? "closed"
+        : confirmed
+          ? "confirmed"
+          : tour.status === "finished" || (!seats.managed && seats.available === 0)
+            ? "closed"
+            : "waiting";
 
     return {
       reservationNumber: row.reservation_number,
@@ -81,6 +90,6 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
       stage,
       reservedCount,
       minDepartureCount: tour.min_departure_count,
-      remainingSeats: tour.remaining_seats,
+      remainingSeats: seats.available,
     };
   });

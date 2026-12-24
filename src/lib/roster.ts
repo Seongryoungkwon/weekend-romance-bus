@@ -1,3 +1,5 @@
+import type { Leg } from "./group-travel";
+
 /** 탑승자 명단 — 정렬·집계·CSV 생성 (순수 함수) */
 export type RosterRow = {
   id: string;
@@ -12,6 +14,7 @@ export type RosterRow = {
   boardingPoint: string;
   note: string;
   checkedIn: boolean;
+  legs?: Leg[];
   /** 지정석 투어의 좌석 번호 (자유석이면 빈 배열) */
   seats?: number[];
 };

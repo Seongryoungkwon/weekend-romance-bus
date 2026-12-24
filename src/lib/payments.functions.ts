@@ -1,3 +1,4 @@
+import { isHoldExpired } from "./seat-hold";
 import { coverOrDefault } from "@/lib/tour-content";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -44,7 +45,6 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => numberSchema.parse(data))
   .handler(async ({ data }): Promise<PaymentIntent> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.rpc("expire_unpaid_reservations");
 
     const reservationNumber = data.reservationNumber;
     // 예전 형식(NB + 날짜 + 숫자 4자리) 예약번호는 추측이 쉬워 결제 정보 조회를 막습니다.
@@ -60,6 +60,8 @@ export const getPaymentIntent = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (!row) throw new Error("예약 정보를 찾을 수 없어요. 예약번호를 확인해 주세요.");
+    if (isHoldExpired(row, Date.now()))
+      throw new Error("결제 시간이 지났어요. 좌석을 다시 신청해 주세요.");
 
     const { data: tour } = await supabaseAdmin
       .from("tours")
@@ -94,12 +96,14 @@ export const confirmPayment = createServerFn({ method: "POST" })
 
     const { data: reservation } = await supabaseAdmin
       .from("reservations")
-      .select("reservation_number, total_price, status, payment_status, payment_key")
+      .select(
+        "reservation_number, total_price, status, payment_status, payment_key, hold_expires_at",
+      )
       .eq("reservation_number", reservationNumber)
       .maybeSingle();
 
     if (!reservation) throw new Error("예약 정보를 찾을 수 없어요.");
-    if (reservation.status === "cancelled") {
+    if (reservation.status === "cancelled" || isHoldExpired(reservation, Date.now())) {
       throw new Error(RESERVATION_ERRORS["RESERVATION_CANCELLED"] as string);
     }
     if (reservation.total_price !== data.amount) {
@@ -152,7 +156,6 @@ export const confirmPayment = createServerFn({ method: "POST" })
           reservation_number: reservationNumber,
         });
       }
-
     }
 
     const { data: row } = await supabaseAdmin
