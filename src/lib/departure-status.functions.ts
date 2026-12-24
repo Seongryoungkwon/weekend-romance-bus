@@ -1,4 +1,3 @@
-import { inventory } from "./group-rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeReservationNumber } from "@/lib/reservation-number";
@@ -67,7 +66,8 @@ export const getDepartureStatus = createServerFn({ method: "POST" })
     if (!tour) throw new Error("투어 정보를 찾을 수 없어요.");
 
     // 관리자 "최소출발인원 미달" 판단과 동일한 기준을 사용합니다.
-    const seats = (await inventory(supabaseAdmin, [row.tour_id])).get(row.tour_id);
+    const { operationalInventory } = await import("./pre-group.server");
+    const seats = (await operationalInventory(supabaseAdmin, [row.tour_id])).get(row.tour_id);
     if (!seats) throw new Error("인원을 확인할 수 없어요.");
     const reservedCount = seats.paid;
     const confirmed = seats.managed ? seats.approved : reservedCount >= tour.min_departure_count;

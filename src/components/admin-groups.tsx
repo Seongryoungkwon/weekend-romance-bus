@@ -63,7 +63,7 @@ export function AdminGroups() {
   if (q.isError)
     return (
       <p role="alert">
-        모임 데이터를 읽을 수 없어요.{" "}
+        모임 데이터를 읽을 수 없어요. 모임 DB 변경 사항 0034·0035의 적용 여부를 확인해 주세요.{" "}
         <button className={ghost} onClick={() => void q.refetch()}>
           다시 시도
         </button>

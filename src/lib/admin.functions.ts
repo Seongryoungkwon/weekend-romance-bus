@@ -1,4 +1,4 @@
-import { inventory, travelDb } from "./group-rpc";
+import { travelDb } from "./group-rpc";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -41,7 +41,8 @@ export const listUnderMinimumTours = createServerFn({ method: "POST" })
       .order("depart_date", { ascending: true });
     if (error) throw new Error(error.message);
 
-    const totals = await inventory(
+    const { operationalInventory } = await import("./pre-group.server");
+    const totals = await operationalInventory(
       supabaseAdmin,
       (tours ?? []).map((t) => t.id),
     );
@@ -69,8 +70,9 @@ export const cancelTourByAdmin = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ cancelled: number; refunded: number }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    const { operationalInventory, beforeGroupMigration } = await import("./pre-group.server");
     const [stats, selected] = await Promise.all([
-      inventory(supabaseAdmin, [data.tourId]),
+      operationalInventory(supabaseAdmin, [data.tourId]),
       supabaseAdmin
         .from("tours")
         .select("status, min_departure_count")
@@ -104,7 +106,8 @@ export const cancelTourByAdmin = createServerFn({ method: "POST" })
           p_rate: 100,
           p_reason: quote.reason,
         });
-        if (claim.error) throw new Error("미처리 환불 내역을 먼저 확인해 주세요.");
+        if (claim.error && !(await beforeGroupMigration(supabaseAdmin, claim.error)))
+          throw new Error("미처리 환불 내역을 먼저 확인해 주세요.");
         const { cancelTossPayment } = await import("@/lib/toss.server");
         await cancelTossPayment(r.payment_key, "최소출발인원 미달로 투어 취소 (전액 환불)");
         refunded += quote.amount;

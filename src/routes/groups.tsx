@@ -6,6 +6,7 @@ import { CalendarCheck, NotebookPen, Stamp, Users } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { travelDb } from "@/lib/group-rpc";
 import { lovable } from "@/integrations/lovable";
 import { rememberAuthReturnPath, clearAuthReturnPath } from "@/lib/auth-return";
 import { getGroupRoom, updateGroup } from "@/lib/group-travel.functions";
@@ -32,6 +33,18 @@ const inviteKey = "jaemiro.group-invitation";
 function Groups() {
   const { invite, survey } = Route.useSearch();
   const [uid, setUid] = useState<string | null>();
+  const availability = useQuery({
+    queryKey: ["travel-availability"],
+    queryFn: async () => {
+      // Probe the public aggregate with no tour IDs. No login or customer data is needed.
+      const { error } = await travelDb(supabase).rpc("travel_inventory", { p_tours: [] });
+      if (error?.code === "PGRST202") return false;
+      if (error) throw new Error("모임 연결 상태를 확인할 수 없어요.");
+      return true;
+    },
+    retry: false,
+    refetchInterval: (q) => (q.state.data === false ? 60_000 : false),
+  });
   const navigate = useNavigate();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
@@ -77,8 +90,33 @@ function Groups() {
           </p>
         </div>
       )}
-      {uid === undefined ? (
-        <p role="status">로그인 상태 확인 중…</p>
+      {availability.isPending || uid === undefined ? (
+        <p role="status">모임 여행 연결 확인 중…</p>
+      ) : !availability.data ? (
+        <div className="grid gap-5 md:grid-cols-2">
+          <Panel
+            title={availability.isError ? "연결을 확인해 주세요" : "모임 여행을 준비하고 있어요"}
+          >
+            <p className={note}>
+              {availability.isError
+                ? "모임 연결 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요."
+                : "지금은 모임을 만들거나 여행 투표에 참여할 수 없어요. 기존 예약은 예약번호와 연락처로 조회할 수 있어요."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/lookup" className={action}>
+                기존 예약 조회
+              </Link>
+              <button
+                className={ghost}
+                disabled={availability.isFetching}
+                onClick={() => void availability.refetch()}
+              >
+                다시 확인
+              </button>
+            </div>
+          </Panel>
+          <GroupBenefits />
+        </div>
       ) : uid ? (
         <Workspace key={uid + (survey ?? "")} uid={uid} invite={invite} />
       ) : (
@@ -194,41 +232,47 @@ function SignIn({ invite }: { invite: string | undefined }) {
           )}
         </form>
       </Panel>
-      <Panel title="모임에서 할 수 있는 일">
-        {(
-          [
-            [
-              CalendarCheck,
-              "여행 날짜 고르기",
-              "갈 수 있는 날을 모두 고르면 일행끼리 가능한 날짜가 보여요.",
-            ],
-            [
-              NotebookPen,
-              "총무 장부 함께 보기",
-              "공동경비를 나눌 때 각자 부담액을 확인해요. 회비 잔액은 총무만 봐요.",
-            ],
-            [
-              Stamp,
-              "여행여권 채우기",
-              "실제 탑승을 확인하면 도장을 받고 다음 여행지를 고를 수 있어요.",
-            ],
-          ] as const
-        ).map(([Icon, title, detail]) => {
-          return (
-            <div key={title} className="flex gap-3 border-t border-border pt-4">
-              <Icon className="shrink-0 text-primary" />
-              <div>
-                <b>{title}</b>
-                <p className={note}>{detail}</p>
-              </div>
-            </div>
-          );
-        })}
-        <Link to="/privacy" className="block text-sm underline">
-          개인정보 처리방침
-        </Link>
-      </Panel>
+      <GroupBenefits />
     </div>
+  );
+}
+
+function GroupBenefits() {
+  return (
+    <Panel title="모임에서 할 수 있는 일">
+      {(
+        [
+          [
+            CalendarCheck,
+            "여행 날짜 고르기",
+            "갈 수 있는 날을 모두 고르면 일행끼리 가능한 날짜가 보여요.",
+          ],
+          [
+            NotebookPen,
+            "총무 장부 함께 보기",
+            "공동경비를 나눌 때 각자 부담액을 확인해요. 회비 잔액은 총무만 봐요.",
+          ],
+          [
+            Stamp,
+            "여행여권 채우기",
+            "실제 탑승을 확인하면 도장을 받고 다음 여행지를 고를 수 있어요.",
+          ],
+        ] as const
+      ).map(([Icon, title, detail]) => {
+        return (
+          <div key={title} className="flex gap-3 border-t border-border pt-4">
+            <Icon className="shrink-0 text-primary" />
+            <div>
+              <b>{title}</b>
+              <p className={note}>{detail}</p>
+            </div>
+          </div>
+        );
+      })}
+      <Link to="/privacy" className="block text-sm underline">
+        개인정보 처리방침
+      </Link>
+    </Panel>
   );
 }
 

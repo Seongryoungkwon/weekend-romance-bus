@@ -221,7 +221,8 @@ export const cancelReservation = createServerFn({ method: "POST" })
         p_rate: quote.rate,
         p_reason: quote.reason,
       });
-      if (claim.error)
+      const { beforeGroupMigration } = await import("./pre-group.server");
+      if (claim.error && !(await beforeGroupMigration(supabaseAdmin, claim.error)))
         throw new Error(
           "환불 처리 여부를 확인 중입니다. 중복 취소하지 말고 예약 내역을 확인해 주세요.",
         );

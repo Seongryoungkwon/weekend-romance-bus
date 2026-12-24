@@ -51,9 +51,13 @@ async function loadRoster(tourId: string): Promise<RosterData | null> {
   ]);
   if (error) throw new Error(error.message);
   const roll = await travelDb(db).rpc("travel_roll_rows", { p_tour: tourId });
-  if (roll.error) throw new Error("구간별 출석을 읽을 수 없어요.");
-  const recorded = new Map(roll.data.map((r) => [r.id, r]));
-  const valid = (rows ?? []).filter((r) => recorded.has(r.id) && !recorded.get(r.id)?.refunding);
+  const { beforeGroupMigration } = await import("./pre-group.server");
+  if (roll.error && !(await beforeGroupMigration(db, roll.error)))
+    throw new Error("구간별 출석을 읽을 수 없어요.");
+  const recorded = new Map((roll.data ?? []).map((r) => [r.id, r]));
+  const valid = (rows ?? []).filter(
+    (r) => roll.error || (recorded.has(r.id) && !recorded.get(r.id)?.refunding),
+  );
   const ids = valid.map((r) => r.id);
   const { data: seatRows } = ids.length
     ? await db.from("reservation_seats").select("reservation_id, seat_no").in("reservation_id", ids)
@@ -74,7 +78,7 @@ async function loadRoster(tourId: string): Promise<RosterData | null> {
       sortOrder: p.sort_order,
     })),
     rows: valid.map((r) => ({
-      legs: recorded.get(r.id)?.legs ?? [],
+      ...(roll.error ? {} : { legs: recorded.get(r.id)?.legs ?? [] }),
       id: r.id,
       reservationNumber: r.reservation_number,
       travelerName: r.traveler_name?.trim() || r.customer_name,
@@ -119,6 +123,30 @@ async function setCheckIn(tourId: string, reservationId: string, checked: boolea
     p_leg: leg,
     p_checked: checked,
   });
+  if (error && leg === "outbound") {
+    const { beforeGroupMigration } = await import("./pre-group.server");
+    if (await beforeGroupMigration(db, error)) {
+      const { koreaToday } = await import("./reviews");
+      const tour = await db
+        .from("tours")
+        .select("id")
+        .eq("id", tourId)
+        .eq("depart_date", koreaToday())
+        .neq("status", "cancelled")
+        .maybeSingle();
+      if (tour.data && !tour.error) {
+        const update = await db
+          .from("reservations")
+          .update({ checked_in_at: checked ? new Date().toISOString() : null })
+          .eq("id", reservationId)
+          .eq("tour_id", tourId)
+          .eq("payment_status", "paid")
+          .neq("status", "cancelled")
+          .select("id");
+        if (!update.error && update.data?.length) return { ok: true as const };
+      }
+    }
+  }
   if (error)
     throw new Error(
       error.message === "CHECKIN_FIRST"

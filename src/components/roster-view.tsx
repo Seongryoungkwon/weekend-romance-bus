@@ -63,7 +63,7 @@ export function RosterView({
           className="mt-2 w-full rounded-lg border bg-card p-3"
           value={leg}
           onChange={(e) => setLeg(e.target.value as Leg)}
-          disabled={!!pendingId}
+          disabled={!!pendingId || !original.some((r) => r.legs !== undefined)}
         >
           {Object.entries(checkpoints).map(([k, label]) => (
             <option key={k} value={k}>

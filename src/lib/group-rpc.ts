@@ -42,7 +42,9 @@ export function travelDb(db: SupabaseClient<Database>) {
 }
 // Git sync may refresh the preview before PostgREST has loaded the new migration.
 // Only the public catalog may fall back to the existing tour row in that window.
-export class InventoryNotReady extends Error {}
+export class InventoryNotReady extends Error {
+  readonly code = "PGRST202";
+}
 export async function inventory(db: SupabaseClient<Database>, ids: string[]) {
   if (!ids.length) return new Map<string, Inventory>();
   const { data, error } = await travelDb(db).rpc("travel_inventory", { p_tours: ids });
