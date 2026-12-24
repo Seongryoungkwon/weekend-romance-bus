@@ -772,6 +772,568 @@ export type Database = {
         }
         Relationships: []
       }
+      travel_bookings: {
+        Row: {
+          campaign_id: string
+          group_id: string
+          next_city: string | null
+          reservation_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          group_id: string
+          next_city?: string | null
+          reservation_id: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          group_id?: string
+          next_city?: string | null
+          reservation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_bookings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_group_id_user_id_fkey"
+            columns: ["group_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "travel_members"
+            referencedColumns: ["group_id", "user_id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_campaigns: {
+        Row: {
+          announcement: string
+          approved_at: string | null
+          approved_by: string | null
+          bus: number
+          created_at: string
+          fee_bps: number
+          first_day: string
+          id: string
+          marketing: number
+          overhead: number
+          per_seat: number
+          preparation: number
+          price: number
+          second_day: string
+          title: string
+          tour_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          announcement?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          bus?: number
+          created_at?: string
+          fee_bps?: number
+          first_day: string
+          id?: string
+          marketing?: number
+          overhead?: number
+          per_seat?: number
+          preparation?: number
+          price: number
+          second_day: string
+          title: string
+          tour_id?: string | null
+        }
+        Update: {
+          announcement?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          bus?: number
+          created_at?: string
+          fee_bps?: number
+          first_day?: string
+          id?: string
+          marketing?: number
+          overhead?: number
+          per_seat?: number
+          preparation?: number
+          price?: number
+          second_day?: string
+          title?: string
+          tour_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_campaigns_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: true
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_checkpoints: {
+        Row: {
+          checked_at: string
+          leg: string
+          reservation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          leg: string
+          reservation_id: string
+        }
+        Update: {
+          checked_at?: string
+          leg?: string
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_checkpoints_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_expenses: {
+        Row: {
+          amount: number
+          campaign_id: string
+          created_at: string
+          group_id: string
+          id: string
+          label: string
+          participants: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          campaign_id: string
+          created_at?: string
+          group_id: string
+          id?: string
+          label: string
+          participants: number
+        }
+        Update: {
+          amount?: number
+          campaign_id?: string
+          created_at?: string
+          group_id?: string
+          id?: string
+          label?: string
+          participants?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_expenses_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_expenses_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_expenses_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_expenses_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "travel_expenses_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_groups: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          invite: string
+          monthly: number
+          name: string
+          owner_id: string
+          party_size: number
+          preference: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          created_at?: string
+          id?: string
+          invite?: string
+          monthly: number
+          name: string
+          owner_id: string
+          party_size: number
+          preference?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          invite?: string
+          monthly?: number
+          name?: string
+          owner_id?: string
+          party_size?: number
+          preference?: string
+        }
+        Relationships: []
+      }
+      travel_members: {
+        Row: {
+          approved: boolean
+          group_id: string
+          nickname: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          group_id: string
+          nickname: string
+          user_id: string
+        }
+        Update: {
+          approved?: boolean
+          group_id?: string
+          nickname?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "travel_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_offline: {
+        Row: {
+          a: number
+          b: number
+          both_days: number
+          campaign_id: string
+          channel: string
+          code: string
+        }
+        ComputedFields: never
+        Insert: {
+          a: number
+          b: number
+          both_days: number
+          campaign_id: string
+          channel: string
+          code: string
+        }
+        Update: {
+          a?: number
+          b?: number
+          both_days?: number
+          campaign_id?: string
+          channel?: string
+          code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_offline_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_offline_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_offline_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_plans: {
+        Row: {
+          campaign_id: string
+          group_id: string
+          held: number
+          hold_allowed: boolean
+          hold_until: string | null
+          installments: number
+          notice: string
+          prepared: number
+          remind_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          group_id: string
+          held?: number
+          hold_allowed?: boolean
+          hold_until?: string | null
+          installments?: number
+          notice?: string
+          prepared?: number
+          remind_at?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          group_id?: string
+          held?: number
+          hold_allowed?: boolean
+          hold_until?: string | null
+          installments?: number
+          notice?: string
+          prepared?: number
+          remind_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_plans_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_plans_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_plans_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_plans_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "travel_plans_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_posts: {
+        Row: {
+          body: string
+          campaign_id: string
+          group_id: string
+          id: string
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          campaign_id: string
+          group_id: string
+          id?: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          campaign_id?: string
+          group_id?: string
+          id?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_posts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_posts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_posts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_posts_group_id_user_id_fkey"
+            columns: ["group_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "travel_members"
+            referencedColumns: ["group_id", "user_id"]
+          },
+        ]
+      }
+      travel_refunds: {
+        Row: {
+          amount: number
+          rate: number
+          reason: string
+          requested_at: string
+          reservation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          rate: number
+          reason: string
+          requested_at?: string
+          reservation_id: string
+        }
+        Update: {
+          amount?: number
+          rate?: number
+          reason?: string
+          requested_at?: string
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_refunds_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_votes: {
+        Row: {
+          campaign_id: string
+          days: number
+          group_id: string
+          pickup: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          days: number
+          group_id: string
+          pickup?: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          days?: number
+          group_id?: string
+          pickup?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "travel_votes_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_votes_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_votes_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_votes_group_id_user_id_fkey"
+            columns: ["group_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "travel_members"
+            referencedColumns: ["group_id", "user_id"]
+          },
+        ]
+      }
       waitlist_notifications: {
         Row: {
           created_at: string
@@ -807,7 +1369,112 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      travel_booking_state: {
+        Row: {
+          boarding_point: string | null
+          campaign_id: string | null
+          group_id: string | null
+          hold_expires_at: string | null
+          next_city: string | null
+          reservation_id: string | null
+          reservation_number: string | null
+          stamped: boolean | null
+          state: string | null
+          total_price: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "travel_bookings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["campaign_id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "travel_performance"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_group_id_user_id_fkey"
+            columns: ["group_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "travel_members"
+            referencedColumns: ["group_id", "user_id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: true
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      travel_group_counts: {
+        Row: {
+          a: number | null
+          allowed: boolean | null
+          b: number | null
+          both_days: number | null
+          bupyeong: number | null
+          campaign_id: string | null
+          channel: string | null
+          gapyeong: number | null
+          gongju: number | null
+          group_id: string | null
+          held: number | null
+          hold_until: string | null
+          members: number | null
+          name: string | null
+          paid: number | null
+          pending: number | null
+          refunding: number | null
+          responses: number | null
+          songnae: number | null
+          stamps: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      travel_performance: {
+        Row: {
+          available: number | null
+          balance: number | null
+          boarded: number | null
+          depart_date: string | null
+          held: number | null
+          id: string | null
+          min_departure_count: number | null
+          paid: number | null
+          pending: number | null
+          refunding: number | null
+          revenue: number | null
+          status: Database["public"]["Enums"]["tour_status"] | null
+          tour_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "travel_campaigns_tour_id_fkey"
+            columns: ["tour_id"]
+            isOneToOne: true
+            referencedRelation: "tours"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       admin_cancel_reservation: {
@@ -1664,6 +2331,51 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_travel_booking: {
+        Args: { p_group: string; p_input: Json; p_tour: string; p_user: string }
+        Returns: {
+          admin_memo: string
+          age_group: string
+          boarding_point: string
+          cancel_reason: string
+          cancelled_at: string | null
+          checked_in_at: string | null
+          child_count: number
+          child_discount: number
+          created_at: string
+          customer_name: string
+          discount_amount: number
+          discount_code: string
+          gender: string
+          headcount: number
+          hold_expires_at: string | null
+          id: string
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          note: string
+          paid_at: string | null
+          payment_key: string | null
+          payment_status: string
+          phone: string
+          policy_agreed_at: string | null
+          privacy_agreed_at: string | null
+          refund_amount: number
+          refund_rate: number
+          reservation_number: string
+          seat_surcharge: number
+          status: Database["public"]["Enums"]["reservation_status"]
+          total_price: number
+          tour_id: string
+          traveler_name: string | null
+          traveler_phone: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       expire_unpaid_reservations: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -1816,6 +2528,49 @@ export type Database = {
         Returns: number
       }
       social_tour_stats: { Args: { p_tour_id: string }; Returns: Json }
+      travel_admin_action: {
+        Args: { p_admin: string; p_data: Json }
+        Returns: string
+      }
+      travel_begin_refund: {
+        Args: {
+          p_amount: number
+          p_id: string
+          p_rate: number
+          p_reason: string
+        }
+        Returns: boolean
+      }
+      travel_console: { Args: { p_campaign: string }; Returns: Json }
+      travel_held: { Args: { p_tour: string }; Returns: number }
+      travel_inventory: {
+        Args: { p_tours: string[] }
+        Returns: {
+          approved: boolean
+          available: number
+          managed: boolean
+          paid: number
+          tour_id: string
+        }[]
+      }
+      travel_member_action: {
+        Args: { p_data: Json; p_user: string }
+        Returns: string
+      }
+      travel_roll: {
+        Args: {
+          p_checked: boolean
+          p_leg: string
+          p_reservation: string
+          p_tour: string
+        }
+        Returns: boolean
+      }
+      travel_roll_rows: { Args: { p_tour: string }; Returns: Json }
+      travel_room: {
+        Args: { p_campaign: string; p_group: string; p_user: string }
+        Returns: Json
+      }
     }
     Enums: {
       reservation_status: "pending" | "confirmed" | "cancelled"

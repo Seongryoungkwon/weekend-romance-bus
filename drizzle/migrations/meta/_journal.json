@@ -253,6 +253,13 @@
       "when": 1798066800035,
       "tag": "0035_group_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798075661437,
+      "tag": "0036_apply_pending_travel_migrations",
+      "breakpoints": true
     }
   ]
 }
