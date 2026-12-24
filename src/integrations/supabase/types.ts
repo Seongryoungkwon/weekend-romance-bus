@@ -812,7 +812,7 @@ export type Database = {
       travel_bookings: {
         Row: {
           campaign_id: string
-          group_id: string
+          group_id: string | null
           next_city: string | null
           reservation_id: string
           user_id: string
@@ -820,14 +820,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           campaign_id: string
-          group_id: string
+          group_id?: string | null
           next_city?: string | null
           reservation_id: string
           user_id: string
         }
         Update: {
           campaign_id?: string
-          group_id?: string
+          group_id?: string | null
           next_city?: string | null
           reservation_id?: string
           user_id?: string
@@ -855,11 +855,18 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "travel_bookings_group_id_user_id_fkey"
-            columns: ["group_id", "user_id"]
+            foreignKeyName: "travel_bookings_group_id_fkey"
+            columns: ["group_id"]
             isOneToOne: false
-            referencedRelation: "travel_members"
-            referencedColumns: ["group_id", "user_id"]
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "travel_bookings_reservation_id_fkey"
@@ -1447,11 +1454,18 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "travel_bookings_group_id_user_id_fkey"
-            columns: ["group_id", "user_id"]
+            foreignKeyName: "travel_bookings_group_id_fkey"
+            columns: ["group_id"]
             isOneToOne: false
-            referencedRelation: "travel_members"
-            referencedColumns: ["group_id", "user_id"]
+            referencedRelation: "travel_group_counts"
+            referencedColumns: ["group_id"]
+          },
+          {
+            foreignKeyName: "travel_bookings_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "travel_groups"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "travel_bookings_reservation_id_fkey"
@@ -2604,7 +2618,15 @@ export type Database = {
           tour_id: string
         }[]
       }
+      travel_invite_preview: {
+        Args: { p_campaign: string; p_invite: string }
+        Returns: Json
+      }
       travel_member_action: {
+        Args: { p_data: Json; p_user: string }
+        Returns: string
+      }
+      travel_membership_action: {
         Args: { p_data: Json; p_user: string }
         Returns: string
       }

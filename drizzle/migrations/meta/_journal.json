@@ -281,6 +281,13 @@
       "when": 1798120741558,
       "tag": "0039_leave_travel_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798136633048,
+      "tag": "0040_apply_pending_leave_travel_groups",
+      "breakpoints": true
     }
   ]
 }
