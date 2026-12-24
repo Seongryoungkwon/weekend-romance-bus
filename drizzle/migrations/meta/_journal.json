@@ -239,6 +239,20 @@
       "when": 1797416779251,
       "tag": "0033_bind_rewards_to_paid_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798066800034,
+      "tag": "0034_travel_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798066800035,
+      "tag": "0035_group_operations",
+      "breakpoints": true
     }
   ]
 }

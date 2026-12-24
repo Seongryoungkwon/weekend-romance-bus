@@ -4,7 +4,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { CalendarDays, Pause, Play, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatPrice, isAlmostFull } from "@/lib/format";
-import { reservedCount, type Tour } from "@/lib/tours";
+import { departureConfirmed, type Tour } from "@/lib/tours";
 
 const AUTOPLAY_MS = 4500;
 
@@ -100,7 +100,7 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
           <div className="-ml-3 flex touch-pan-y">
             {tours.map((tour, i) => {
               const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
-              const confirmed = reservedCount(tour) >= tour.min_departure_count;
+              const confirmed = departureConfirmed(tour);
               return (
                 <div
                   key={tour.id}

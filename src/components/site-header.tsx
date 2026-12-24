@@ -118,6 +118,12 @@ export function SiteHeader() {
           {/* 모바일 홈 우측 빠른 출발조회 링크 */}
           <div className="flex items-center gap-1.5 md:hidden">
             <Link
+              to="/groups"
+              className="rounded-md bg-accent px-2 py-1.5 text-xs font-bold text-primary"
+            >
+              모임 여행
+            </Link>
+            <Link
               to="/status"
               search={{ rnum: "" }}
               className="rounded-md border border-border bg-secondary/70 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
@@ -128,6 +134,12 @@ export function SiteHeader() {
 
           {/* 데스크톱 내비게이션 */}
           <nav className="hidden items-center gap-1 text-sm md:flex" aria-label="데스크톱 메뉴">
+            <Link
+              to="/groups"
+              className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-primary"
+            >
+              모임 여행
+            </Link>
             <Link
               to="/"
               activeOptions={{ exact: true }}

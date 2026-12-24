@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  departureConfirmed,
   reservedCount,
   stopTimeLabel,
   tourQuery,
@@ -37,7 +38,9 @@ import {
 } from "@/lib/format";
 
 import { BookingConsents } from "@/components/booking-consents";
-import { createReservation } from "@/lib/reservations.functions";
+import { z } from "zod";
+import { getGroupRoom } from "@/lib/group-travel.functions";
+import { createGroupReservation, createReservation } from "@/lib/reservations.functions";
 import { rememberBookingContact } from "@/lib/booking-contact";
 import { saveRecentReservation } from "@/lib/recent-reservations";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
@@ -63,6 +66,13 @@ import type { AgeGroup, Gender } from "@/lib/reservation-demographics";
 
 export const Route = createFileRoute("/tours/$tourId")({
   staticData: { sitemap: true },
+  validateSearch: (s: Record<string, unknown>) =>
+    z
+      .object({
+        party: z.string().uuid().optional(),
+        round: z.string().uuid().optional(),
+      })
+      .parse(s),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(tourQuery(params.tourId)),
   head: ({ loaderData: tour, params }) => {
     const title = tour ? `${tour.title} — 재미로여행` : "투어를 찾을 수 없어요 — 재미로여행";
@@ -122,7 +132,26 @@ function TourDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const submitReservation = useServerFn(createReservation);
-  const { data: tour } = useSuspenseQuery(tourQuery(tourId));
+  const { party, round } = Route.useSearch();
+  const submitGroup = useServerFn(createGroupReservation);
+  const getRoom = useServerFn(getGroupRoom);
+  const membership = useQuery({
+    queryKey: ["group-booking", tourId, party, round],
+    gcTime: 0,
+    retry: false,
+    queryFn: () => getRoom({ data: { groupId: party ?? null, campaignId: round ?? null } }),
+    enabled: Boolean(party && round),
+    refetchInterval: 20000,
+  });
+  const { data: listed } = useSuspenseQuery(tourQuery(tourId));
+  const linked = membership.data?.campaigns.some((c) => c.id === round && c.tourId === tourId);
+  const groupRoom = linked ? membership.data?.room : null;
+  const extra = groupRoom?.counts.held ?? 0;
+  const tour = useMemo(
+    () =>
+      listed && extra ? { ...listed, remaining_seats: listed.remaining_seats + extra } : listed,
+    [listed, extra],
+  );
   const { data: stops } = useQuery(tourStopsQuery(tourId));
   const { data: rounds } = useQuery({
     ...tourRoundsQuery(tour?.title ?? ""),
@@ -144,6 +173,12 @@ function TourDetail() {
   const [ageGroup, setAgeGroup] = useState<AgeGroup | "">("");
   const [gender, setGender] = useState<Gender | "">("");
   const [travelerDiffers, setTravelerDiffers] = useState(false);
+  useEffect(() => {
+    if (party) {
+      setHeadcount(1);
+      setTravelerDiffers(false);
+    }
+  }, [party]);
   const [travelerName, setTravelerName] = useState("");
   const [travelerPhone, setTravelerPhone] = useState("");
 
@@ -181,7 +216,7 @@ function TourDetail() {
       trackFunnel("seat_select_complete");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seatMode, seats.length, headcount]);
-  const childAllowed = tour?.child_price != null;
+  const childAllowed = !party && tour?.child_price != null;
   const childCount = childAllowed ? children : 0;
   const breakdown = priceBreakdown({
     price: tour?.price ?? 0,
@@ -226,16 +261,27 @@ function TourDetail() {
     );
   }
 
+  if (party && !groupRoom)
+    return (
+      <div className="mx-auto max-w-xl space-y-4 p-8">
+        {membership.isFetching
+          ? "모임 예약을 확인하고 있어요."
+          : "모임 참여 승인과 여행 회차를 확인해 주세요."}
+        <Link to="/groups" className="block underline">
+          모임 여행으로 돌아가기
+        </Link>
+      </div>
+    );
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
   const finished = tour.status === "finished";
   const bookingClosed = finished || isBookingClosed(tour.depart_date);
   const otherRounds = (rounds ?? []).filter((round) => round.id !== tour.id);
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
   const veryLowSeats = almostFull && tour.remaining_seats <= 3;
-  const maxSeats = Math.min(20, Math.max(1, tour.remaining_seats));
+  const maxSeats = party ? 1 : Math.min(20, Math.max(1, tour.remaining_seats));
   const gallery = tour.gallery.length > 0 ? tour.gallery : [tour.cover_image];
   const joined = reservedCount(tour);
-  const isConfirmed = joined >= tour.min_departure_count;
+  const isConfirmed = departureConfirmed(tour);
   const likelyDeparture = isLikelyDeparture(joined, tour.min_departure_count, tour.status);
   const progress = Math.min(
     100,
@@ -302,26 +348,36 @@ function TourDetail() {
 
     setSubmitting(true);
     try {
-      const reservation = await submitReservation({
-        data: {
-          tourId: tour.id,
-          name: name.trim(),
-          phone: phone.trim(),
-          headcount,
-          boardingPoint,
-          note: note.trim(),
-          termsAgreed,
-          privacyAgreed,
-          marketingConsent,
-          referralCode: getStoredReferral(),
-          ageGroup,
-          gender,
-          travelerName: travelerDiffers ? travelerName.trim() : "",
-          travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
-          seats: seatMode ? seats : [],
-          childCount,
-        },
-      });
+      const payload = {
+        tourId: tour.id,
+        name: name.trim(),
+        phone: phone.trim(),
+        headcount,
+        boardingPoint,
+        note: note.trim(),
+        termsAgreed,
+        privacyAgreed,
+        marketingConsent,
+        referralCode: getStoredReferral(),
+        ageGroup,
+        gender,
+        travelerName: travelerDiffers ? travelerName.trim() : "",
+        travelerPhone: travelerDiffers ? travelerPhone.trim() : "",
+        seats: seatMode ? seats : [],
+        childCount,
+      };
+      const reservation = party
+        ? await submitGroup({
+            data: {
+              ...payload,
+              groupId: party,
+              headcount: 1,
+              childCount: 0,
+              travelerName: "",
+              travelerPhone: "",
+            },
+          })
+        : await submitReservation({ data: payload });
       if (seatMode) trackFunnel("reservation_submitted", reservation.reservationNumber);
       queryClient.setQueryData(["reservation", reservation.reservationNumber], reservation);
       rememberBookingContact({
@@ -352,6 +408,14 @@ function TourDetail() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8">
       <SocialProofToast tourId={tour.id} />
+      {party && (
+        <div className="mb-4 flex flex-wrap justify-between gap-2 rounded-xl bg-accent p-4 text-sm font-semibold">
+          <span>모임 개인 예약 · 본인 1명 · 팀 보류 {extra}석 포함</span>
+          <Link to="/groups" className="underline">
+            내 모임으로
+          </Link>
+        </div>
+      )}
 
       {/* 상단 갤러리 쇼케이스 */}
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
@@ -493,7 +557,7 @@ function TourDetail() {
                     ? `현재 ${joined}명 예약 · 출발 확정 완료`
                     : `현재 ${joined} / ${tour.min_departure_count}명 모집 (${progress}%)`}
                 </span>
-                <span className="text-xs text-muted-foreground">미달 시 100% 자동 환불</span>
+                <span className="text-xs text-muted-foreground">미달 취소 시 전액 환불</span>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
                 <div
@@ -508,7 +572,9 @@ function TourDetail() {
                   ? "최소출발인원을 충족하여 정상 운행이 확정된 회차입니다."
                   : likelyDeparture
                     ? "최소출발인원의 80% 이상 모집되어 출발 가능성이 매우 높습니다."
-                    : `${tour.min_departure_count - joined}명 추가 모집 시 출발이 확정됩니다.`}
+                    : tour.group_managed
+                      ? "유료 인원과 배차를 확인한 뒤 운영자가 출발을 승인합니다."
+                      : `${tour.min_departure_count - joined}명 추가 모집 시 출발이 확정됩니다.`}
               </p>
             </div>
           </header>
@@ -859,6 +925,7 @@ function TourDetail() {
                   <label className="flex cursor-pointer items-start gap-2.5 text-xs font-medium">
                     <input
                       type="checkbox"
+                      disabled={!!party}
                       checked={travelerDiffers}
                       onChange={(e) => setTravelerDiffers(e.target.checked)}
                       className="mt-0.5 h-4 w-4 rounded border-input accent-primary"

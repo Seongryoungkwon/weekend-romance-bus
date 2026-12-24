@@ -88,6 +88,10 @@ function MyPage() {
         비회원 예약 서비스로 운영되며, 현재 기기에 저장된 최근 예약 기록과 리워드 혜택을 관리합니다.
       </p>
 
+      <Link to="/groups" className="mt-5 block rounded-xl bg-navy p-5 text-navy-foreground">
+        <strong>내 모임과 여행여권 보기 →</strong>
+        <p className="mt-1 text-sm">모임 투표와 여행 준비, 공동경비, 다음 여행까지</p>
+      </Link>
       {/* 최근 예약 섹션 */}
       <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
         <div className="flex items-center justify-between gap-3">
@@ -243,7 +247,8 @@ function MyPage() {
 
         {rewards && rewards.length === 0 && (
           <p className="mt-4 rounded-lg bg-secondary/55 p-4 text-xs text-muted-foreground sm:text-sm">
-            이 예약으로 받은 할인 코드가 없습니다. 참여하신 투어가 종료되면 자동 발급되며, 혜택은 받은 예약의 예약번호로 조회할 수 있어요.
+            이 예약으로 받은 할인 코드가 없습니다. 참여하신 투어가 종료되면 자동 발급되며, 혜택은
+            받은 예약의 예약번호로 조회할 수 있어요.
           </p>
         )}
 

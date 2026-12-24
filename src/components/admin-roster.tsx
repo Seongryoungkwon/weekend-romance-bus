@@ -1,3 +1,4 @@
+import type { Leg } from "@/lib/group-travel";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ClipboardList, Copy, RefreshCw } from "lucide-react";
@@ -47,17 +48,19 @@ export function AdminRoster() {
     }
   }
 
-  async function toggle(row: RosterRow) {
+  async function toggle(row: RosterRow, leg: Leg) {
+    if (
+      leg === "outbound" &&
+      row.checkedIn &&
+      row.legs?.length &&
+      !confirm("첫 탑승을 해제하면 이후 구간과 여행여권 도장도 사라져요. 계속할까요?")
+    )
+      return;
     setPending(row.id);
     try {
-      await checkFn({ data: { tourId, reservationId: row.id, checked: !row.checkedIn } });
-      setRoster(
-        (r) =>
-          r && {
-            ...r,
-            rows: r.rows.map((x) => (x.id === row.id ? { ...x, checkedIn: !x.checkedIn } : x)),
-          },
-      );
+      await checkFn({ data: { tourId, reservationId: row.id, checked: !row.checkedIn, leg } });
+      const updated = await getFn({ data: { tourId } });
+      setRoster((current) => (current?.tourId === tourId ? updated.roster : current));
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -147,7 +150,7 @@ export function AdminRoster() {
               </Button>
             </div>
           </div>
-          <RosterView {...roster} onToggle={toggle} pendingId={pending} />
+          <RosterView key={roster.tourId} {...roster} onToggle={toggle} pendingId={pending} />
         </>
       )}
     </section>

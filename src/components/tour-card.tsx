@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Users } from "lucide-react";
-import { reservedCount, type Tour } from "@/lib/tours";
+import { departureConfirmed, reservedCount, type Tour } from "@/lib/tours";
 import { formatDate, isAlmostFull, isLikelyDeparture, seatLabel } from "@/lib/format";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -9,7 +9,7 @@ export function TourCard({ tour }: { tour: Tour }) {
   const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
   const soldOut = tour.status !== "open" || tour.remaining_seats === 0;
   const joined = reservedCount(tour);
-  const isConfirmed = !soldOut && joined >= tour.min_departure_count;
+  const isConfirmed = !soldOut && departureConfirmed(tour);
   const likelyDeparture = isLikelyDeparture(joined, tour.min_departure_count, tour.status);
   const progress = Math.min(
     100,
