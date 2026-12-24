@@ -98,6 +98,9 @@ export function SiteHeader() {
               >
                 투어 찾기
               </Link>
+              <Link to="/groups" className={navLink} activeProps={{ className: navLinkActive }}>
+                모임여행
+              </Link>
               <Link to="/club" className={navLink} activeProps={{ className: navLinkActive }}>
                 재미로클럽
               </Link>

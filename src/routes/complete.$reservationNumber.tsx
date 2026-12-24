@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, CheckCircle2, Copy, MapPin, Users } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatFullDate, formatPrice } from "@/lib/format";
 import { OpenChatCard } from "@/components/open-chat-card";
 import { InviteCard } from "@/components/invite-card";
 import { PRE_DEPARTURE_NOTICE } from "@/lib/boarding-points";
+import { recallBookingGroup } from "@/lib/booking-contact";
 import { formatReservationNumber } from "@/lib/reservation-number";
 
 import type { ReservationDetail } from "@/lib/reservations.functions";
@@ -38,6 +40,7 @@ function CompletePage() {
     "reservation",
     reservationNumber,
   ]);
+  const [group] = useState(() => recallBookingGroup(reservationNumber));
   const formattedRnum = formatReservationNumber(reservationNumber);
 
   async function copyRnum() {
@@ -150,8 +153,15 @@ function CompletePage() {
             </div>
           )}
 
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-            <Button asChild size="lg" className="flex-1">
+          {group && (
+            <Button asChild size="lg" className="mt-6 w-full">
+              <Link to="/groups" search={group}>
+                모임으로 돌아가기
+              </Link>
+            </Button>
+          )}
+          <div className={`${group ? "mt-2" : "mt-6"} flex flex-col gap-2 sm:flex-row`}>
+            <Button asChild size="lg" variant={group ? "outline" : "default"} className="flex-1">
               <Link to="/status" search={{ rnum: reservationNumber }}>
                 출발상태 실시간 확인
               </Link>

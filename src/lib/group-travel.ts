@@ -53,6 +53,17 @@ export const memberInput = z.discriminatedUnion("action", [
   z.object({ action: z.literal("remind"), ...round }),
   z.object({ action: z.literal("next"), ...round, city: z.enum(["가평", "공주"]) }),
 ]);
+// Changes to who belongs to a group. They run in their own database function.
+export const membershipInput = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("cancelJoin"), ...group }),
+  z.object({ action: z.literal("leave"), ...group }),
+  z.object({ action: z.literal("remove"), ...group, member: id }),
+  z.object({ action: z.literal("transfer"), ...group, member: id }),
+  z.object({ action: z.literal("disband"), ...group }),
+  z.object({ action: z.literal("removePost"), ...group, id }),
+]);
+export const roundInput = z.object(round);
+export const invitationInput = z.object({ invite: id, survey: id.nullable() });
 const day = z.string().date();
 const campaignId = id;
 export const adminInput = z.discriminatedUnion("action", [
@@ -95,7 +106,9 @@ export const adminInput = z.discriminatedUnion("action", [
   }),
 ]);
 export type MemberAction = z.infer<typeof memberInput>;
+export type MembershipAction = z.infer<typeof membershipInput>;
 export type AdminAction = z.infer<typeof adminInput>;
+export type GroupTab = "chat" | "money" | "members";
 export type Channel = (typeof channels)[number];
 type Demand = { a: number; b: number; both_days: number; channel: Channel };
 export type GroupCounts = Demand & {
@@ -158,6 +171,81 @@ export type Workspace = {
   room: Room | null;
   stamps: { id: string; title: string; region: string; date: string }[];
 };
+/** 초대 링크를 가진 사람에게 로그인 전에 보여 주는 내용. */
+export type Invitation = {
+  name: string;
+  leader: string | null;
+  members: number;
+  trip: { title: string; first: string; second: string; price: number; date: string | null } | null;
+};
+export const tripSteps = ["모이기", "날짜 고르기", "각자 결제", "출발"] as const;
+/** 지금 단계(0~3)와 맨 위에 보여 줄 안내. */
+export function nextStep(
+  r: Pick<Room, "leader" | "approved" | "date" | "status" | "vote" | "mine"> & { members: number },
+  c: Pick<Campaign, "tourId" | "first">,
+  today: string,
+): { step: number; title: string; detail: string } {
+  if (!c.tourId) {
+    if (c.first <= today)
+      return {
+        step: 1,
+        title: "날짜 고르기가 끝났어요",
+        detail: "여행사가 출발일을 정하면 이 화면에 결제 버튼이 생겨요.",
+      };
+    if (r.leader && r.members <= 1)
+      return {
+        step: 0,
+        title: "함께 갈 일행을 불러 주세요",
+        detail: "초대 링크를 단체 대화방에 붙여 넣으면 돼요. 일행이 참여를 요청하면 승인해 주세요.",
+      };
+    return r.vote
+      ? {
+          step: 1,
+          title: "답해 주셔서 고마워요",
+          detail: "출발일이 정해지면 이 화면에 결제 버튼이 생겨요. 그 전에는 답을 바꿀 수 있어요.",
+        }
+      : {
+          step: 1,
+          title: "갈 수 있는 날을 골라 주세요",
+          detail: "둘 다 골라도 돼요. 아직 결제하지 않아요.",
+        };
+  }
+  if (r.status === "cancelled")
+    return {
+      step: 3,
+      title: "이번 여행은 취소됐어요",
+      detail: "결제한 여행비는 전액 환불돼요.",
+    };
+  if (r.status === "finished" || (r.date && r.date < today))
+    return { step: 3, title: "여행을 마쳤어요", detail: "아래에서 다음 여행지를 골라 보세요." };
+  if (r.mine?.state === "refunding")
+    return {
+      step: 2,
+      title: "환불을 확인하고 있어요",
+      detail: "여행사가 확인하고 있으니 다시 취소하지 않아도 돼요.",
+    };
+  if (r.mine?.state === "paid")
+    return r.approved
+      ? { step: 3, title: "출발이 확정됐어요", detail: "타는 곳과 시간을 확인해 주세요." }
+      : {
+          step: 3,
+          title: "내 자리를 결제했어요",
+          detail: "버스 전체 최소 인원이 모이면 출발이 확정돼요. 모자라면 전액 환불해 드려요.",
+        };
+  if (r.date && r.date <= today)
+    return { step: 3, title: "오늘 출발하는 여행이에요", detail: "지금은 새로 예약할 수 없어요." };
+  if (r.mine?.state === "pending")
+    return {
+      step: 2,
+      title: "결제를 마쳐 주세요",
+      detail: "기한이 지나면 잡아 둔 자리가 풀려요.",
+    };
+  return {
+    step: 2,
+    title: "출발일이 정해졌어요",
+    detail: "함께 가려면 내 자리만 예약하고 결제해 주세요. 일행 몫은 각자 결제해요.",
+  };
+}
 export type Budget = {
   price: number;
   bus: number;

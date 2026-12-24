@@ -43,7 +43,7 @@ import { BookingConsents } from "@/components/booking-consents";
 import { z } from "zod";
 import { getGroupRoom } from "@/lib/group-travel.functions";
 import { createGroupReservation, createReservation } from "@/lib/reservations.functions";
-import { rememberBookingContact } from "@/lib/booking-contact";
+import { rememberBookingContact, rememberBookingGroup } from "@/lib/booking-contact";
 import { saveRecentReservation } from "@/lib/recent-reservations";
 import { SpecialBadges, SpecialPriceLine } from "@/components/special-price";
 import { getStoredReferral } from "@/lib/referral-link";
@@ -298,8 +298,8 @@ function TourDetail() {
         {membership.isFetching
           ? "모임 예약을 확인하고 있어요."
           : "모임 참여 승인과 여행 회차를 확인해 주세요."}
-        <Link to="/groups" className="block underline">
-          모임 여행으로 돌아가기
+        <Link to="/groups" search={{ group: party, survey: round }} className="block underline">
+          모임여행으로 돌아가기
         </Link>
       </div>
     );
@@ -422,6 +422,7 @@ function TourDetail() {
         phone: reservation.phone,
         note: reservation.note,
       });
+      if (party && round) rememberBookingGroup(reservation.reservationNumber, party, round);
       saveRecentReservation({
         reservationNumber: reservation.reservationNumber,
         tourTitle: tour.title,
@@ -447,7 +448,7 @@ function TourDetail() {
       {party && (
         <div className="mb-4 flex flex-wrap justify-between gap-2 rounded-xl bg-accent p-4 text-sm font-semibold">
           <span>모임 개인 예약 · 본인 1명 · 팀 보류 {extra}석 포함</span>
-          <Link to="/groups" className="underline">
+          <Link to="/groups" search={{ group: party, survey: round }} className="underline">
             내 모임으로
           </Link>
         </div>
