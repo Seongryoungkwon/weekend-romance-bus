@@ -425,8 +425,9 @@ function CalendarTourView({
   const dateStatuses = useMemo(() => {
     const map = new Map<string, TourStage>();
     const priority: Record<TourStage, number> = {
-      almostFull: 4,
-      confirmed: 3,
+      almostFull: 5,
+      confirmed: 4,
+      likely: 3,
       recruiting: 2,
       closed: 1,
     };
@@ -446,6 +447,7 @@ function CalendarTourView({
     const groups: Record<TourStage, Date[]> = {
       almostFull: [],
       confirmed: [],
+      likely: [],
       recruiting: [],
       closed: [],
     };
@@ -491,8 +493,9 @@ function CalendarTourView({
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <LegendItem color="bg-destructive" label={TOUR_STAGE_LABEL.almostFull} />
-            <LegendItem color="bg-forest" label={TOUR_STAGE_LABEL.confirmed} />
-            <LegendItem color="bg-primary" label={TOUR_STAGE_LABEL.recruiting} />
+            <LegendItem color="bg-stage-confirmed" label={TOUR_STAGE_LABEL.confirmed} />
+            <LegendItem color="bg-stage-likely" label={TOUR_STAGE_LABEL.likely} />
+            <LegendItem color="bg-stage-recruiting" label={TOUR_STAGE_LABEL.recruiting} />
             <LegendItem color="bg-muted-foreground/60" label={TOUR_STAGE_LABEL.closed} />
           </div>
         </div>
@@ -549,12 +552,13 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 }
 
 function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
-  const { almostFull, confirmed, recruiting, closed } = props.modifiers;
+  const { almostFull, confirmed, likely, recruiting, closed } = props.modifiers;
 
   let dotColor = "";
   if (almostFull) dotColor = "after:bg-destructive";
-  else if (confirmed) dotColor = "after:bg-forest";
-  else if (recruiting) dotColor = "after:bg-primary";
+  else if (confirmed) dotColor = "after:bg-stage-confirmed";
+  else if (likely) dotColor = "after:bg-stage-likely";
+  else if (recruiting) dotColor = "after:bg-stage-recruiting";
   else if (closed) dotColor = "after:bg-muted-foreground/60";
 
   return (
@@ -563,7 +567,7 @@ function TourCalendarDayButton(props: React.ComponentProps<typeof CalendarDayBut
       className={
         dotColor
           ? cn(
-              "relative after:absolute after:bottom-1 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full data-[selected-single=true]:after:ring-1 data-[selected-single=true]:after:ring-primary-foreground",
+              "relative after:absolute after:bottom-1 after:left-1/2 after:size-2 after:-translate-x-1/2 after:rounded-full data-[selected-single=true]:after:ring-1 data-[selected-single=true]:after:ring-primary-foreground",
               dotColor,
             )
           : undefined

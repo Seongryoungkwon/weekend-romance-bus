@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { ArrowRight, BusFront, ShieldCheck } from "lucide-react";
+import { DepartureCalendar } from "@/components/departure-calendar";
 import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
 import { WeekendCarousel } from "@/components/weekend-carousel";
@@ -97,7 +98,7 @@ function Home() {
           alt="주말 근교로 떠나는 재미로여행 승차 모습"
           width={1600}
           height={912}
-          className="aspect-[4/3] w-full rounded-3xl object-cover object-[60%_center] lg:order-2 lg:aspect-[16/11]"
+          className="aspect-[16/10] w-full rounded-3xl object-cover object-[60%_center] lg:order-2 lg:aspect-[16/11]"
         />
         <div>
           <span className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
@@ -140,7 +141,7 @@ function Home() {
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">출발확정 · 유력</dt>
-              <dd className="mt-0.5 text-2xl font-extrabold text-forest">
+              <dd className="mt-0.5 text-2xl font-extrabold text-stage-confirmed">
                 {isLoading ? "-" : `${confirmedOrLikely.length}건`}
               </dd>
             </div>
@@ -153,6 +154,12 @@ function Home() {
           </dl>
         </div>
       </section>
+
+      {!isLoading && openTours.length > 0 && (
+        <div className="mx-auto mt-10 w-full max-w-6xl px-4 sm:mt-14">
+          <DepartureCalendar tours={openTours} today={today} />
+        </div>
+      )}
 
       {hasFeatured && (
         <div className="mx-auto mt-12 w-full max-w-6xl sm:mt-16">

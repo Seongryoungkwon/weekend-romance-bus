@@ -28,6 +28,30 @@ function priceTag(extra: number) {
   return null;
 }
 
+/** 좌석 구역별 색: 앞줄 초록, 1인석 보라, 맨 뒷줄 분홍 */
+function seatTone(seat: number, layout: AssignedSeatLayout) {
+  if (isFrontSeat(seat)) return ZONE.front;
+  if (isRearSeat(seat)) return ZONE.rear;
+  if (isSingleSeat(seat, layout)) return ZONE.single;
+  return ZONE.normal;
+}
+
+const ZONE = {
+  front: "border-zone-front bg-zone-front/18 text-foreground group-hover:bg-zone-front/35",
+  single: "border-zone-single bg-zone-single/15 text-foreground group-hover:bg-zone-single/30",
+  rear: "border-zone-rear bg-zone-rear/15 text-foreground group-hover:bg-zone-rear/30",
+  normal: "border-input bg-card text-foreground group-hover:border-primary group-hover:bg-accent",
+};
+
+const LEGEND = [
+  { label: "앞줄", tone: ZONE.front },
+  { label: "1인석", tone: ZONE.single },
+  { label: "2인석", tone: ZONE.normal },
+  { label: "맨 뒷줄", tone: ZONE.rear },
+  { label: "선택", tone: "border-primary bg-primary" },
+  { label: "예약됨", tone: "border-border bg-muted-foreground/25" },
+];
+
 /** 우등버스 리무진 시트 모양 좌석 배치도 */
 export function SeatMap({
   taken,
@@ -43,7 +67,15 @@ export function SeatMap({
   const driverSideSingle = layout === "premium28";
   return (
     <div className="mx-auto max-w-sm tabular-nums">
-      <div className="rounded-t-3xl rounded-b-xl border-2 border-border bg-secondary/45 px-3 pb-4 pt-4">
+      <ul className="mb-3 grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm font-semibold">
+        {LEGEND.map((item) => (
+          <li key={item.label} className="flex items-center gap-1.5">
+            <span className={`h-4 w-4 rounded border-2 ${item.tone}`} aria-hidden="true" />
+            {item.label}
+          </li>
+        ))}
+      </ul>
+      <div className="rounded-t-3xl rounded-b-xl border-2 border-primary/35 bg-card px-3 pb-4 pt-4">
         {/* 앞 유리 · 운전석 · 출입문 */}
         <div className="mb-3.5 flex items-center justify-between rounded-lg border border-border/80 bg-card px-3 py-2 text-[11px] font-semibold text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
@@ -98,8 +130,8 @@ export function SeatMap({
                 const tone = isSel
                   ? "border-primary bg-primary text-primary-foreground shadow-2xs"
                   : isTaken
-                    ? "border-border/60 bg-muted text-muted-foreground/60"
-                    : "border-border bg-card text-foreground group-hover:border-primary/70 group-hover:bg-accent/35";
+                    ? "border-border bg-muted-foreground/25 text-muted-foreground"
+                    : seatTone(seat, layout);
                 return (
                   <button
                     key={seat}
@@ -114,24 +146,24 @@ export function SeatMap({
                   >
                     <span
                       aria-hidden="true"
-                      className={`h-1.5 w-3/5 rounded-t border border-b-0 transition ${tone}`}
+                      className={`h-1.5 w-3/5 rounded-t border-2 border-b-0 transition ${tone}`}
                     />
                     <span
-                      className={`flex w-full flex-1 flex-col items-center justify-center rounded-lg border py-1 text-xs font-bold transition ${tone}`}
+                      className={`flex w-full flex-1 flex-col items-center justify-center rounded-lg border-2 py-1 text-base font-extrabold transition ${tone}`}
                     >
-                      <span>{isTaken && !takenClickable ? "마감" : `${seat}번`}</span>
+                      <span>{isTaken && !takenClickable ? "✕" : seat}</span>
                       {label ? (
                         <span className="max-w-full truncate px-0.5 text-[10px] font-medium opacity-90">
                           {label}
                         </span>
                       ) : tag && !isTaken ? (
                         <span
-                          className={`text-[10px] font-medium ${
+                          className={`text-xs font-bold ${
                             isSel
                               ? "text-primary-foreground/85"
                               : extra < 0
-                                ? "text-primary"
-                                : "text-muted-foreground"
+                                ? "text-destructive"
+                                : "text-foreground/75"
                           }`}
                         >
                           {tag}
@@ -152,27 +184,12 @@ export function SeatMap({
         </p>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[11px] font-medium text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <span className="h-3 w-3 rounded-xs border border-border bg-card" />
-          선택 가능
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="h-3 w-3 rounded-xs bg-primary" />
-          선택 완료
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="h-3 w-3 rounded-xs border border-border/60 bg-muted" />
-          배정 마감
-        </span>
-      </div>
-
       {(front > 0 || single > 0 || rear > 0) && (
-        <ul className="mt-2 space-y-0.5 rounded-lg bg-secondary/50 px-3 py-2 text-[11px] text-muted-foreground">
+        <ul className="mt-2 space-y-0.5 rounded-lg bg-secondary/50 px-3 py-2 text-sm text-muted-foreground">
           {front > 0 && <li>· 맨 앞줄(1~3번) +{formatPrice(front)}</li>}
           {single > 0 && <li>· 1인 독립석 +{formatPrice(single)}</li>}
           {rear > 0 && (
-            <li className="font-medium text-primary">
+            <li className="font-bold text-destructive">
               · 맨 뒷줄(25~28번) -{formatPrice(rear)} 할인
             </li>
           )}

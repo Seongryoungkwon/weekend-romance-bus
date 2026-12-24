@@ -3,9 +3,9 @@ import { Link } from "@tanstack/react-router";
 import useEmblaCarousel from "embla-carousel-react";
 import { CalendarDays, Pause, Play, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatPrice, isAlmostFull } from "@/lib/format";
-import { themeColor } from "@/lib/theme-color";
-import { reservedCount, type Tour } from "@/lib/tours";
+import { formatDate, formatPrice } from "@/lib/format";
+import { getTourStage, TOUR_STAGE_COLOR, TOUR_STAGE_LABEL } from "@/lib/tour-stage";
+import type { Tour } from "@/lib/tours";
 
 const AUTOPLAY_MS = 4500;
 
@@ -99,8 +99,7 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="-ml-3 flex touch-pan-y">
             {tours.map((tour, i) => {
-              const almostFull = isAlmostFull(tour.remaining_seats, tour.status);
-              const confirmed = reservedCount(tour) >= tour.min_departure_count;
+              const stage = getTourStage(tour);
               return (
                 <div
                   key={tour.id}
@@ -123,20 +122,14 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
                     <div className="photo-overlay absolute inset-0" />
 
                     <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${themeColor(tour.theme).solid}`}
-                      >
+                      <span className="rounded-full bg-card/95 px-2.5 py-1 text-xs font-bold text-foreground">
                         {tour.region} · {tour.theme}
                       </span>
-                      {almostFull ? (
-                        <span className="rounded-full bg-destructive px-2.5 py-1 text-xs font-bold text-destructive-foreground tabular-nums">
-                          잔여 {tour.remaining_seats}석
-                        </span>
-                      ) : confirmed ? (
-                        <span className="rounded-full bg-forest px-2.5 py-1 text-xs font-bold text-forest-foreground">
-                          출발확정
-                        </span>
-                      ) : null}
+                      <span
+                        className={`rounded-full px-3 py-1 text-sm font-extrabold ${TOUR_STAGE_COLOR[stage].solid}`}
+                      >
+                        {TOUR_STAGE_LABEL[stage]}
+                      </span>
                     </div>
 
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
