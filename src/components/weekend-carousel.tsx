@@ -66,7 +66,7 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
               id="featured-tours-title"
               className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl"
             >
-              이번 주 핵심 추천 노선
+              추천 여행
             </h2>
           </div>
 
