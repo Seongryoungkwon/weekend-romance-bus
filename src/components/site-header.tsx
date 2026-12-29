@@ -50,12 +50,12 @@ export function SiteHeader() {
         {/* 메인 내비게이션 바 */}
         <div
           className={cn(
-            "mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 transition-[height] duration-200 motion-reduce:transition-none md:h-18 lg:gap-10",
+            "mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 transition-[height] duration-200 motion-reduce:transition-none md:h-18 md:gap-6 lg:gap-10",
             hasGroupActions && "md:max-lg:gap-3",
-            compact ? "h-12" : "h-15",
+            compact ? "h-13" : "h-15",
           )}
         >
-          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+          <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2.5">
             <span
               className={cn(
                 "brand-gradient flex shrink-0 items-center justify-center rounded-lg text-primary-foreground shadow-2xs transition-[width,height] duration-200 motion-reduce:transition-none md:h-9 md:w-9",
@@ -81,14 +81,34 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <Link
-            to="/club"
-            className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-sm font-bold text-primary transition-transform active:scale-95 md:hidden"
-          >
-            재미로클럽
-          </Link>
+          {/* 모바일 상단 우측: 예약조회 + 찜한 투어 시트 바로 열기 (44px 터치 영역) */}
+          <div className="flex items-center gap-1 md:hidden">
+            <Link
+              to="/lookup"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+            >
+              예약조회
+            </Link>
+            <button
+              type="button"
+              onClick={() => setWishlistOpen(true)}
+              aria-label={`찜한 투어 보기${wishlistCount > 0 ? ` (${wishlistCount}개)` : ""}`}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+            >
+              <Heart
+                className={cn("h-4 w-4", wishlistCount > 0 && "fill-destructive text-destructive")}
+                aria-hidden="true"
+              />
+              <span>찜</span>
+              {wishlistCount > 0 && (
+                <span className="text-xs font-bold text-destructive tabular-nums">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
+            </button>
+          </div>
 
-          {/* 왼쪽은 여행 고르기, 오른쪽은 내 예약 */}
+          {/* 데스크톱 내비게이션 */}
           <nav
             className="hidden flex-1 items-center justify-between md:flex"
             aria-label="주요 메뉴"
@@ -154,12 +174,12 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-10 md:mt-20 border-t border-border bg-sand text-foreground">
+    <footer className="mt-10 border-t border-border bg-sand text-foreground md:mt-20">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
         <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1.2fr]">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center brand-gradient rounded-lg text-primary-foreground">
+              <span className="brand-gradient flex h-8 w-8 items-center justify-center rounded-lg text-primary-foreground">
                 <Bus className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="text-base font-bold tracking-tight">재미로여행</span>
@@ -174,23 +194,31 @@ export function SiteFooter() {
             <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               바로가기
             </p>
-            <ul className="mt-3 space-y-2 text-sm text-foreground/80">
+            <ul className="mt-2 space-y-0.5 text-sm text-foreground/80">
               <li>
                 <Link
                   to="/tours"
                   search={{ q: "", date: "", theme: "", price: "all" }}
-                  className="transition-colors hover:text-primary"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-primary"
                 >
                   주말 투어 전체보기
                 </Link>
               </li>
               <li>
-                <Link to="/groups" search={{}} className="transition-colors hover:text-primary">
-                  모임여행 소개 · 맞춤 견적
+                <Link
+                  to="/groups"
+                  search={{}}
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-primary"
+                >
+                  모임여행 소개
                 </Link>
               </li>
               <li>
-                <Link to="/club" search={{}} className="transition-colors hover:text-primary">
+                <Link
+                  to="/club"
+                  search={{}}
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-primary"
+                >
                   재미로클럽 · 상시 모임 장부
                 </Link>
               </li>
@@ -198,18 +226,24 @@ export function SiteFooter() {
                 <Link
                   to="/status"
                   search={{ rnum: "" }}
-                  className="transition-colors hover:text-primary"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-primary"
                 >
                   투어 출발상태 실시간 조회
                 </Link>
               </li>
               <li>
-                <Link to="/lookup" className="transition-colors hover:text-primary">
+                <Link
+                  to="/lookup"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-primary"
+                >
                   비회원 예약 조회 · 취소
                 </Link>
               </li>
               <li>
-                <Link to="/mypage" className="transition-colors hover:text-primary">
+                <Link
+                  to="/mypage"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-primary"
+                >
                   마이페이지 · 재참여 혜택
                 </Link>
               </li>
@@ -223,18 +257,18 @@ export function SiteFooter() {
             {supportPhone && (
               <a
                 href={`tel:${supportPhone}`}
-                className="mt-2.5 block text-xl font-bold tracking-tight text-foreground tabular-nums"
+                className="mt-2 inline-flex min-h-11 items-center text-xl font-bold tracking-tight text-foreground tabular-nums"
               >
                 {supportPhone}
               </a>
             )}
             <a
               href={`mailto:${BUSINESS.email}`}
-              className="mt-2.5 block text-sm font-semibold break-all text-foreground hover:underline"
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold break-all text-foreground underline underline-offset-4 hover:text-primary"
             >
               {BUSINESS.email}
             </a>
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               출발 3일 전 17시까지 취소하면 전액 환불해 드립니다.
             </p>
           </div>
@@ -242,20 +276,29 @@ export function SiteFooter() {
 
         <nav
           aria-label="약관 및 정책"
-          className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-6 text-sm text-foreground/80"
+          className="mt-8 flex flex-wrap gap-x-5 gap-y-1 border-t border-border pt-4 text-sm text-foreground/80"
         >
-          <Link to="/terms" className="transition-colors hover:text-primary">
+          <Link
+            to="/terms"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-primary"
+          >
             이용약관
           </Link>
-          <Link to="/privacy" className="font-bold text-foreground hover:underline">
+          <Link
+            to="/privacy"
+            className="inline-flex min-h-11 items-center font-bold text-foreground hover:underline"
+          >
             개인정보처리방침
           </Link>
-          <Link to="/refund" className="transition-colors hover:text-primary">
+          <Link
+            to="/refund"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-primary"
+          >
             취소·환불 규정
           </Link>
         </nav>
 
-        <dl className="mt-5 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed break-keep text-muted-foreground sm:grid-cols-2">
+        <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed break-keep text-muted-foreground sm:grid-cols-2">
           <div className="flex gap-1.5">
             <dt className="shrink-0 text-muted-foreground">상호</dt>
             <dd>
@@ -274,7 +317,7 @@ export function SiteFooter() {
                 href={ftcBusinessInfoUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="whitespace-nowrap underline underline-offset-2 hover:text-primary"
+                className="inline-block py-0.5 whitespace-nowrap underline underline-offset-2 hover:text-primary"
               >
                 사업자정보 확인
               </a>
@@ -284,18 +327,10 @@ export function SiteFooter() {
             <dt className="shrink-0 text-muted-foreground">통신판매업</dt>
             <dd>{mailOrderLabel()}</dd>
           </div>
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5 sm:col-span-2">
             <dt className="shrink-0 text-muted-foreground">관광사업 등록</dt>
             <dd>
               {BUSINESS.tourismLicense} ({BUSINESS.tourismLicenseIssuer})
-            </dd>
-          </div>
-          <div className="flex gap-1.5">
-            <dt className="shrink-0 text-muted-foreground">문의</dt>
-            <dd className="break-all">
-              <a href={`mailto:${BUSINESS.email}`} className="hover:text-primary">
-                {BUSINESS.email}
-              </a>
             </dd>
           </div>
           <div className="flex gap-1.5 sm:col-span-2">

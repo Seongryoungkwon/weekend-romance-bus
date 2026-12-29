@@ -49,6 +49,15 @@ export function formatDepartureDateTime(isoDate: string, time: string) {
   return `${m}월 ${d}일(${weekday}) ${formatKoreanTime(time)}`;
 }
 
+/** "1/9(토) 8시 출발" 형태의 한 줄 요약용 출발일시 */
+export function formatCompactDeparture(isoDate: string, time: string) {
+  const { m, d, weekday } = parts(isoDate);
+  if (!time) return `${m}/${d}(${weekday})`;
+  const [h = 0, min = 0] = time.split(":").map(Number);
+  const timeText = min === 0 ? `${h}시` : `${h}:${String(min).padStart(2, "0")}`;
+  return `${m}/${d}(${weekday}) ${timeText}`;
+}
+
 /** 시각을 한국시간 "12월 26일 (토) 23:59"로 표시합니다. */
 export function formatDeadline(iso: string) {
   const kst = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000).toISOString();

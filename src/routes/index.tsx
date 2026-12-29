@@ -11,7 +11,7 @@ import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
 import { WeekendCarousel } from "@/components/weekend-carousel";
 import { isLikelyDeparture } from "@/lib/format";
-import { departureConfirmed, reservedCount, THEMES, toursQuery } from "@/lib/tours";
+import { departureConfirmed, reservedCount, toursQuery } from "@/lib/tours";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "자차 없이 편하게 떠나는 주말 당일치기 버스투어. 가평·강화·파주·양평 근교 나들이를 좌석 실시간 확인하고 바로 예약하세요.",
+          "자차 없이 편하게 떠나는 주말 당일치기 버스투어. 근교 나들이와 모임여행을 좌석 실시간 확인하고 바로 예약하세요.",
       },
       { property: "og:title", content: "재미로여행 — 주말 당일버스투어 예약" },
       { property: "og:type", content: "website" },
@@ -77,50 +77,53 @@ function Home() {
       }),
     [openTours],
   );
-  const upcoming = openTours.slice(0, 6);
+
+  // 추천 캐러셀에 먼저 노출할 대표 일정(최대 4건)을 고르고, 아래 목록에서는 중복 노출을 제외합니다.
   const featuredTours = useMemo(() => {
+    const cap = openTours.length > 6 ? 4 : Math.min(3, openTours.length);
     const prioritized = [...almostFull];
     const included = new Set(prioritized.map((tour) => tour.id));
     for (const tour of openTours) {
-      if (prioritized.length >= 6) break;
+      if (prioritized.length >= cap) break;
       if (!included.has(tour.id)) {
         prioritized.push(tour);
         included.add(tour.id);
       }
     }
-    return prioritized.slice(0, 6);
+    return prioritized.slice(0, cap);
   }, [almostFull, openTours]);
-  const themeRows = THEMES.map((theme) => ({
-    theme,
-    tours: openTours.filter((tour) => tour.theme === theme),
-  })).filter((row) => row.tours.length > 0);
+
+  const remainingTours = useMemo(() => {
+    const featuredIds = new Set(featuredTours.map((t) => t.id));
+    return openTours.filter((t) => !featuredIds.has(t.id));
+  }, [featuredTours, openTours]);
 
   const hasFeatured = !isLoading && featuredTours.length > 0;
 
   return (
     <div>
-      {/* 사진을 가리지 않는 밝은 히어로 */}
-      <section className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-5 md:pt-8 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-10">
+      {/* 모바일·데스크톱 모두 여행의 설렘이 느껴지는 대표 사진 히어로 */}
+      <section className="mx-auto grid w-full max-w-6xl gap-5 px-4 pt-4 md:pt-8 lg:grid-cols-[1fr_1.32fr] lg:items-center lg:gap-10">
         <img
           src="/images/hero-bus.jpg"
           alt="주말 근교로 떠나는 재미로여행 승차 모습"
           width={1600}
           height={912}
-          className="hidden aspect-[16/10] w-full rounded-3xl object-cover object-[60%_center] md:block lg:order-2 lg:aspect-[16/11]"
+          className="aspect-[16/9] w-full rounded-2xl object-cover object-center md:aspect-[16/10] md:rounded-3xl lg:order-2 lg:aspect-[16/11]"
         />
         <div>
           <h1 className="text-2xl font-extrabold leading-snug tracking-tight break-keep text-foreground md:text-5xl md:leading-[1.18]">
             운전은 우리가, 주말의 여유는 온전히 그대에게
           </h1>
-          <p className="mt-4 hidden text-base leading-relaxed break-keep md:block text-muted-foreground">
+          <p className="mt-2.5 text-sm leading-relaxed break-keep text-muted-foreground md:mt-4 md:text-base">
             자차 없이 집합 장소만 오시면 근교 테마 투어가 시작됩니다. 실시간 잔여석과 출발 확정
-            현황을 확인하고 비회원으로 간편하게 예약하세요.
+            현황을 확인하고 간편하게 예약하세요.
           </p>
 
           <Link
             to="/tours"
             search={{ q: "", date: "", theme: "", price: "all" }}
-            className="mt-4 flex h-13 items-center gap-2.5 rounded-2xl bg-secondary px-4 text-base font-medium text-muted-foreground transition-transform active:scale-[0.98] md:hidden"
+            className="mt-4 flex h-12 items-center gap-2.5 rounded-2xl bg-secondary px-4 text-base font-medium text-muted-foreground transition-transform active:scale-[0.98] md:hidden"
           >
             <Search className="h-5 w-5 text-primary" aria-hidden="true" />
             지역이나 투어 이름 검색
@@ -145,22 +148,22 @@ function Home() {
             </Link>
           </div>
 
-          <dl className="mt-7 hidden grid-cols-3 md:grid border-t border-border pt-5 tabular-nums">
+          <dl className="mt-4 grid grid-cols-3 rounded-2xl bg-secondary/55 px-4 py-3 tabular-nums md:mt-7 md:rounded-none md:border-t md:border-border md:bg-transparent md:px-0 md:pt-5 md:pb-0">
             <div>
-              <dt className="text-sm text-muted-foreground">모집 중</dt>
-              <dd className="mt-0.5 text-2xl font-extrabold text-primary">
+              <dt className="text-xs text-muted-foreground md:text-sm">모집 중</dt>
+              <dd className="mt-0.5 text-lg font-extrabold text-primary md:text-2xl">
                 {isLoading || isError ? "-" : `${openTours.length}건`}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-muted-foreground">출발확정 · 유력</dt>
-              <dd className="mt-0.5 text-2xl font-extrabold text-stage-confirmed">
+              <dt className="text-xs text-muted-foreground md:text-sm">출발확정 · 유력</dt>
+              <dd className="mt-0.5 text-lg font-extrabold text-stage-confirmed md:text-2xl">
                 {isLoading || isError ? "-" : `${confirmedOrLikely.length}건`}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-muted-foreground">마감 임박</dt>
-              <dd className="mt-0.5 text-2xl font-extrabold text-destructive">
+              <dt className="text-xs text-muted-foreground md:text-sm">마감 임박</dt>
+              <dd className="mt-0.5 text-lg font-extrabold text-destructive md:text-2xl">
                 {isLoading || isError ? "-" : `${almostFull.length}건`}
               </dd>
             </div>
@@ -173,19 +176,20 @@ function Home() {
           <GroupTripPrompt />
         </div>
       )}
-      {!isLoading && openTours.length > 0 && (
-        <div className="mx-auto mt-6 w-full max-w-6xl px-4 md:mt-14">
-          <DepartureCalendar tours={openTours} today={today} />
-        </div>
-      )}
 
       {hasFeatured && (
-        <div className="mx-auto mt-10 w-full max-w-6xl md:mt-16">
+        <div className="mx-auto mt-8 w-full max-w-6xl md:mt-14">
           <WeekendCarousel tours={featuredTours} />
         </div>
       )}
 
-      <section className="mx-auto w-full max-w-6xl px-4 pb-6 pt-8 sm:pt-10">
+      {!isLoading && openTours.length > 0 && (
+        <div className="mx-auto mt-8 w-full max-w-6xl px-4 md:mt-14">
+          <DepartureCalendar tours={openTours} today={today} />
+        </div>
+      )}
+
+      <section className="mx-auto w-full max-w-6xl px-4 pb-4 pt-8 sm:pt-10">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">테마로 고르기</h2>
         </div>
@@ -194,9 +198,7 @@ function Home() {
         </div>
       </section>
 
-      <JaemiroShowcaseSection />
-
-      <div className="mx-auto w-full max-w-6xl px-4 pb-8">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-4">
         {isLoading ? (
           <div className="grid gap-4 py-8 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((n) => (
@@ -208,33 +210,17 @@ function Home() {
           </div>
         ) : isError ? (
           <TourLoadError retry={() => void refetch()} />
-        ) : openTours.length === 0 ? null : (
-          <>
-            <TourRow
-              title="마감임박 노선"
-              description="잔여 좌석 5석 이하로 곧 마감되는 일정입니다"
-              tours={almostFull}
-              search={{ q: "", date: "", theme: "", price: "all" }}
-            />
-            <TourRow
-              title="가까운 출발 일정"
-              description="가장 먼저 출발하는 주말 노선부터 확인하세요"
-              tours={upcoming}
-              search={{ q: "", date: "", theme: "", price: "all" }}
-            />
-            <div className="hidden md:block">
-              {themeRows.map((row) => (
-                <TourRow
-                  key={row.theme}
-                  title={row.theme}
-                  tours={row.tours}
-                  search={{ q: "", date: "", theme: row.theme, price: "all" }}
-                />
-              ))}
-            </div>
-          </>
-        )}
+        ) : remainingTours.length > 0 ? (
+          <TourRow
+            title="다가오는 출발 일정"
+            description="추천 여행 외에 예약 가능한 다음 출발 노선입니다"
+            tours={remainingTours}
+            search={{ q: "", date: "", theme: "", price: "all" }}
+          />
+        ) : null}
       </div>
+
+      <JaemiroShowcaseSection />
     </div>
   );
 }

@@ -68,24 +68,25 @@ export function ClubWelcome({
 
   return (
     <div className="space-y-14 break-keep sm:space-y-20">
-      {/* ① 큰 사진 히어로 */}
-      <section className="relative isolate flex min-h-[23rem] flex-col justify-end overflow-hidden rounded-3xl bg-foreground px-6 py-9 text-white sm:min-h-[27rem] sm:px-12 sm:py-14">
+      {/* ① 큰 사진 히어로 (전체 어두운 베일 + 좌하단 그라데이션으로 야외·모바일 가독성 강화) */}
+      <section className="relative isolate flex min-h-[23rem] flex-col justify-end overflow-hidden rounded-3xl bg-navy px-6 py-9 text-white sm:min-h-[27rem] sm:px-12 sm:py-14">
         <img
           alt="함께 모임을 이어가는 재미로클럽"
           src="/images/tour-paju.jpg"
-          className="absolute inset-0 -z-20 size-full object-cover object-[70%_55%]"
+          className="absolute inset-0 -z-20 size-full object-cover object-center"
         />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/82 via-black/42 to-black/10" />
+        <div className="absolute inset-0 -z-10 bg-black/50" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-tr from-black/82 via-black/52 to-black/28" />
 
-        <p className="text-base font-medium text-white/85">
+        <p className="text-base font-semibold text-white/90 drop-shadow-xs">
           여행 예약 없이 무료로 쓰는 우리 모임 공간
         </p>
-        <h2 className="mt-2.5 max-w-xl text-[clamp(1.85rem,4.6vw,3rem)] leading-[1.2] font-extrabold tracking-tight">
+        <h2 className="mt-2.5 max-w-xl text-[clamp(1.85rem,4.6vw,3rem)] leading-[1.2] font-extrabold tracking-tight drop-shadow-sm">
           매달 돌아오는 모임,
           <br />
           출석부터 결산까지 한곳에
         </h2>
-        <p className="mt-3.5 max-w-lg text-[17px] leading-relaxed text-white/90 sm:text-lg">
+        <p className="mt-3.5 max-w-lg text-[17px] leading-relaxed text-white/95 drop-shadow-xs sm:text-lg">
           총무는 출석과 회비를 통장 연동 걱정 없이 한곳에 기록하고, 회원은 내 회비와 모임 잔액을
           투명하게 확인합니다.
         </p>

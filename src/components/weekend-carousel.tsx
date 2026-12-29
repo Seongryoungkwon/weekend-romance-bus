@@ -84,12 +84,12 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
                 size="icon"
                 onClick={() => setPlaying((p) => !p)}
                 aria-label={playing ? "자동 넘기기 멈추기" : "자동 넘기기 시작"}
-                className="h-7 w-7 rounded-md"
+                className="h-11 w-11 rounded-full"
               >
                 {playing ? (
-                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Pause className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Play className="h-4 w-4" aria-hidden="true" />
                 )}
               </Button>
             </div>
@@ -156,7 +156,7 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
         </div>
 
         {hasMultiple && (
-          <div className="mt-3 flex justify-center gap-1.5">
+          <div className="mt-1 flex justify-center">
             {tours.map((tour, i) => (
               <button
                 key={tour.id}
@@ -166,12 +166,17 @@ export function WeekendCarousel({ tours }: { tours: Tour[] }) {
                   setPlaying(false);
                   embla?.scrollTo(i);
                 }}
-                className={
-                  i === selected
-                    ? "h-1.5 w-6 cursor-pointer rounded-full bg-primary transition-all"
-                    : "h-1.5 w-1.5 cursor-pointer rounded-full bg-border transition-all hover:bg-muted-foreground/50"
-                }
-              />
+                className="group flex h-11 min-w-8 cursor-pointer items-center justify-center px-1"
+              >
+                <span
+                  aria-hidden="true"
+                  className={
+                    i === selected
+                      ? "h-1.5 w-6 rounded-full bg-primary transition-all"
+                      : "h-1.5 w-1.5 rounded-full bg-border transition-all group-hover:bg-muted-foreground/50"
+                  }
+                />
+              </button>
             ))}
           </div>
         )}

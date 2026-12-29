@@ -1,8 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarCheck, Home, Search, User, Users } from "lucide-react";
+import { BookOpen, Home, Search, User, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** 모바일 전용 하단 고정 탭바. 데스크톱에서는 상단 네비를 사용합니다. 찜 목록은 마이페이지에 있습니다. */
+/** 모바일 전용 하단 고정 탭바. 모임여행과 재미로클럽을 각각 독립 탭으로 분리합니다. */
 export function BottomTabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -25,19 +25,19 @@ export function BottomTabBar() {
         />
         <TabItem
           to="/groups"
-          active={pathname.startsWith("/groups") || pathname.startsWith("/club")}
+          active={pathname.startsWith("/groups") || pathname.startsWith("/group-tour")}
           icon={Users}
           label="모임여행"
         />
         <TabItem
-          to="/lookup"
-          active={pathname.startsWith("/lookup")}
-          icon={CalendarCheck}
-          label="예약조회"
+          to="/club"
+          active={pathname.startsWith("/club") || pathname.startsWith("/jaemiro-club")}
+          icon={BookOpen}
+          label="재미로클럽"
         />
         <TabItem
           to="/mypage"
-          active={pathname.startsWith("/mypage")}
+          active={pathname.startsWith("/mypage") || pathname.startsWith("/lookup")}
           icon={User}
           label="마이페이지"
         />
@@ -53,7 +53,7 @@ function TabItem({
   icon: Icon,
   label,
 }: {
-  to: "/" | "/tours" | "/groups" | "/lookup" | "/mypage";
+  to: "/" | "/tours" | "/groups" | "/club" | "/mypage";
   search?: { q: string; date: string; theme: string; price: string };
   active: boolean;
   icon: typeof Home;
@@ -65,15 +65,15 @@ function TabItem({
         to={to}
         {...(search ? { search } : {})}
         className={cn(
-          "group relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-bold tracking-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
+          "group relative flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-bold tracking-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 motion-reduce:transition-none",
           active ? "text-primary" : "text-muted-foreground hover:text-foreground",
         )}
         aria-current={active ? "page" : undefined}
       >
         <span className="relative flex h-7 w-10 items-center justify-center">
           <Icon
-            strokeWidth={active ? 2.6 : 2}
-            className="h-6 w-6 transition-transform duration-150 group-active:scale-92 motion-reduce:transition-none"
+            strokeWidth={active ? 2.5 : 2}
+            className="h-5.5 w-5.5 transition-transform duration-150 group-active:scale-92 motion-reduce:transition-none"
             aria-hidden="true"
           />
         </span>

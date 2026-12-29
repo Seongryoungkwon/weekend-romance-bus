@@ -182,7 +182,7 @@ export function GroupWelcome({ login }: { login: ReactNode }) {
         <GroupAccount>
           <button
             type="button"
-            className="inline-flex min-h-10 cursor-pointer items-center whitespace-nowrap text-sm font-semibold text-foreground hover:opacity-75 md:rounded-full md:border md:border-border md:bg-card md:px-4"
+            className="inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap text-sm font-semibold text-foreground hover:opacity-75 md:rounded-full md:border md:border-border md:bg-card md:px-4"
             onClick={() => setOpen(true)}
           >
             내 모임 로그인
@@ -190,24 +190,25 @@ export function GroupWelcome({ login }: { login: ReactNode }) {
         </GroupAccount>
       </div>
 
-      {/* ① 큰 사진 히어로 */}
-      <section className="relative isolate flex min-h-[23rem] flex-col justify-end overflow-hidden rounded-3xl bg-foreground px-6 py-9 text-white sm:min-h-[27rem] sm:px-12 sm:py-14">
+      {/* ① 큰 사진 히어로 (전체 어두운 막 + 좌하단 그라데이션으로 상·하단 흰 글씨 가독성 확보) */}
+      <section className="relative isolate flex min-h-[23rem] flex-col justify-end overflow-hidden rounded-3xl bg-navy px-6 py-9 text-white sm:min-h-[27rem] sm:px-12 sm:py-14">
         <img
-          alt="함께 버스에 오르는 모임여행 풍경"
-          src="/images/hero-bus.jpg"
-          className="absolute inset-0 -z-20 size-full object-cover object-[70%_center]"
+          alt="소나무 해안 산책로를 함께 걷는 모임여행 풍경"
+          src="/images/group-hero.jpg"
+          className="absolute inset-0 -z-20 size-full object-cover object-center"
         />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/80 via-black/38 to-black/10" />
+        <div className="absolute inset-0 -z-10 bg-black/48" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-tr from-black/80 via-black/50 to-black/25" />
 
-        <p className="text-base font-medium text-white/85">
+        <p className="text-base font-semibold text-white/90 drop-shadow-xs">
           인천 · 부천에서 떠나는 소모임 당일 여행
         </p>
-        <h2 className="mt-2.5 max-w-xl text-[clamp(1.85rem,4.6vw,3rem)] leading-[1.2] font-extrabold tracking-tight">
+        <h2 className="mt-2.5 max-w-xl text-[clamp(1.85rem,4.6vw,3rem)] leading-[1.2] font-extrabold tracking-tight drop-shadow-sm">
           버스는 함께 타고,
           <br />
           군산에선 우리끼리
         </h2>
-        <p className="mt-3.5 max-w-lg text-[17px] leading-relaxed text-white/90 sm:text-lg">
+        <p className="mt-3.5 max-w-lg text-[17px] leading-relaxed text-white/95 drop-shadow-xs sm:text-lg">
           친구 2~10명도 버스 한 대를 통째로 빌릴 필요가 없어요. 이동은 편안하게 나눠 타고,
           현지에서는 우리 일행끼리 자유롭게 다닙니다.
         </p>

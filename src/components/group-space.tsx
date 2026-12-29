@@ -143,7 +143,7 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
               !survey &&
               !group && (
                 <button
-                  className="inline-flex min-h-10 cursor-pointer items-center whitespace-nowrap text-sm font-semibold text-foreground hover:opacity-75 md:rounded-full md:border md:border-border md:bg-card md:px-4"
+                  className="inline-flex min-h-11 cursor-pointer items-center whitespace-nowrap text-sm font-semibold text-foreground hover:opacity-75 md:rounded-full md:border md:border-border md:bg-card md:px-4"
                   onClick={() => {
                     setJoining(!joining);
                     window.scrollTo({ top: 0 });

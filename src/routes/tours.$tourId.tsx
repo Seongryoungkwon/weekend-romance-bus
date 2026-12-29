@@ -31,7 +31,7 @@ import {
 } from "@/lib/tours";
 import { TourRoundsCard } from "@/components/tour-rounds-card";
 import {
-  formatDepartureDateTime,
+  formatCompactDeparture,
   formatPrice,
   formatShortDate,
   isAlmostFull,
@@ -534,6 +534,13 @@ function TourDetail() {
                   {tour.theme}
                 </span>
                 <SpecialBadges tour={tour} />
+                {isConfirmed && stage === "almostFull" && (
+                  <span
+                    className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${TOUR_STAGE_COLOR.confirmed.solid}`}
+                  >
+                    {TOUR_STAGE_LABEL.confirmed}
+                  </span>
+                )}
                 <span
                   className={`rounded-md px-2.5 py-0.5 text-xs font-bold ${TOUR_STAGE_COLOR[stage].solid}`}
                 >
@@ -563,57 +570,51 @@ function TourDetail() {
               {tour.summary}
             </p>
 
-            {/* 4열 운행 핵심 지표 테이블형 그리드 */}
+            {/* 4열 운행 핵심 지표 (단색 톤 통일 · 1줄 정렬) */}
             <dl className="mt-5 grid grid-cols-2 gap-2.5 tabular-nums sm:grid-cols-4">
-              <div className="rounded-xl border p-3 border-primary/25 bg-primary/8">
-                <dt className="text-sm font-semibold text-muted-foreground">출발 일시</dt>
-                <dd className="mt-1 text-base font-extrabold text-primary sm:text-lg">
-                  {formatDepartureDateTime(
+              <div className="rounded-xl border border-border bg-secondary/45 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">출발 일시</dt>
+                <dd className="mt-1 truncate text-base font-extrabold whitespace-nowrap text-foreground">
+                  {formatCompactDeparture(
                     tour.depart_date,
                     (boardingPoints ?? [])[0]?.depart_time || tour.meeting_time,
                   )}
                 </dd>
               </div>
-              <div className="rounded-xl border p-3 border-theme-outing/25 bg-theme-outing/10">
-                <dt className="text-sm font-semibold text-muted-foreground">주요 행선지</dt>
-                <dd className="mt-1 inline-flex items-center gap-1 text-base font-extrabold text-foreground sm:text-lg">
-                  <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <div className="rounded-xl border border-border bg-secondary/45 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">주요 행선지</dt>
+                <dd className="mt-1 inline-flex items-center gap-1 truncate text-base font-extrabold whitespace-nowrap text-foreground">
+                  <MapPin
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   {tour.region}
                 </dd>
               </div>
-              <div className={`rounded-xl border p-3 ${TOUR_STAGE_COLOR[stage].tint}`}>
-                <dt className="text-sm font-semibold text-muted-foreground">잔여 / 총 좌석</dt>
-                <dd
-                  className={`mt-1 inline-flex items-center gap-1 text-base font-extrabold sm:text-lg ${
-                    almostFull ? "text-destructive" : "text-foreground"
-                  }`}
-                >
-                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                  {almostFull ? (
-                    <span>
-                      잔여{" "}
-                      <span className={veryLowSeats ? "inline-block animate-pulse" : ""}>
-                        {tour.remaining_seats}
-                      </span>
-                      석
-                    </span>
-                  ) : (
-                    seatLabel(tour.remaining_seats, tour.status)
-                  )}{" "}
+              <div className="rounded-xl border border-border bg-secondary/45 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">잔여 / 총 좌석</dt>
+                <dd className="mt-1 inline-flex items-center gap-1 text-base font-extrabold whitespace-nowrap text-foreground">
+                  <Users
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <span className={almostFull ? "text-destructive" : "text-foreground"}>
+                    {soldOut ? "0석" : `${tour.remaining_seats}석`}
+                  </span>
                   <span className="text-xs font-normal text-muted-foreground">
                     / {tour.total_seats}석
                   </span>
                 </dd>
               </div>
-              <div className="rounded-xl border p-3 border-stage-recruiting/50 bg-stage-recruiting/15">
-                <dt className="text-sm font-semibold text-muted-foreground">출발 기준</dt>
-                <dd className="mt-1 text-base font-extrabold text-foreground sm:text-lg">
+              <div className="rounded-xl border border-border bg-secondary/45 p-3">
+                <dt className="text-xs font-semibold text-muted-foreground">출발 기준</dt>
+                <dd className="mt-1 text-base font-extrabold whitespace-nowrap text-foreground">
                   최소 {tour.min_departure_count}명
                 </dd>
               </div>
             </dl>
 
-            {/* 모집 달성 게이지 */}
+            {/* 모집 달성 게이지 (출발 확정 시 초록색 계열로 일관 표시) */}
             {tour.paid_seats == null ? (
               <p className="mt-4 text-sm text-muted-foreground">
                 결제 인원과 출발 여부를 확인 중입니다.
@@ -630,7 +631,13 @@ function TourDetail() {
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
                   <div
-                    className={`h-full rounded-full transition-all ${TOUR_STAGE_COLOR[stage].solid}`}
+                    className={`h-full rounded-full transition-all ${
+                      isConfirmed
+                        ? "bg-stage-confirmed"
+                        : likelyDeparture
+                          ? "bg-stage-likely"
+                          : "bg-primary"
+                    }`}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -1261,8 +1268,22 @@ function TourDetail() {
       <div className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-4 border-t border-border bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] tabular-nums lg:hidden">
         <div className="shrink-0">
           <p className="text-xl font-extrabold tracking-tight">{formatPrice(tour.price)}</p>
-          <p className={`text-sm font-bold ${TOUR_STAGE_COLOR[stage].text}`}>
-            {bookingClosed ? "예약 마감" : seatLabel(tour.remaining_seats, tour.status)}
+          <p
+            className={`text-sm font-bold ${
+              bookingClosed
+                ? "text-muted-foreground"
+                : isConfirmed
+                  ? "text-stage-confirmed"
+                  : TOUR_STAGE_COLOR[stage].text
+            }`}
+          >
+            {bookingClosed
+              ? "예약 마감"
+              : isConfirmed
+                ? almostFull
+                  ? "출발확정 · 마감임박"
+                  : "출발확정"
+                : seatLabel(tour.remaining_seats, tour.status)}
           </p>
         </div>
         <Button
