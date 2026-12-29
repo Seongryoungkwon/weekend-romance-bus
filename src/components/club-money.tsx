@@ -2,7 +2,9 @@ import { val, ids } from "@/lib/club";
 import { useState } from "react";
 import { toast } from "sonner";
 import { csvRows, won, shareCost } from "@/lib/club";
-import { Panel, Metric, note, field, ghost } from "./group-ui";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogDescription } from "./ui/dialog";
+import { Plus } from "lucide-react";
+import { Panel, Metric, note, field, ghost, action } from "./group-ui";
 import {
   Amount,
   Form,
@@ -206,13 +208,17 @@ export function Dues({ view: v, lookup, month, run }: Tools) {
 }
 
 export function Ledger({ view: v, lookup, month, run }: Tools) {
+  const [adding, setAdding] = useState(false);
   const f = v.finance,
     balance = f.opening + f.income + f.dues - f.expense;
-  const totals: [string, number][] = [
+  const movements: [string, number][] = [
     ["지난달 이월", f.opening],
     ["회비 입금", f.dues],
     ["기타 수입", f.income],
     ["공금 지출", f.expense],
+  ];
+  const totals: [string, number][] = [
+    ...movements,
     ["미납 회비", f.outstanding],
     ["이달 말 잔액", balance],
   ];
@@ -224,14 +230,62 @@ export function Ledger({ view: v, lookup, month, run }: Tools) {
   return (
     <div className={duo}>
       <div className="space-y-4">
-        <Panel title={month + " 결산" + (v.locked ? " · 마감" : "")}>
-          <div className="grid grid-cols-2 gap-2">
-            {totals.map(([k, n]) => (
-              <Metric label={k} key={k}>
-                {won(n)}
-              </Metric>
+        <Panel
+          title={month + " 결산" + (v.locked ? " · 마감" : "")}
+          extra={
+            can && (
+              <Dialog open={adding} onOpenChange={setAdding}>
+                <DialogTrigger className={action}>
+                  <Plus size={18} />
+                  수입·지출 기록
+                </DialogTrigger>
+                <DialogContent className="w-[94vw] max-h-[88dvh] overflow-y-auto rounded-2xl">
+                  <DialogTitle>공금 거래 기록</DialogTitle>
+                  <DialogDescription>
+                    {v.name} · {month} 장부에 기록해요. 회비 입금은 회비 탭에서 기록해 주세요.
+                  </DialogDescription>
+                  <Form
+                    button="장부에 기록"
+                    submit={async (f) => {
+                      const saved = await run({
+                        type: "entry",
+                        kind: val(f, "kind") === "expense" ? "expense" : "income",
+                        date: val(f, "date"),
+                        amount: Number(f.get("amount")),
+                        label: val(f, "label"),
+                      });
+                      if (saved) setAdding(false);
+                      return saved;
+                    }}
+                  >
+                    <label className="block">
+                      구분
+                      <select className={field} name="kind">
+                        <option value="expense">지출</option>
+                        <option value="income">기타 수입</option>
+                      </select>
+                    </label>
+                    <TextField name="label" label="항목" placeholder="예) 정기모임 식비" />
+                    <DateField month={month} />
+                    <Amount />
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            )
+          }
+        >
+          <dl className="space-y-3 tabular-nums">
+            {movements.map(([k, n]) => (
+              <div key={k} className={rows}>
+                <dt>{k}</dt>
+                <dd className="font-semibold">{won(n)}</dd>
+              </div>
             ))}
-          </div>
+            <div className={rows + " border-t pt-3 text-lg font-bold text-primary"}>
+              <dt>이달 말 잔액</dt>
+              <dd>{won(balance)}</dd>
+            </div>
+          </dl>
           <p className={note}>
             이월금에 확인된 입금과 수입을 더하고 지출을 뺍니다. 장부를 처음 쓸 때 기존 잔액은 기타
             수입에 ‘시작 잔액’으로 한 번만 입력하세요.
@@ -283,67 +337,55 @@ export function Ledger({ view: v, lookup, month, run }: Tools) {
             v.lastLock && <p className={note}>마지막 마감 월 · {v.lastLock}</p>
           )}
         </Panel>
-        {can && (
-          <Panel title="공금 거래 기록">
-            <Form
-              button="장부에 기록"
-              submit={(f) =>
-                run({
-                  type: "entry",
-                  kind: val(f, "kind") === "expense" ? "expense" : "income",
-                  date: val(f, "date"),
-                  amount: Number(f.get("amount")),
-                  label: val(f, "label"),
-                })
-              }
-            >
-              <label className="block">
-                구분
-                <select className={field} name="kind">
-                  <option value="expense">지출</option>
-                  <option value="income">기타 수입</option>
-                </select>
-              </label>
-              <TextField name="label" label="항목" placeholder="예) 정기모임 식비" />
-              <DateField month={month} />
-              <Amount />
-            </Form>
-          </Panel>
-        )}
       </div>
-      <Panel title={v.leader ? "거래 내역" : "내 납부 기록"}>
+      <Panel
+        title={v.leader ? "거래 내역" : "내 납부 기록"}
+        extra={<span className="font-semibold text-muted-foreground">{v.entries.length}건</span>}
+      >
         {!v.entries.length && <p className={note}>기록이 없어요.</p>}
-        {v.entries.map((e) => (
-          <div className={card} key={e.id}>
-            <div className={rows}>
-              <strong>
-                {e.member ? lookup(e.member) + " · " : ""}
-                {e.label}
-              </strong>
-              <span className={e.voided ? "line-through" : "font-semibold"}>
+        <ul className="divide-y">
+          {v.entries.map((e) => (
+            <li className="flex flex-wrap items-center gap-2 py-3" key={e.id}>
+              <div className="min-w-0 flex-1 basis-28">
+                <strong>
+                  {e.member ? lookup(e.member) + " · " : ""}
+                  {e.label}
+                </strong>
+                <p className={note}>
+                  {e.date} · {kind[e.kind]}
+                  {e.voided ? " · 취소됨" + (v.leader ? " (" + e.voided + ")" : "") : ""}
+                </p>
+              </div>
+              <span
+                className={
+                  "font-bold tabular-nums " +
+                  (e.voided
+                    ? "line-through text-muted-foreground"
+                    : e.kind === "expense"
+                      ? "text-rose-700 dark:text-rose-300"
+                      : "text-primary")
+                }
+              >
                 {e.kind === "expense" ? "−" : "+"}
                 {won(e.amount)}
               </span>
-            </div>
-            <p className={note}>
-              {e.date} · {kind[e.kind]}
-              {e.voided ? " · 취소됨" + (v.leader ? " (" + e.voided + ")" : "") : ""}
-            </p>
-            {can && !e.voided && (
-              <button
-                className={ghost}
-                onClick={() => {
-                  const reason = prompt(
-                    "거래 취소 사유를 적어 주세요. 기존 기록은 남고 잔액에서 제외됩니다.",
-                  );
-                  if (reason) void run({ type: "void", id: e.id, reason });
-                }}
-              >
-                거래 취소
-              </button>
-            )}
-          </div>
-        ))}
+              {can && !e.voided && (
+                <button
+                  className="min-h-11 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:bg-secondary"
+                  aria-label={e.date + " " + (e.member ? lookup(e.member) : e.label) + " 거래 취소"}
+                  onClick={() => {
+                    const reason = prompt(
+                      "거래 취소 사유를 적어 주세요. 기존 기록은 남고 잔액에서 제외됩니다.",
+                    );
+                    if (reason) void run({ type: "void", id: e.id, reason });
+                  }}
+                >
+                  취소
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
       </Panel>
     </div>
   );

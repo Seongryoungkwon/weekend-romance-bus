@@ -8,13 +8,16 @@ import { cn } from "@/lib/utils";
 
 const supportPhone = contactPhone();
 
-const navLink =
+const baseLink =
   "inline-flex h-11 cursor-pointer items-center rounded-full px-3 text-base font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-secondary lg:px-4";
 const navLinkActive = "bg-accent text-primary";
 
 export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isHome = pathname === "/";
+  const hasGroupActions = pathname === "/club" || pathname === "/groups";
+  const navLink = cn(baseLink, hasGroupActions && "md:max-lg:px-2 md:max-lg:text-sm");
+
   const [compact, setCompact] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
@@ -48,6 +51,7 @@ export function SiteHeader() {
         <div
           className={cn(
             "mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 transition-[height] duration-200 motion-reduce:transition-none md:h-18 lg:gap-10",
+            hasGroupActions && "md:max-lg:gap-3",
             compact ? "h-12" : "h-15",
           )}
         >
@@ -69,6 +73,7 @@ export function SiteHeader() {
             <span
               className={cn(
                 "origin-left font-bold tracking-tight whitespace-nowrap text-foreground transition-[font-size,transform] duration-200 motion-reduce:transition-none md:text-xl",
+                hasGroupActions && "md:max-lg:text-lg",
                 compact ? "scale-[0.97] text-base md:scale-100" : "scale-100 text-lg",
               )}
             >
@@ -105,7 +110,7 @@ export function SiteHeader() {
                 재미로클럽
               </Link>
             </div>
-            <div className="-mr-3 flex items-center gap-1 lg:-mr-4">
+            <div className={cn("flex items-center gap-1", !hasGroupActions && "-mr-3 lg:-mr-4")}>
               <Link to="/lookup" className={navLink} activeProps={{ className: navLinkActive }}>
                 예약 조회
               </Link>
@@ -137,6 +142,7 @@ export function SiteHeader() {
                 <User className="h-4.5 w-4.5" aria-hidden="true" />
                 마이페이지
               </Link>
+              <div id="group-account-slot" className="ml-1 border-l pl-2 empty:hidden" />
             </div>
           </nav>
         </div>

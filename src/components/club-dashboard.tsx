@@ -18,10 +18,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { readClub, writeClub } from "@/lib/club.functions";
-import { clubOp, clubMonth, koreaToday, won, type ClubOp } from "@/lib/club";
+import { clubOp, koreaToday, won, type ClubOp } from "@/lib/club";
 import type { MemberAction } from "@/lib/group-travel";
 import { Panel, ghost, field, note } from "./group-ui";
-import { Form, Copy, TextField, rows, duo, type Tools } from "./club-ui";
+import { ClubSummary, Form, Copy, TextField, rows, duo, type Tools } from "./club-ui";
 import { Dues, Ledger, Splits } from "./club-money";
 import { SavingsPlan } from "./club-goal";
 import { Schedule, Messages } from "./club-community";
@@ -135,53 +135,13 @@ export function ClubDashboard(props: Props) {
       return false;
     }
   };
-  const { name, leader, manager, finance: f, me, people } = view;
+  const { people } = view;
   const lookup = (id: string) => people.find((p) => p.id === id)?.name ?? "이전 회원";
   const tools: Tools = { view, month, run, lookup };
-  const balance = f.opening + f.income + f.dues - f.expense;
   const financeTab = tab === "장부" || tab === "회비" || tab === "정산";
   return (
     <div className="min-w-0 space-y-4 [overflow-wrap:anywhere]">
-      <div className="rounded-3xl bg-navy p-5 text-navy-foreground sm:p-7">
-        <div className={rows}>
-          <div>
-            <p className="mb-1 text-sm text-sky-200">
-              {lookup(me)} · {leader ? "총무" : manager ? "운영진" : "회원"} · 활동 회원{" "}
-              {people.filter((p) => !p.archived).length}명
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight">{name}</h2>
-          </div>
-          <input
-            aria-label="조회 월"
-            className="min-h-11 max-w-full rounded-xl bg-white px-3 text-base font-semibold text-navy"
-            type="month"
-            min="2000-01"
-            max="2099-12"
-            disabled={m.isPending}
-            value={month}
-            onChange={(e) => {
-              if (clubMonth.safeParse(e.target.value).success) select(e.target.value);
-            }}
-          />
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {[
-            [month + " 잔액", won(balance)],
-            ["이달 걷은 회비", won(f.dues)],
-            ["미납 합계 · 이월 포함", won(f.outstanding)],
-          ].map(([k, v], i) => (
-            <div
-              key={k}
-              className={
-                "rounded-xl bg-white/10 p-3 " + (i === 2 ? "col-span-2 sm:col-span-1" : "")
-              }
-            >
-              <p className="text-xs text-sky-100">{k}</p>
-              <b className="text-lg tabular-nums">{v}</b>
-            </div>
-          ))}
-        </div>
-      </div>
+      <ClubSummary {...tools} pending={m.isPending} select={select} />
       <nav
         aria-label="클럽 메뉴"
         className="grid grid-cols-4 gap-1 rounded-2xl border bg-card p-1 sm:grid-cols-8"

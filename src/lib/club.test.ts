@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { shareCost, clubOp, csvRows, savings, type ClubRecord, type ClubOp } from "./club";
-import { reduceClub, projectClub } from "./club-engine.server";
+import { reduceClub, projectClub } from "./club-engine";
 
 const month = "2027-01",
   date = "2027-01-23",

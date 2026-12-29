@@ -34,6 +34,7 @@ import {
   type MembershipAction,
 } from "@/lib/group-travel";
 import { Panel, FromChannel, field, action, ghost, note } from "@/components/group-ui";
+import { GroupAccount } from "./group-account";
 import { GroupWelcome } from "./group-welcome";
 import { GroupIntro, InvitationCard } from "@/components/group-guide";
 import { Confirm, GroupMenu } from "@/components/group-exit";
@@ -50,20 +51,31 @@ const tabTitle: Record<GroupTab, string> = {
 function GroupBar({
   title,
   back,
+  contextual,
   children,
 }: {
   title: string;
   back?: ReactNode;
+  contextual?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div className="glass-surface sticky top-0 z-40 -mx-4 -mt-5 flex min-h-14 items-center gap-1 border-b px-2 md:static md:mx-0 md:mt-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
+    <div
+      className={
+        (contextual ? "" : "md:contents ") +
+        "glass-surface sticky top-0 z-40 -mx-4 -mt-5 flex min-h-14 items-center gap-1 border-b px-2 md:static md:mx-0 md:mt-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none"
+      }
+    >
       {back || (
-        <Link to="/" aria-label="재미로여행 홈" className={backButton}>
+        <Link to="/" aria-label="재미로여행 홈" className={backButton + " md:hidden"}>
           <ChevronLeft size={24} aria-hidden="true" />
         </Link>
       )}
-      <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1>
+      <h1
+        className={"min-w-0 flex-1 truncate text-lg font-bold " + (contextual ? "" : "md:sr-only")}
+      >
+        {title}
+      </h1>
       {children}
     </div>
   );
@@ -114,26 +126,34 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
     return <GroupWelcome login={<SignIn club={false} invite={undefined} />} />;
   }
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 pb-24">
+    <div className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 pb-24 md:pt-6">
       {!club ? (
         !(uid && availability.data) && <GroupBar title={invite ? "모임 초대" : "모임여행"} />
       ) : uid || !invite ? (
-        <div className="flex items-center justify-between">
-          <h1 className="flex items-center gap-2 text-xl font-bold">
+        <div className="flex items-center justify-between md:contents">
+          <h1 className="flex items-center gap-2 text-xl font-bold md:sr-only">
             <Users size={21} className="text-primary" />
             재미로클럽
           </h1>
-          {uid ? (
-            <AccountMenu />
-          ) : (
-            !invite &&
-            !survey &&
-            !group && (
-              <button className={ghost} onClick={() => setJoining(!joining)}>
-                {joining ? "둘러보기" : "로그인"}
-              </button>
-            )
-          )}
+          <GroupAccount>
+            {uid ? (
+              <AccountMenu />
+            ) : (
+              !invite &&
+              !survey &&
+              !group && (
+                <button
+                  className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 font-semibold text-primary-foreground"
+                  onClick={() => {
+                    setJoining(!joining);
+                    window.scrollTo({ top: 0 });
+                  }}
+                >
+                  {joining ? "둘러보기" : "로그인"}
+                </button>
+              )
+            )}
+          </GroupAccount>
         </div>
       ) : (
         <div className="relative overflow-hidden rounded-3xl bg-navy px-6 py-7 text-navy-foreground sm:p-9">
@@ -254,7 +274,7 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }
 function SurveyPreview({ id }: { id: string }) {
@@ -709,6 +729,7 @@ function Workspace({
     <div className="space-y-5">
       {!club && (
         <GroupBar
+          contextual={!!current || !!invite}
           title={invite ? "모임 초대" : inRoom ? tabTitle[tab] : (current?.name ?? "모임여행")}
           back={
             inRoom && (
@@ -725,7 +746,9 @@ function Workspace({
           }
         >
           {menu}
-          <AccountMenu />
+          <GroupAccount>
+            <AccountMenu />
+          </GroupAccount>
         </GroupBar>
       )}
       {!roomFirst && !invite && toolbar}
@@ -893,7 +916,7 @@ type MemberActionChannel = Extract<MemberAction, { action: "create" }>["channel"
 function AccountMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-secondary">
+      <DropdownMenuTrigger className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-2 text-sm font-semibold hover:bg-secondary lg:text-base">
         <CircleUserRound size={19} />내 계정
         <ChevronDown size={15} />
       </DropdownMenuTrigger>

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 import { clubRead, clubWrite, type ClubRecord } from "./club";
-import { projectClub, reduceClub } from "./club-engine.server";
+import { projectClub, reduceClub } from "./club-engine";
 
 async function load(user: string, group: string) {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");

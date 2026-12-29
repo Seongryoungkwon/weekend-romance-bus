@@ -1,8 +1,8 @@
-import type { FormEvent, ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { field, ghost, action } from "./group-ui";
-import { koreaToday, type ClubOp, type Person } from "@/lib/club";
-import type { ClubView } from "@/lib/club-engine.server";
+import { clubMonth, won, koreaToday, type ClubOp, type Person } from "@/lib/club";
+import type { ClubView } from "@/lib/club-engine";
 
 export type Tools = {
   view: ClubView;
@@ -93,15 +93,22 @@ export function Form({
   button: string;
   children: ReactNode;
 }) {
+  const [submitting, setSubmitting] = useState(false);
   async function handle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    if (await submit(new FormData(form))) form.reset();
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      if (await submit(new FormData(form))) form.reset();
+    } finally {
+      setSubmitting(false);
+    }
   }
   return (
     <form onSubmit={handle} className="space-y-3 text-sm font-semibold">
       {children}
-      <button className={action} type="submit">
+      <button className={action} type="submit" disabled={submitting}>
         {button}
       </button>
     </form>
@@ -141,5 +148,58 @@ export function TextField({
       {label}
       <input className={field} required name={name} maxLength={limit} placeholder={placeholder} />
     </label>
+  );
+}
+
+export function ClubSummary({
+  view,
+  lookup,
+  month,
+  pending,
+  select,
+}: Pick<Tools, "view" | "lookup" | "month"> & { pending: boolean; select: (m: string) => void }) {
+  const { name, leader, manager, finance: f, me, people } = view;
+  const balance = f.opening + f.income + f.dues - f.expense;
+  return (
+    <div className="rounded-3xl bg-navy p-4 text-navy-foreground sm:p-7">
+      <div className={rows}>
+        <div>
+          <p className="mb-1 text-sm text-sky-200">
+            {lookup(me)} · {leader ? "총무" : manager ? "운영진" : "회원"} · 활동 회원{" "}
+            {people.filter((p) => !p.archived).length}명
+          </p>
+          <h2 className="text-2xl font-bold tracking-tight">{name}</h2>
+        </div>
+        <input
+          aria-label="조회 월"
+          className="min-h-11 max-w-full rounded-xl bg-white px-3 text-base font-semibold text-navy"
+          type="month"
+          min="2000-01"
+          max="2099-12"
+          disabled={pending}
+          value={month}
+          onChange={(e) => {
+            if (clubMonth.safeParse(e.target.value).success) select(e.target.value);
+          }}
+        />
+      </div>
+      <div aria-live="polite" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {[
+          [month + " 잔액", won(balance)],
+          ["이달 걷은 회비", won(f.dues)],
+          ["미납 합계 · 이월 포함", won(f.outstanding)],
+        ].map(([k, v], i) => (
+          <div
+            key={k}
+            className={
+              "rounded-xl bg-white/10 p-2 sm:p-3 " + (i === 2 ? "col-span-2 sm:col-span-1" : "")
+            }
+          >
+            <p className="text-sm text-sky-100">{k}</p>
+            <b className="text-lg tabular-nums sm:text-2xl">{v}</b>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

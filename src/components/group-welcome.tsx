@@ -15,6 +15,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+import { GroupAccount } from "./group-account";
 import { GroupQuestions } from "./group-guide";
 import { toursQuery } from "@/lib/tours";
 import { canBookTour } from "@/lib/booking-window";
@@ -182,18 +183,20 @@ function Departures() {
 export function GroupWelcome({ login }: { login: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-2 pb-28 leading-relaxed break-keep sm:px-6 sm:text-lg">
-      <div className="flex min-h-16 items-center justify-between">
-        <h1 className="flex items-center gap-2 text-xl font-extrabold">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-2 pb-28 leading-relaxed break-keep sm:px-6 sm:text-lg md:pt-6">
+      <div className="flex min-h-16 items-center justify-between md:contents">
+        <h1 className="flex items-center gap-2 text-xl font-extrabold md:sr-only">
           <BusFront className="text-primary" />
           모임여행
         </h1>
-        <button
-          className="inline-flex min-h-12 items-center gap-2 font-bold text-primary"
-          onClick={() => setOpen(true)}
-        >
-          <CircleUserRound size={20} />내 모임 로그인
-        </button>
+        <GroupAccount>
+          <button
+            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-bold text-primary md:rounded-full md:bg-primary md:px-3 md:text-sm md:text-primary-foreground lg:text-base"
+            onClick={() => setOpen(true)}
+          >
+            <CircleUserRound size={20} className="md:hidden lg:block" />내 모임 로그인
+          </button>
+        </GroupAccount>
       </div>
       <section className="relative isolate overflow-hidden rounded-3xl bg-navy px-5 py-8 text-white sm:px-12 sm:py-14">
         <img
@@ -350,6 +353,6 @@ export function GroupWelcome({ login }: { login: ReactNode }) {
           {login}
         </DialogContent>
       </Dialog>
-    </main>
+    </div>
   );
 }
