@@ -1,3 +1,6 @@
+import { ClubAlbum } from "./club-explore";
+import { TripPicker } from "./club-trips";
+import { Camera } from "lucide-react";
 import { val } from "@/lib/club";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -31,6 +34,7 @@ const sections = [
   ["장부", BookOpen],
   ["정산", CircleDollarSign],
   ["소통", MessageCircle],
+  ["여행", Camera],
 ] as const;
 type Section = (typeof sections)[number][0];
 type Props = {
@@ -180,7 +184,7 @@ export function ClubDashboard(props: Props) {
       </div>
       <nav
         aria-label="클럽 메뉴"
-        className="grid grid-cols-4 gap-1 rounded-2xl border bg-card p-1 sm:grid-cols-7"
+        className="grid grid-cols-4 gap-1 rounded-2xl border bg-card p-1 sm:grid-cols-8"
       >
         {sections.map(([s, I]) => (
           <button
@@ -210,6 +214,12 @@ export function ClubDashboard(props: Props) {
         aria-busy={m.isPending}
         key={month + tab}
       >
+        {tab === "여행" && (
+          <>
+            <TripPicker members={people.filter((p) => !p.archived).length} />
+            <ClubAlbum groupId={groupId} uid={uid} />
+          </>
+        )}
         {tab === "홈" && <Home {...tools} pick={pick} groupId={groupId} />}
         {tab === "회원" && <Members {...tools} {...props} />}
         {tab === "일정" && <Schedule {...tools} />}

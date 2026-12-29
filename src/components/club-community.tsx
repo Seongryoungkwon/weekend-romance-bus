@@ -1,9 +1,12 @@
+import { useState } from "react";
+import { monthGrid } from "@/lib/club-explore";
 import { val } from "@/lib/club";
 import { toast } from "sonner";
 import { action, ghost, field, note, Panel } from "./group-ui";
 import { Form, TextField, Copy, DateField, rows, duo, card, type Tools } from "./club-ui";
 
 export function Schedule({ view: v, run, month, lookup }: Tools) {
+  const [day, choose] = useState("");
   const members = v.people.filter((p) => !p.archived);
   return (
     <div className={duo}>
@@ -46,84 +49,117 @@ export function Schedule({ view: v, run, month, lookup }: Tools) {
       )}
       <Panel title={month + " 일정"}>
         {!v.events.length && <p className={note}>이달에 등록된 일정이 없어요.</p>}
-        {v.events.map((e) => (
-          <article key={e.id} className={card}>
-            <h3 className="font-bold">
-              {e.cancelled ? "[취소] " : ""}
-              {e.title}
-            </h3>
-            <p className="text-sm">
-              {e.date} {e.time} · {e.place}
-            </p>
-            {!e.cancelled && (
-              <>
-                <div className="flex flex-wrap gap-1">
-                  {(["참석", "미정", "불참"] as const).map((value) => (
-                    <button
-                      className={e.answers[v.me] === value ? action : ghost}
-                      aria-pressed={e.answers[v.me] === value}
-                      key={value}
-                      onClick={() => void run({ type: "rsvp", id: e.id, value })}
-                    >
-                      {value} {Object.values(e.answers).filter((r) => r === value).length}
-                    </button>
-                  ))}
-                </div>
-                <details>
-                  <summary className="cursor-pointer py-2 font-semibold">
-                    참석 답변과 출석부 · 출석 {e.present.length}명
-                  </summary>
-                  {members.map((p) => (
-                    <div className={rows + " border-b py-2 text-sm"} key={p.id}>
-                      <div>
-                        {lookup(p.id)} · {e.answers[p.id] ?? (p.offline ? "오프라인" : "미응답")}
+        <div className="grid grid-cols-7 text-center text-sm">
+          {Array.from("일월화수목금토", (d) => (
+            <b key={d}>{d}</b>
+          ))}
+          {monthGrid(month).map((n, i) => {
+            if (!n) return <span key={i} />;
+            const date = month + "-" + String(n).padStart(2, "0");
+            const events = v.events.filter((e) => e.date === date);
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={!events.length}
+                aria-label={date + " 일정 " + events.length + "건"}
+                aria-pressed={day === date}
+                className="min-h-11 rounded-lg font-semibold text-primary disabled:text-muted-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                onClick={() => choose(day === date ? "" : date)}
+              >
+                {n}
+                {events.length > 0 && (
+                  <span className="mx-auto block size-1.5 rounded-full bg-current" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {day && (
+          <button className={ghost} onClick={() => choose("")}>
+            이달 전체 보기
+          </button>
+        )}
+        {v.events
+          .filter((e) => !day || e.date === day)
+          .map((e) => (
+            <article key={e.id} className={card}>
+              <h3 className="font-bold">
+                {e.cancelled ? "[취소] " : ""}
+                {e.title}
+              </h3>
+              <p className="text-sm">
+                {e.date} {e.time} · {e.place}
+              </p>
+              {!e.cancelled && (
+                <>
+                  <div className="flex flex-wrap gap-1">
+                    {(["참석", "미정", "불참"] as const).map((value) => (
+                      <button
+                        className={e.answers[v.me] === value ? action : ghost}
+                        aria-pressed={e.answers[v.me] === value}
+                        key={value}
+                        onClick={() => void run({ type: "rsvp", id: e.id, value })}
+                      >
+                        {value} {Object.values(e.answers).filter((r) => r === value).length}
+                      </button>
+                    ))}
+                  </div>
+                  <details>
+                    <summary className="cursor-pointer py-2 font-semibold">
+                      참석 답변과 출석부 · 출석 {e.present.length}명
+                    </summary>
+                    {members.map((p) => (
+                      <div className={rows + " border-b py-2 text-sm"} key={p.id}>
+                        <div>
+                          {lookup(p.id)} · {e.answers[p.id] ?? (p.offline ? "오프라인" : "미응답")}
+                        </div>
+                        {v.manager ? (
+                          <button
+                            className={e.present.includes(p.id) ? action : ghost}
+                            aria-pressed={e.present.includes(p.id)}
+                            onClick={() => void run({ type: "check", id: e.id, member: p.id })}
+                          >
+                            {e.present.includes(p.id) ? "출석 취소" : "출석 체크"}
+                          </button>
+                        ) : (
+                          e.present.includes(p.id) && <b>출석</b>
+                        )}
                       </div>
-                      {v.manager ? (
-                        <button
-                          className={e.present.includes(p.id) ? action : ghost}
-                          aria-pressed={e.present.includes(p.id)}
-                          onClick={() => void run({ type: "check", id: e.id, member: p.id })}
-                        >
-                          {e.present.includes(p.id) ? "출석 취소" : "출석 체크"}
-                        </button>
-                      ) : (
-                        e.present.includes(p.id) && <b>출석</b>
-                      )}
-                    </div>
-                  ))}
-                </details>
-                <div className={rows}>
-                  <Copy
-                    label="일정 복사"
-                    text={
-                      "[" +
-                      v.name +
-                      "] " +
-                      e.title +
-                      " · " +
-                      e.date +
-                      " " +
-                      e.time +
-                      " · " +
-                      e.place
-                    }
-                  />
-                  {v.manager && (
-                    <button
-                      className={ghost}
-                      onClick={() => {
-                        if (confirm("이 날짜의 일정만 취소할까요?"))
-                          void run({ type: "cancel", id: e.id });
-                      }}
-                    >
-                      일정 취소
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
-          </article>
-        ))}
+                    ))}
+                  </details>
+                  <div className={rows}>
+                    <Copy
+                      label="일정 복사"
+                      text={
+                        "[" +
+                        v.name +
+                        "] " +
+                        e.title +
+                        " · " +
+                        e.date +
+                        " " +
+                        e.time +
+                        " · " +
+                        e.place
+                      }
+                    />
+                    {v.manager && (
+                      <button
+                        className={ghost}
+                        onClick={() => {
+                          if (confirm("이 날짜의 일정만 취소할까요?"))
+                            void run({ type: "cancel", id: e.id });
+                        }}
+                      >
+                        일정 취소
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </article>
+          ))}
       </Panel>
     </div>
   );

@@ -302,6 +302,13 @@
       "when": 1798137664371,
       "tag": "0042_apply_pending_bank_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798500000000,
+      "tag": "0043_club_discovery",
+      "breakpoints": true
     }
   ]
 }

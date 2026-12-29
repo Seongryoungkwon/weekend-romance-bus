@@ -1,3 +1,6 @@
+import { ClubDirectory } from "./club-explore";
+import { ClubPassport } from "./club-trips";
+import { ClubWelcome } from "./club-welcome";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -562,7 +565,7 @@ function Workspace({
       {club && menu}
     </div>
   );
-  const createForm = (creating || (!invite && !data.groups.length)) && (
+  const createForm = (creating || (!club && !invite && !data.groups.length)) && (
     <Panel title="새 모임 만들기">
       <form
         className="grid gap-4 text-sm font-semibold sm:grid-cols-2"
@@ -641,6 +644,32 @@ function Workspace({
       </form>
     </Panel>
   );
+  const directory = club && !invite && (
+    <>
+      <ClubDirectory uid={uid} groups={data.groups} current={current} choose={setGroup} />
+      <ClubPassport stamps={data.stamps} />
+    </>
+  );
+  if (club && !invite && data.groups.length === 0) {
+    return (
+      <>
+        <ClubWelcome
+          form={createForm}
+          open={() => setCreating(true)}
+          close={() => setCreating(false)}
+        />
+        {!creating && directory}
+        <div className="flex justify-between text-sm text-muted-foreground">
+          <button className="min-h-11" onClick={() => void refresh()}>
+            새로고침
+          </button>
+          <button className="min-h-11" onClick={() => void supabase.auth.signOut()}>
+            로그아웃
+          </button>
+        </div>
+      </>
+    );
+  }
   return (
     <div className="space-y-5">
       {!club && (
@@ -713,7 +742,8 @@ function Workspace({
         </div>
       ))}
       {!roomFirst && createForm}
-      {list.length > 0 && (list.length > 1 || (!club && data.campaigns.length > 1)) && (
+      {directory}
+      {!club && list.length > 0 && (list.length > 1 || data.campaigns.length > 1) && (
         <div className="grid grid-cols-1 gap-3 text-sm font-bold sm:grid-cols-2">
           {list.length > 1 && (
             <label>

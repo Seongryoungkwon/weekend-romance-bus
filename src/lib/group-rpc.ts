@@ -13,6 +13,7 @@ type Inventory = {
   approved: boolean;
 };
 type Functions = {
+  club_explore: Rpc<{ p_actor: string; p_op: Json }, Json>;
   travel_inventory: Rpc<{ p_tours: string[] }, Inventory[]>;
   travel_room: Rpc<
     { p_user: string; p_group: string | null; p_campaign: string | null },
