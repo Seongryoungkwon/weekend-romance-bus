@@ -34,6 +34,7 @@ import {
   type MembershipAction,
 } from "@/lib/group-travel";
 import { Panel, FromChannel, field, action, ghost, note } from "@/components/group-ui";
+import { GroupWelcome } from "./group-welcome";
 import { GroupIntro, InvitationCard } from "@/components/group-guide";
 import { Confirm, GroupMenu } from "@/components/group-exit";
 import { TravelRoom } from "@/components/travel-room";
@@ -109,6 +110,9 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
         void navigate({ to: club ? "/club" : "/groups", search: query, replace: true });
     }
   }, [uid, invite, survey, group, navigate, club, inviteKey]);
+  if (!club && !uid && !invite && !survey && !group) {
+    return <GroupWelcome login={<SignIn club={false} invite={undefined} />} />;
+  }
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 pb-24">
       {!club ? (
@@ -157,6 +161,8 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
             }}
             close={() => setJoining(false)}
           />
+          <h2 className="text-xl font-bold">날짜가 맞으면 일반 투어도 살펴보세요</h2>
+          <p>아래는 일반 예약용 상품이에요. 모임여행과 별도로 예약해요.</p>
           <TripPicker members={4} />
           <div className="flex flex-wrap justify-between gap-3 text-sm font-semibold text-primary">
             <Link to="/groups">모임여행과 여행여권 보기 →</Link>

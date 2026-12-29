@@ -79,7 +79,7 @@ export function GroupIntro({ className }: { className?: string }) {
 function Question({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group border-b border-border last:border-0">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-15 cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown
           size={18}
@@ -87,12 +87,12 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
           aria-hidden="true"
         />
       </summary>
-      <div className={cn(note, "space-y-2 pb-4")}>{children}</div>
+      <div className={cn(note, "space-y-2 pb-4 text-base sm:text-lg")}>{children}</div>
     </details>
   );
 }
 
-function GroupQuestions() {
+export function GroupQuestions() {
   return (
     <div>
       <Question title="돈은 언제 내나요?">

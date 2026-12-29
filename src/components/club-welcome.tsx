@@ -3,51 +3,88 @@ import {
   Camera,
   CalendarDays,
   Wallet,
-  Vote,
+  BookOpen,
   Plus,
   ChevronRight,
   Link2,
   ChevronDown,
-  Check,
+  UsersRound,
 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { action } from "./group-ui";
 
 const examples = [
   {
     icon: CalendarDays,
-    title: "일정과 출석",
-    hint: "누가 오는지 한눈에 확인해요",
-    heading: "군산 골목 사진 산책",
-    sub: "토요일 오전 8시 · 주안역 집합",
-    rows: [
-      ["참석", "4명"],
-      ["불참", "1명"],
-      ["응답 대기", "1명"],
-    ],
+    title: "출석 확인",
+    hint: "날짜 투표부터 당일 출석까지",
+    leader: {
+      heading: "토요일 공원 산책",
+      sub: "두 날짜로 투표한 뒤 일정을 공지해요. 당일에 실제로 온 분을 따로 체크해요.",
+      rows: [
+        ["날짜 투표", "둘째 토요일 5표"],
+        ["참석하겠다고 답한 분", "5명"],
+        ["당일 출석", "4명"],
+      ],
+    },
+    member: {
+      heading: "이번 모임에 갈 수 있나요?",
+      sub: "날짜를 골랐더라도 확정 공지를 보고 참석 여부를 한 번 더 알려 주세요.",
+      rows: [
+        ["내 투표", "둘째 토요일"],
+        ["확정 장소", "공원 정문 · 오전 10시"],
+        ["내 답변", "참석해요"],
+      ],
+    },
   },
   {
     icon: Wallet,
-    title: "회비와 정산",
-    hint: "모은 돈과 쓴 돈을 기록해요",
-    heading: "이번 달 남은 공금",
-    sub: "이월금 없이 시작한 모임의 예시예요.",
-    rows: [
-      ["회비 3만 원 × 6명", "+180,000원"],
-      ["점심 식비", "−60,000원"],
-      ["잔액", "120,000원"],
-    ],
+    title: "회비 수납",
+    hint: "완납 · 일부 납부 · 미납 구분",
+    leader: {
+      heading: "이번 달 회비는 한 분에 3만 원",
+      sub: "기존 모임 통장에 들어온 금액을 직접 확인하고 기록해요. 계좌는 연결하지 않아요.",
+      rows: [
+        ["완납 4명", "120,000원"],
+        ["일부 납부 1명", "10,000원"],
+        ["미납 1명", "0원"],
+        ["실제로 받은 회비", "130,000원"],
+      ],
+    },
+    member: {
+      heading: "내가 더 낼 회비는 얼마일까요?",
+      sub: "평소 쓰던 모임 통장에 보내세요. 총무가 입금을 확인하면 내 납부 내역에 표시돼요.",
+      rows: [
+        ["이번 달 내 회비", "30,000원"],
+        ["총무가 확인한 입금", "10,000원"],
+        ["남은 회비", "20,000원"],
+      ],
+    },
   },
   {
-    icon: Vote,
-    title: "모임 투표",
-    hint: "다음 여행지를 함께 골라요",
-    heading: "다음 사진 여행은 어디로 갈까요?",
-    sub: "6명 모두 투표했어요.",
-    rows: [
-      ["강화 교동도", "3표"],
-      ["파주 헤이리", "2표"],
-      ["양평 두물머리", "1표"],
-    ],
+    icon: BookOpen,
+    title: "월말 결산",
+    hint: "장부와 통장 잔액 맞춰 보기",
+    leader: {
+      heading: "통장에도 9만 원이 남았나요?",
+      sub: "실제로 받은 돈만 더하고 지출을 빼요. 통장과 장부의 잔액이 같으면 이번 달을 마감해요.",
+      rows: [
+        ["지난달 잔액", "20,000원"],
+        ["회비 입금", "+130,000원"],
+        ["공금으로 낸 식비", "−60,000원"],
+        ["이번 달 잔액", "90,000원"],
+      ],
+    },
+    member: {
+      heading: "이번 달 공금은 이렇게 썼어요",
+      sub: "모임 결산은 함께 볼 수 있어요. 다른 회원의 납부 내역은 공개되지 않아요.",
+      rows: [
+        ["지난달 잔액", "20,000원"],
+        ["이번 달 수입", "130,000원"],
+        ["이번 달 지출", "60,000원"],
+        ["다음 달로 넘길 돈", "90,000원"],
+      ],
+    },
   },
 ];
 
@@ -63,12 +100,13 @@ export function ClubWelcome({
   close: () => void;
 }) {
   const [index, select] = useState(0);
-  const example = examples[index] ?? examples[0]!;
+  const [member, setMember] = useState(false);
+  const example = examples[index]![member ? "member" : "leader"];
   return (
-    <div className="space-y-7">
+    <div className="space-y-9 break-keep">
       {form ? (
         <div className="space-y-3">
-          <button className="min-h-11 text-sm font-bold text-primary" onClick={close}>
+          <button className="min-h-11 text-base font-bold text-primary" onClick={close}>
             ← 클럽 소개로 돌아가기
           </button>
           {form}
@@ -78,28 +116,39 @@ export function ClubWelcome({
           <section className="relative isolate overflow-hidden rounded-3xl bg-navy px-6 py-9 text-navy-foreground sm:px-12 sm:py-12">
             <img
               alt=""
-              src="/images/hero-bus.jpg"
+              src="/images/tour-paju.jpg"
               className="absolute inset-0 -z-20 size-full object-cover object-[70%_55%]"
             />
-            <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy via-navy/75 to-navy/25 sm:via-navy/60 sm:to-transparent" />
-            <p className="inline-flex items-center gap-2 text-sm font-bold">
-              <Camera size={18} /> 여행 예약 없이 시작할 수 있어요
+            <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#071e41]/95 via-[#071e41]/80 to-[#071e41]/40 sm:via-[#071e41]/70 sm:to-transparent" />
+            <p className="inline-flex items-center gap-2 text-base font-bold text-amber-200">
+              <UsersRound size={21} /> 여행 예약 없이 무료로 이용해요
             </p>
-            <h2 className="mt-5 text-[clamp(1.25rem,7vw,1.75rem)] leading-tight font-bold tracking-tight sm:text-4xl">
-              친구들과 떠나는 주말, <br />
-              준비부터 정산까지
+            <h2 className="mt-5 text-[clamp(1.5rem,7vw,1.875rem)] leading-tight font-bold tracking-tight sm:text-5xl">
+              매달 돌아오는 모임, <br />
+              출석부터 결산까지
             </h2>
-            <p className="mt-3 text-sm leading-relaxed sm:text-base">
-              여행지를 투표로 고르고 참석자를 확인하세요.
+            <p className="mt-3 text-base leading-relaxed sm:text-xl">
+              총무는 출석과 회비를 한곳에 기록하고,
               <br />
-              회비와 식비를 정산하고 사진도 함께 나눠요.
+              회원은 내 회비와 모임 잔액을 확인해요.
             </p>
-            <button className={action + " mt-6 min-h-12 px-6 text-base"} onClick={open}>
-              <Plus size={19} />
-              {guest ? "로그인하고 내 모임 시작하기" : "무료로 모임 만들기"}
-            </button>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                className="min-h-14 rounded-xl bg-white px-5 font-bold text-navy max-sm:w-full sm:text-lg"
+                onClick={() => document.getElementById("club-demo")?.scrollIntoView()}
+              >
+                모임 장부 미리 보기 ↓
+              </button>
+              <button
+                className={action + " min-h-14 px-5 text-base max-sm:w-full sm:text-lg"}
+                onClick={open}
+              >
+                <Plus size={19} />
+                {guest ? "로그인하고 시작하기" : "무료로 모임 만들기"}
+              </button>
+            </div>
           </section>
-          <details className="group rounded-2xl bg-secondary px-5 text-sm">
+          <details className="group rounded-2xl bg-secondary px-5 text-base">
             <summary className="flex min-h-15 cursor-pointer list-none items-center gap-3 font-bold">
               <Link2 className="text-primary" size={20} />
               친구에게 초대를 받으셨나요?
@@ -110,11 +159,26 @@ export function ClubWelcome({
               여기에서 내 모임을 볼 수 있어요.
             </p>
           </details>
-          <section>
-            <h2 className="text-xl font-bold tracking-tight">사진 모임 6명의 군산 여행</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              예시 모임이에요. 항목을 눌러 여행 준비 과정을 살펴보세요.
+          <section id="club-demo" className="scroll-mt-28">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">우리 모임의 한 달</h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              총무와 회원이 각각 무엇을 확인하는지 눌러 보세요.
             </p>
+            <div className="mt-4 grid max-w-md grid-cols-2 rounded-xl bg-secondary p-1">
+              {["총무로 보기", "회원으로 보기"].map((role, i) => (
+                <button
+                  key={role}
+                  aria-pressed={member === Boolean(i)}
+                  onClick={() => setMember(Boolean(i))}
+                  className={
+                    "min-h-12 rounded-lg font-bold sm:text-lg " +
+                    (member === Boolean(i) ? "bg-primary text-primary-foreground" : "")
+                  }
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
             <div className="mt-4 grid gap-4 md:grid-cols-[2fr_3fr]">
               <div className="grid grid-cols-3 gap-2 md:grid-cols-1">
                 {examples.map(({ icon: Icon, title, hint }, i) => (
@@ -130,9 +194,9 @@ export function ClubWelcome({
                     }
                   >
                     <Icon size={22} />
-                    <span className="text-xs font-bold sm:text-base">
+                    <span className="text-base font-bold sm:text-lg">
                       {title}
-                      <span className="mt-1 hidden text-sm font-normal text-muted-foreground md:block">
+                      <span className="mt-1 hidden text-base font-normal text-muted-foreground md:block">
                         {hint}
                       </span>
                     </span>
@@ -141,22 +205,19 @@ export function ClubWelcome({
                 ))}
               </div>
               <div className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6" aria-live="polite">
-                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                <div className="flex items-center gap-2 text-base font-semibold text-muted-foreground">
                   <Camera size={17} />
-                  토요일 사진 친구들
+                  토요 산책회 · 6명
                   <span className="ml-auto rounded-full bg-secondary px-3 py-1 text-xs">
                     예시 모임
                   </span>
                 </div>
-                <h3 className="mt-4 text-lg font-bold">{example.heading}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{example.sub}</p>
-                <dl className="mt-4 space-y-2 border-t pt-3 text-sm">
-                  {example.rows.map(([label, value], i) => (
-                    <div key={label} className="flex items-center justify-between">
-                      <dt className="flex items-center gap-2">
-                        {index === 0 && i === 0 && <Check size={16} className="text-primary" />}
-                        {label}
-                      </dt>
+                <h3 className="mt-4 text-xl font-bold">{example.heading}</h3>
+                <p className="mt-1 text-base text-muted-foreground">{example.sub}</p>
+                <dl className="mt-4 space-y-2 border-t pt-3 text-base">
+                  {example.rows.map(([label, value]) => (
+                    <div key={label} className="flex items-center justify-between gap-2 flex-wrap">
+                      <dt className="flex items-center gap-2">{label}</dt>
                       <dd className="font-bold tabular-nums">{value}</dd>
                     </div>
                   ))}
@@ -164,6 +225,23 @@ export function ClubWelcome({
               </div>
             </div>
           </section>
+          <div className="mt-5 space-y-3 rounded-2xl bg-secondary p-5 leading-relaxed">
+            <p>
+              <b>휴대폰 사용이 어려운 회원은요?</b> 동의를 받고 총무가 별명으로 등록해 출석과 납부를
+              대신 기록할 수 있어요.
+            </p>
+            <p>
+              <b>친구가 대신 낸 식비는요?</b> 함께 먹은 사람끼리 나눠 계산해요. 모임 공금에서 또
+              빼지 않아요.
+            </p>
+            <p>
+              <b>여행을 가기로 했다면</b> 같은 모임으로 날짜를 고르세요. 여행비는 각자 여행사에
+              결제하고 모임 회비와 따로 관리해요.
+            </p>
+            <Link className="inline-flex min-h-12 items-center font-bold text-primary" to="/groups">
+              모임여행 날짜 고르기 체험 →
+            </Link>
+          </div>
           {guest && (
             <section>
               <h2 className="text-xl font-bold">함께 떠날 친구를 찾고, 추억도 남겨요</h2>
@@ -194,7 +272,7 @@ export function ClubWelcome({
                     />
                     <div className="p-4">
                       <h3 className="font-bold">{title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+                      <p className="mt-2 text-base leading-relaxed text-muted-foreground">{body}</p>
                     </div>
                   </article>
                 ))}
