@@ -4,8 +4,9 @@ import { GroupTripPrompt, TourLoadError } from "@/components/tour-availability";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { ArrowRight, BusFront, Search } from "lucide-react";
+import { ArrowRight, BusFront, Search, Sparkles } from "lucide-react";
 import { DepartureCalendar } from "@/components/departure-calendar";
+import { JaemiroShowcaseSection } from "@/components/jaemiro-showcase-section";
 import { ThemeChips } from "@/components/theme-chips";
 import { TourRow } from "@/components/tour-row";
 import { WeekendCarousel } from "@/components/weekend-carousel";
@@ -135,6 +136,14 @@ function Home() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
+              to="/groups"
+              search={{}}
+              className="inline-flex h-13 items-center gap-1.5 rounded-full border border-primary/30 bg-accent/65 px-5 text-base font-bold text-primary transition-colors hover:bg-accent"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              모임여행 · 재미로클럽
+            </Link>
+            <Link
               to="/status"
               search={{ rnum: "" }}
               className="inline-flex h-13 items-center gap-1.5 rounded-full border border-input px-5 text-base font-semibold text-foreground transition-colors hover:bg-secondary"
@@ -192,6 +201,8 @@ function Home() {
           <ThemeChips />
         </div>
       </section>
+
+      <JaemiroShowcaseSection />
 
       <div className="mx-auto w-full max-w-6xl px-4 pb-8">
         {isLoading ? (

@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ClubRouteImport } from './routes/club'
+import { Route as GroupTourRouteImport } from './routes/group-tour'
 import { Route as GroupsRouteImport } from './routes/groups'
+import { Route as JaemiroClubRouteImport } from './routes/jaemiro-club'
 import { Route as LookupRouteImport } from './routes/lookup'
 import { Route as MypageRouteImport } from './routes/mypage'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -44,9 +46,19 @@ const ClubRoute = ClubRouteImport.update({
   path: '/club',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupTourRoute = GroupTourRouteImport.update({
+  id: '/group-tour',
+  path: '/group-tour',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GroupsRoute = GroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JaemiroClubRoute = JaemiroClubRouteImport.update({
+  id: '/jaemiro-club',
+  path: '/jaemiro-club',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LookupRoute = LookupRouteImport.update({
@@ -132,7 +144,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/club': typeof ClubRoute
+  '/group-tour': typeof GroupTourRoute
   '/groups': typeof GroupsRoute
+  '/jaemiro-club': typeof JaemiroClubRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
@@ -153,7 +167,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/club': typeof ClubRoute
+  '/group-tour': typeof GroupTourRoute
   '/groups': typeof GroupsRoute
+  '/jaemiro-club': typeof JaemiroClubRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
@@ -175,7 +191,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/club': typeof ClubRoute
+  '/group-tour': typeof GroupTourRoute
   '/groups': typeof GroupsRoute
+  '/jaemiro-club': typeof JaemiroClubRoute
   '/lookup': typeof LookupRoute
   '/mypage': typeof MypageRoute
   '/privacy': typeof PrivacyRoute
@@ -198,7 +216,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/club'
+    | '/group-tour'
     | '/groups'
+    | '/jaemiro-club'
     | '/lookup'
     | '/mypage'
     | '/privacy'
@@ -219,7 +239,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/club'
+    | '/group-tour'
     | '/groups'
+    | '/jaemiro-club'
     | '/lookup'
     | '/mypage'
     | '/privacy'
@@ -240,7 +262,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/club'
+    | '/group-tour'
     | '/groups'
+    | '/jaemiro-club'
     | '/lookup'
     | '/mypage'
     | '/privacy'
@@ -262,7 +286,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ClubRoute: typeof ClubRoute
+  GroupTourRoute: typeof GroupTourRoute
   GroupsRoute: typeof GroupsRoute
+  JaemiroClubRoute: typeof JaemiroClubRoute
   LookupRoute: typeof LookupRoute
   MypageRoute: typeof MypageRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -303,11 +329,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/group-tour': {
+      id: '/group-tour'
+      path: '/group-tour'
+      fullPath: '/group-tour'
+      preLoaderRoute: typeof GroupTourRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/groups': {
       id: '/groups'
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jaemiro-club': {
+      id: '/jaemiro-club'
+      path: '/jaemiro-club'
+      fullPath: '/jaemiro-club'
+      preLoaderRoute: typeof JaemiroClubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lookup': {
@@ -422,7 +462,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ClubRoute: ClubRoute,
+  GroupTourRoute: GroupTourRoute,
   GroupsRoute: GroupsRoute,
+  JaemiroClubRoute: JaemiroClubRoute,
   LookupRoute: LookupRoute,
   MypageRoute: MypageRoute,
   PrivacyRoute: PrivacyRoute,

@@ -55,6 +55,7 @@ import { BoardingPointsCard } from "@/components/boarding-points-card";
 import { WalkingInfoCard } from "@/components/walking-info-card";
 import { RefundPolicyCard } from "@/components/refund-policy-card";
 import { TourReviewsSection } from "@/components/tour-reviews-section";
+import { PdpJaemiroGuide } from "@/components/pdp-jaemiro-guide";
 import { TourShareSheet } from "@/components/tour-share-sheet";
 import { WishlistButton } from "@/components/wishlist-button";
 import { WaitlistCard } from "@/components/waitlist-card";
@@ -783,6 +784,8 @@ function TourDetail() {
               </ul>
             </div>
           </section>
+
+          <PdpJaemiroGuide isSocial={tour.is_social} />
 
           <RefundPolicyCard />
 

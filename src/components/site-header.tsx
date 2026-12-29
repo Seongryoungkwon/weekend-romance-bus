@@ -164,8 +164,9 @@ export function SiteFooter() {
               </span>
               <span className="text-base font-bold tracking-tight">재미로여행</span>
             </div>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-foreground/75">
-              주말 하루, 차 없이 버스로 다녀오는 근교 당일치기 여행입니다.
+            <p className="mt-3 max-w-sm text-sm leading-relaxed break-keep text-foreground/75">
+              소모임 합승 투어·소셜트립·단체 프라이빗 맞춤 버스부터 상시 모임 관리 공간
+              재미로클럽까지 함께하는 당일 여행 서비스입니다.
             </p>
           </div>
 
@@ -181,6 +182,16 @@ export function SiteFooter() {
                   className="transition-colors hover:text-primary"
                 >
                   주말 투어 전체보기
+                </Link>
+              </li>
+              <li>
+                <Link to="/groups" search={{}} className="transition-colors hover:text-primary">
+                  모임여행 소개 · 맞춤 견적
+                </Link>
+              </li>
+              <li>
+                <Link to="/club" search={{}} className="transition-colors hover:text-primary">
+                  재미로클럽 · 상시 모임 장부
                 </Link>
               </li>
               <li>
