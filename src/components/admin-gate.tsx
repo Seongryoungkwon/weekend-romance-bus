@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { LogOut, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPasswordDialog } from "@/components/admin-password-dialog";
-import { AdminSecondFactor } from "@/components/admin-second-factor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +21,6 @@ type Stage =
   | { kind: "checking" }
   | { kind: "signedOut" }
   | { kind: "denied"; email: string }
-  | { kind: "secondFactor"; email: string }
   | { kind: "admin"; email: string };
 
 function authErrorMessage(message: string) {
@@ -36,7 +34,7 @@ function authErrorMessage(message: string) {
   return "로그인을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
 }
 
-/** 관리자 화면 입구: 로그인(Google, 비밀번호, 이메일 코드) → 허용 목록 확인 → 2단계 인증 → 통과하면 children 표시 */
+/** 관리자 화면 입구: 로그인(Google, 비밀번호, 이메일 코드) → 허용 목록 확인 → 통과하면 children 표시 */
 export function AdminGate({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const checkAdmin = useServerFn(getMyAdminStatus);
@@ -57,7 +55,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
       const status = await checkAdmin();
       setStage(
         status.isAdmin
-          ? { kind: status.secondFactor ? "admin" : "secondFactor", email: status.email }
+          ? { kind: "admin", email: status.email }
           : { kind: "denied", email: status.email || data.session.user.email || "" },
       );
     } catch {
@@ -182,7 +180,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
         <div className="bg-navy px-6 py-5 text-navy-foreground">
           <h1 className="text-xl font-bold tracking-tight text-white">재미로여행 운영 관리 콘솔</h1>
           <p className="mt-1 text-xs text-navy-foreground/75">
-            승인된 관리자 이메일로 로그인한 뒤 인증 앱 코드를 확인합니다.
+            승인된 관리자 이메일로 로그인해 주세요.
           </p>
         </div>
 
@@ -191,17 +189,6 @@ export function AdminGate({ children }: { children: ReactNode }) {
             <p className="py-6 text-center text-sm text-muted-foreground">
               관리자 인증 세션을 확인하는 중…
             </p>
-          )}
-
-          {stage.kind === "secondFactor" && (
-            <AdminSecondFactor
-              email={stage.email}
-              onVerified={() => {
-                setStage({ kind: "checking" });
-                return refresh();
-              }}
-              onSignOut={signOut}
-            />
           )}
 
           {stage.kind === "denied" && (

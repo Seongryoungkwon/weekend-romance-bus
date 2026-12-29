@@ -52,10 +52,12 @@ const examples = [
 ];
 
 export function ClubWelcome({
+  guest = false,
   form,
   open,
   close,
 }: {
+  guest?: boolean;
   form: ReactNode;
   open: () => void;
   close: () => void;
@@ -84,16 +86,17 @@ export function ClubWelcome({
               <Camera size={18} /> 여행 예약 없이 시작할 수 있어요
             </p>
             <h2 className="mt-5 text-[clamp(1.25rem,7vw,1.75rem)] leading-tight font-bold tracking-tight sm:text-4xl">
-              다음 모임, 어디로 갈까요?
+              친구들과 떠나는 주말, <br />
+              준비부터 정산까지
             </h2>
             <p className="mt-3 text-sm leading-relaxed sm:text-base">
-              날짜와 참석자를 확인하고,
+              여행지를 투표로 고르고 참석자를 확인하세요.
               <br />
-              함께 쓴 돈까지 한곳에서 정리하세요.
+              회비와 식비를 정산하고 사진도 함께 나눠요.
             </p>
             <button className={action + " mt-6 min-h-12 px-6 text-base"} onClick={open}>
               <Plus size={19} />
-              무료로 모임 만들기
+              {guest ? "로그인하고 내 모임 시작하기" : "무료로 모임 만들기"}
             </button>
           </section>
           <details className="group rounded-2xl bg-secondary px-5 text-sm">
@@ -108,7 +111,10 @@ export function ClubWelcome({
             </p>
           </details>
           <section>
-            <h2 className="text-xl font-bold tracking-tight">모임을 만들면 이렇게 써요</h2>
+            <h2 className="text-xl font-bold tracking-tight">사진 모임 6명의 군산 여행</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              예시 모임이에요. 항목을 눌러 여행 준비 과정을 살펴보세요.
+            </p>
             <div className="mt-4 grid gap-4 md:grid-cols-[2fr_3fr]">
               <div className="grid grid-cols-3 gap-2 md:grid-cols-1">
                 {examples.map(({ icon: Icon, title, hint }, i) => (
@@ -158,6 +164,43 @@ export function ClubWelcome({
               </div>
             </div>
           </section>
+          {guest && (
+            <section>
+              <h2 className="text-xl font-bold">함께 떠날 친구를 찾고, 추억도 남겨요</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                {[
+                  [
+                    "ganghwa",
+                    "모임 찾기",
+                    "로그인하면 관심사별로 모집 중인 모임을 찾아 별명으로 가입을 신청할 수 있어요.",
+                  ],
+                  [
+                    "paju",
+                    "우리만의 사진첩",
+                    "여행에서 서로 찍어 준 사진을 최대 40장까지 올려요. 승인된 활동 회원끼리만 볼 수 있어요.",
+                  ],
+                  [
+                    "yangpyeong",
+                    "나의 여행여권",
+                    "결제 후 왕복 탑승을 마치면 여행 도장이 쌓여요. 예약 정보로 재참여 할인과 초대 혜택도 확인해 보세요.",
+                  ],
+                ].map(([image, title, body]) => (
+                  <article key={title} className="overflow-hidden rounded-2xl border bg-card">
+                    <img
+                      alt=""
+                      loading="lazy"
+                      className="h-32 w-full object-cover"
+                      src={`/images/tour-${image}.jpg`}
+                    />
+                    <div className="p-4">
+                      <h3 className="font-bold">{title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
     </div>

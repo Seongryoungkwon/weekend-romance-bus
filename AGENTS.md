@@ -41,4 +41,4 @@
 - The payment method of new bookings comes from payment_settings (0041, service-role only, edited in the admin console), and each booking keeps the method it was created with; the account number is never written in code because this repository is public; why: switching methods must not change bookings already made.
 - Bank-transfer bookings are confirmed only by confirm_bank_deposit after an admin checks the bank account; the customer's "입금했어요" only records the name and extends the hold once; why: a claim of payment is not payment.
 - Every single-booking cancellation goes through cancelOneReservation (src/lib/reservation-cancel.server.ts); a trigger marks paid bank bookings refund_transfer='needed' until an admin records the transfer; why: no automatic refund exists for bank transfers and none may be forgotten.
-- requireAdmin also requires an aal2 (authenticator app) session, and admin payment actions are written to admin_action_logs; why: the console exposes customer data and moves money.
+- Admin payment actions are written to admin_action_logs; why: the console exposes customer data and moves money.

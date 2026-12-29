@@ -1,11 +1,17 @@
 import { ClubDirectory } from "./club-explore";
-import { ClubPassport } from "./club-trips";
+import { ClubPassport, TripPicker } from "./club-trips";
 import { ClubWelcome } from "./club-welcome";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, Stamp, Users } from "lucide-react";
+import { ChevronLeft, Stamp, Users, CircleUserRound, LogOut, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "./ui/dropdown-menu";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,7 +92,10 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setUid(s?.user.id ?? null);
-      if (event === "SIGNED_OUT") sessionStorage.removeItem(inviteKey);
+      if (event === "SIGNED_OUT") {
+        setJoining(false);
+        sessionStorage.removeItem(inviteKey);
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [inviteKey]);
@@ -104,15 +113,23 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
     <main className="mx-auto w-full max-w-5xl space-y-5 px-4 pt-5 pb-24">
       {!club ? (
         !(uid && availability.data) && <GroupBar title={invite ? "모임 초대" : "모임여행"} />
-      ) : uid && !invite ? (
+      ) : uid || !invite ? (
         <div className="flex items-center justify-between">
           <h1 className="flex items-center gap-2 text-xl font-bold">
             <Users size={21} className="text-primary" />
             재미로클럽
           </h1>
-          <Link className="text-sm font-semibold text-primary" to="/">
-            재미로여행 홈
-          </Link>
+          {uid ? (
+            <AccountMenu />
+          ) : (
+            !invite &&
+            !survey &&
+            !group && (
+              <button className={ghost} onClick={() => setJoining(!joining)}>
+                {joining ? "둘러보기" : "로그인"}
+              </button>
+            )
+          )}
         </div>
       ) : (
         <div className="relative overflow-hidden rounded-3xl bg-navy px-6 py-7 text-navy-foreground sm:p-9">
@@ -129,7 +146,24 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
           </p>
         </div>
       )}
-      {availability.isPending || uid === undefined ? (
+      {club && !uid && !invite && !survey && !group && !joining ? (
+        <>
+          <ClubWelcome
+            guest
+            form={null}
+            open={() => {
+              setJoining(true);
+              window.scrollTo({ top: 0 });
+            }}
+            close={() => setJoining(false)}
+          />
+          <TripPicker members={4} />
+          <div className="flex flex-wrap justify-between gap-3 text-sm font-semibold text-primary">
+            <Link to="/groups">모임여행과 여행여권 보기 →</Link>
+            <Link to="/privacy">개인정보 처리방침</Link>
+          </div>
+        </>
+      ) : availability.isPending || uid === undefined ? (
         <p role="status">모임 연결 확인 중…</p>
       ) : !availability.data ? (
         <div className="grid gap-5 md:grid-cols-2">
@@ -543,7 +577,7 @@ function Workspace({
     />
   );
   const inRoom = !club && !invite && !!tab && !!current;
-  // 모임이 있으면 지금 할 일을 먼저, 모임 추가와 로그아웃은 그 아래에 둡니다.
+
   const roomFirst = !club && !invite && !!current;
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
@@ -559,9 +593,7 @@ function Workspace({
       >
         새로고침
       </button>
-      <button className="ml-auto text-sm underline" onClick={() => void supabase.auth.signOut()}>
-        로그아웃
-      </button>
+
       {club && menu}
     </div>
   );
@@ -663,9 +695,6 @@ function Workspace({
           <button className="min-h-11" onClick={() => void refresh()}>
             새로고침
           </button>
-          <button className="min-h-11" onClick={() => void supabase.auth.signOut()}>
-            로그아웃
-          </button>
         </div>
       </>
     );
@@ -690,6 +719,7 @@ function Workspace({
           }
         >
           {menu}
+          <AccountMenu />
         </GroupBar>
       )}
       {!roomFirst && !invite && toolbar}
@@ -853,3 +883,26 @@ const membershipDone: Record<MembershipAction["action"], string> = {
   removePost: "글을 지웠어요.",
 };
 type MemberActionChannel = Extract<MemberAction, { action: "create" }>["channel"];
+
+function AccountMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-secondary">
+        <CircleUserRound size={19} />내 계정
+        <ChevronDown size={15} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          className="min-h-11"
+          onSelect={async () => {
+            const { error } = await supabase.auth.signOut();
+            if (error) toast.error("로그아웃하지 못했어요. 다시 시도해 주세요.");
+          }}
+        >
+          <LogOut size={16} />
+          로그아웃
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
