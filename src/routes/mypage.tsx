@@ -6,16 +6,11 @@ import {
   BusFront,
   CalendarCheck,
   ChevronRight,
-  Copy,
   Mail,
   Phone,
-  Sparkles,
-  Stamp,
   Ticket,
   Trash2,
-  Users,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 import { RefundPolicyCard } from "@/components/refund-policy-card";
@@ -28,12 +23,6 @@ import {
   loadRecentReservations,
   type RecentReservation,
 } from "@/lib/recent-reservations";
-import {
-  clearSavedInquiries,
-  loadSavedInquiries,
-  subscribeSavedInquiries,
-  type SavedInquiry,
-} from "@/lib/jaemiro-inquiries";
 
 export const Route = createFileRoute("/mypage")({
   staticData: { sitemap: false },
@@ -60,14 +49,10 @@ export const Route = createFileRoute("/mypage")({
 
 function MyPage() {
   const [recent, setRecent] = useState<RecentReservation[]>([]);
-  const [inquiries, setInquiries] = useState<SavedInquiry[]>([]);
 
   useEffect(() => {
     const records = loadRecentReservations();
     setRecent(records);
-    const syncInquiries = () => setInquiries(loadSavedInquiries());
-    syncInquiries();
-    return subscribeSavedInquiries(syncInquiries);
   }, []);
 
   return (
@@ -81,105 +66,40 @@ function MyPage() {
         <Link
           to="/club"
           search={{}}
-          className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-soft transition-colors hover:border-primary/35"
+          className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:bg-secondary/45"
         >
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              상시 모임방 0원
-            </span>
-            <strong className="mt-1.5 block text-base font-extrabold text-foreground group-hover:text-primary">
-              재미로클럽 · 내 모임 관리
+            <strong className="block text-base font-bold text-foreground">
+              재미로클럽 · 내 모임 장부
             </strong>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              회원 명부와 출석, 회비 장부, 개인 식비 정산, 공지·투표까지 한곳에서
+            <p className="mt-1 text-sm text-muted-foreground">
+              회원 출석, 회비 장부, 식비 정산과 투표
             </p>
           </div>
-          <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">
-            클럽 열기 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-foreground">
+            열기 <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </span>
         </Link>
 
         <Link
           to="/groups"
           search={{}}
-          className="group flex flex-col justify-between rounded-xl bg-navy p-5 text-navy-foreground shadow-soft transition-opacity hover:opacity-95"
+          className="flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-colors hover:bg-secondary/45"
         >
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
-              <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
-              3대 모임여행 & 디지털 여권
-            </span>
-            <strong className="mt-1.5 block text-base font-extrabold text-white">
-              내 모임과 여행여권 보기
+            <strong className="block text-base font-bold text-foreground">
+              모임여행 · 나의 여행여권
             </strong>
-            <p className="mt-1 text-xs leading-relaxed text-navy-foreground/80 sm:text-sm">
-              소모임 합승 · 소셜트립 · 프라이빗 맞춤 제안 및 여권 도장 확인
+            <p className="mt-1 text-sm text-muted-foreground">
+              모임 날짜 투표와 개별 예약, 여권 도장 확인
             </p>
           </div>
-          <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-sky-200">
-            모임여행 이동 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-foreground">
+            열기 <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </span>
         </Link>
       </div>
 
-      {inquiries.length > 0 && (
-        <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-1.5 text-base font-bold sm:text-lg">
-              <Users className="h-4.5 w-4.5 text-primary" aria-hidden="true" />이 기기에서 작성한
-              모임 · 클럽 신청서
-            </h2>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="gap-1 text-xs text-muted-foreground"
-              onClick={() => {
-                clearSavedInquiries();
-                setInquiries([]);
-              }}
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              기록 비우기
-            </Button>
-          </div>
-          <ul className="mt-3 space-y-2 tabular-nums">
-            {inquiries.map((inq) => (
-              <li
-                key={inq.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-secondary/40 px-3.5 py-2.5"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-foreground sm:text-sm">
-                    {inq.title}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {inq.kindLabel} · 코드 <span className="font-mono font-semibold">{inq.id}</span>
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-1 text-xs"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(inq.summaryText);
-                      toast.success(`${inq.id} 요약서를 복사했습니다.`);
-                    } catch {
-                      toast.error("복사에 실패했습니다.");
-                    }
-                  }}
-                >
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  요약 복사
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {/* 최근 예약 섹션 */}
       <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-soft sm:p-6">
         <div className="flex items-center justify-between gap-3">
@@ -291,7 +211,7 @@ function MyPage() {
             {contactPhone() && (
               <a
                 href={`tel:${contactPhone()}`}
-                className="inline-flex items-center gap-1.5 text-lg font-bold text-primary tabular-nums"
+                className="inline-flex items-center gap-1.5 text-lg font-bold text-foreground tabular-nums"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 {contactPhone()}
@@ -299,12 +219,12 @@ function MyPage() {
             )}
             <a
               href={`mailto:${BUSINESS.email}`}
-              className="flex items-center gap-1.5 text-sm font-bold break-all text-primary"
+              className="flex items-center gap-1.5 text-sm font-bold break-all text-foreground underline underline-offset-4"
             >
               <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
               {BUSINESS.email}
             </a>
-            <p className="mt-0.5 text-xs text-muted-foreground">이메일로 문의해 주세요.</p>
+            <p className="mt-1 text-xs text-muted-foreground">이메일로 문의해 주세요.</p>
           </div>
         </div>
       </section>

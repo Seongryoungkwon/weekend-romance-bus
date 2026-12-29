@@ -4,7 +4,7 @@ import { GroupTripPrompt, TourLoadError } from "@/components/tour-availability";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { ArrowRight, BusFront, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BusFront, Search } from "lucide-react";
 import { DepartureCalendar } from "@/components/departure-calendar";
 import { JaemiroShowcaseSection } from "@/components/jaemiro-showcase-section";
 import { ThemeChips } from "@/components/theme-chips";
@@ -134,14 +134,6 @@ function Home() {
             >
               전체 노선 · 일정 검색
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/groups"
-              search={{}}
-              className="inline-flex h-13 items-center gap-1.5 rounded-full border border-primary/30 bg-accent/65 px-5 text-base font-bold text-primary transition-colors hover:bg-accent"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              모임여행 · 재미로클럽
             </Link>
             <Link
               to="/status"

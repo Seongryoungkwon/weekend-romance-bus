@@ -1,5 +1,5 @@
 import { ClubDirectory } from "./club-explore";
-import { ClubPassport, TripPicker } from "./club-trips";
+import { ClubPassport } from "./club-trips";
 import { ClubWelcome } from "./club-welcome";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -143,7 +143,7 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
               !survey &&
               !group && (
                 <button
-                  className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 font-semibold text-primary-foreground"
+                  className="inline-flex min-h-10 cursor-pointer items-center whitespace-nowrap text-sm font-semibold text-foreground hover:opacity-75 md:rounded-full md:border md:border-border md:bg-card md:px-4"
                   onClick={() => {
                     setJoining(!joining);
                     window.scrollTo({ top: 0 });
@@ -171,24 +171,15 @@ export function GroupSpace({ club = false }: { club?: boolean }) {
         </div>
       )}
       {club && !uid && !invite && !survey && !group && !joining ? (
-        <>
-          <ClubWelcome
-            guest
-            form={null}
-            open={() => {
-              setJoining(true);
-              window.scrollTo({ top: 0 });
-            }}
-            close={() => setJoining(false)}
-          />
-          <h2 className="text-xl font-bold">날짜가 맞으면 일반 투어도 살펴보세요</h2>
-          <p>아래는 일반 예약용 상품이에요. 모임여행과 별도로 예약해요.</p>
-          <TripPicker members={4} />
-          <div className="flex flex-wrap justify-between gap-3 text-sm font-semibold text-primary">
-            <Link to="/groups">모임여행과 여행여권 보기 →</Link>
-            <Link to="/privacy">개인정보 처리방침</Link>
-          </div>
-        </>
+        <ClubWelcome
+          guest
+          form={null}
+          open={() => {
+            setJoining(true);
+            window.scrollTo({ top: 0 });
+          }}
+          close={() => setJoining(false)}
+        />
       ) : availability.isPending || uid === undefined ? (
         <p role="status">모임 연결 확인 중…</p>
       ) : !availability.data ? (
